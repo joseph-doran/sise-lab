@@ -6,6 +6,8 @@
 <title>로그인 · 시세플러스</title>
 <meta name="description" content="시세플러스 — 온라인 임장(국토부 실거래) 로그인 / 회원가입" />
 <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+<script src="sb-config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable.min.css" />
 <style>
   :root{
@@ -109,9 +111,10 @@
 <script>
   // ===== 설정 (나중에 실제 인증 연동 시 채움) =====
   var DASHBOARD_URL = "app.html"; // 로그인 성공 후 이동 (서비스 대시보드 · 국토부 데이터만)
-  var SUPABASE_URL = "";   // TODO: Supabase 프로젝트 URL
-  var SUPABASE_ANON = "";  // TODO: Supabase anon key
-  // 위 두 값이 채워지면 데모(localStorage) 대신 실제 Supabase Auth로 전환 예정.
+  var SUPABASE_URL = (window.SB_URL||"");   // sb-config.js에서 설정
+  var SUPABASE_ANON = (window.SB_ANON||"");
+  // 두 값이 채워지면 데모(localStorage) 대신 실제 Supabase Auth로 자동 전환.
+  var SB=null; try{ if(SUPABASE_URL && SUPABASE_ANON && window.supabase){ SB=window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON); } }catch(e){}
 
   // ===== 관리자(데모용) =====
   // ⚠️ 데모 흐름 확인용일 뿐. 실제 관리자 판별은 Supabase 역할(role)로 서버에서 처리해야 함
@@ -145,6 +148,29 @@
     if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)){ show("err","이메일 형식을 확인해 주세요."); return false; }
     if(pw.length < 8){ show("err","비밀번호는 8자 이상이어야 합니다."); return false; }
 
+    // ---- 실제 Supabase 인증 (자격정보 있을 때) ----
+    if(SB){
+      document.getElementById("submitBtn").disabled=true;
+      if(mode==="signup"){
+        var pw2s=document.getElementById("pw2").value;
+        if(pw !== pw2s){ show("err","비밀번호가 일치하지 않습니다."); document.getElementById("submitBtn").disabled=false; return false; }
+        SB.auth.signUp({ email:email, password:pw }).then(function(r){
+          document.getElementById("submitBtn").disabled=false;
+          if(r.error){ show("err", /registered/i.test(r.error.message)?"이미 가입된 이메일입니다. 로그인해 주세요.":r.error.message); return; }
+          if(r.data && r.data.session){ show("ok","가입 완료! 대시보드로 이동합니다…"); afterAuth(email); }
+          else { show("ok","확인 메일을 보냈습니다. 메일의 링크를 누른 뒤 로그인해 주세요."); }
+        });
+      } else {
+        SB.auth.signInWithPassword({ email:email, password:pw }).then(function(r){
+          document.getElementById("submitBtn").disabled=false;
+          if(r.error){ show("err", /Invalid login/i.test(r.error.message)?"이메일 또는 비밀번호가 올바르지 않습니다.":r.error.message); return; }
+          show("ok","로그인되었습니다. 이동합니다…"); afterAuth(email);
+        });
+      }
+      return false;
+    }
+
+    // ---- 데모(localStorage) 폴백 ----
     var acc = accounts();
     if(mode==="signup"){
       var pw2 = document.getElementById("pw2").value;
@@ -167,6 +193,10 @@
     if(role === "admin"){ show("ok","👑 관리자로 로그인되었습니다. 이동합니다…"); }
     setTimeout(function(){ window.location.href = DASHBOARD_URL; }, 700);
   }
+
+  // Supabase 활성 시 데모 안내 숨김 + 이미 로그인돼 있으면 바로 대시보드로
+  if(SB){ var dn=document.querySelector(".demo"); if(dn) dn.style.display="none";
+    SB.auth.getSession().then(function(r){ var u=r&&r.data&&r.data.session&&r.data.session.user; if(u){ afterAuth(u.email); } }); }
 
   // 테마 저장 반영
   try{ var t=localStorage.getItem("aptland-theme"); if(t) document.documentElement.setAttribute("data-theme", t); }catch(e){}

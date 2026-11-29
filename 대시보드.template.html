@@ -7,6 +7,8 @@
 <meta name="description" content="시세플러스 — 국토부 실거래 기반 서울·경기·인천 온라인 임장 (임장플러스 서비스)" />
 <link rel="icon" type="image/svg+xml" href="favicon.svg" />
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script src="sb-config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable.min.css" />
 <style>
   :root{
@@ -444,20 +446,41 @@
   // ===== 관심 단지 =====
   var FAVK="sise-fav::"+((session&&session.email)||"anon"); // 계정별 분리 저장
   function loadFav(){ try{ var v=localStorage.getItem(FAVK); if(v==null) v=localStorage.getItem("sise-fav"); return JSON.parse(v||"{}"); }catch(e){ return {}; } }
-  function saveFav(){ try{ localStorage.setItem(FAVK, JSON.stringify(CUR.fav)); }catch(e){} if(window.FavSync) FavSync.push(CUR.fav); }
+  function saveFav(){ saveFavLocal(); }
+  function saveFavLocal(){ try{ localStorage.setItem(FAVK, JSON.stringify(CUR.fav)); }catch(e){} }
   // 지도 in-box ★ 토글
   function toggleCxFav(){ var c=CXCUR&&CXCUR.c; if(!c) return;
-    if(CUR.fav[c.key]) delete CUR.fav[c.key];
+    if(CUR.fav[c.key]){ delete CUR.fav[c.key]; if(window.FavSync) FavSync.remove(c.key); }
     else { var s=repSeries(c.t), last=0; if(s){ for(var j=s.length-1;j>=2;j--){ if(s[j]>0){ last=s[j]; break; } } }
-      CUR.fav[c.key]={ n:c.n, r:c.g, u:c.u, c:last, a:(s?Math.round(s[0]):0) }; }
-    saveFav(); refreshCxStar(c); refreshPinStar(c);
+      CUR.fav[c.key]={ n:c.n, r:c.g, u:c.u, c:last, a:(s?Math.round(s[0]):0) }; if(window.FavSync) FavSync.add(c.key, CUR.fav[c.key]); }
+    saveFavLocal(); refreshCxStar(c); refreshPinStar(c);
     var ct=document.querySelector('[data-tab="fav"]'); if(ct&&ct.classList.contains("on")) renderFav();
   }
   function refreshCxStar(c){ var b=document.getElementById("cxStar"); if(!b) return; var on=!!CUR.fav[c.key];
     b.className="cxstar"+(on?" on":""); b.textContent=on?"★ 관심단지":"☆ 관심 담기"; }
   function refreshPinStar(c){ var d=CXDIV[c.key]; if(!d) return; var on=!!CUR.fav[c.key];
     d.className="imj-cx"+(/\bpre\b/.test(d.className)?" pre":"")+(on?" fav":""); d.innerHTML=(on?'<b class="pinstar">★</b>':'')+esc(c.n); }
-  function toggleFav(){ var r=CUR.rows[0]; if(CUR.fav[CUR.key]) delete CUR.fav[CUR.key]; else CUR.fav[CUR.key]={n:r.n,r:r.r,u:r.u,c:r.c,a:r.a}; saveFav(); renderDetail(); }
+  function refreshAllPinStars(){ for(var k in CXDIV){ var on=!!CUR.fav[k], d=CXDIV[k], nm=d.getAttribute("data-nm")||d.textContent.replace(/^★/,"");
+      d.className="imj-cx"+(/\bpre\b/.test(d.className)?" pre":"")+(on?" fav":""); d.innerHTML=(on?'<b class="pinstar">★</b>':'')+esc(nm); } }
+
+  // ===== 계정 동기화(Supabase) — 자격정보 있으면 관심단지를 서버에 저장/동기화, 없으면 기기 저장 =====
+  var SB=null; try{ if(window.SB_URL && window.SB_ANON && window.supabase){ SB=window.supabase.createClient(window.SB_URL, window.SB_ANON); } }catch(e){}
+  var FavSync={ uid:null,
+    init:function(){ if(!SB) return;
+      SB.auth.getSession().then(function(r){ var u=r&&r.data&&r.data.session&&r.data.session.user; if(!u) return; FavSync.uid=u.id;
+        SB.from("saved_complexes").select("complex_key,data").eq("user_id",u.id).then(function(res){
+          if(res.error){ console.warn("관심 불러오기:",res.error.message); return; }
+          var serverKeys={}; (res.data||[]).forEach(function(row){ serverKeys[row.complex_key]=1; if(!CUR.fav[row.complex_key]) CUR.fav[row.complex_key]=row.data||{n:row.complex_key}; });
+          Object.keys(CUR.fav).forEach(function(k){ if(!serverKeys[k]) FavSync.add(k,CUR.fav[k]); }); // 로컬에만 있던 것 업로드(병합)
+          saveFavLocal(); refreshAllPinStars(); var ct=document.querySelector('[data-tab="fav"]'); if(ct&&ct.classList.contains("on")) renderFav();
+        });
+      });
+    },
+    add:function(key,val){ if(!SB||!FavSync.uid) return; SB.from("saved_complexes").upsert({ user_id:FavSync.uid, complex_key:key, data:val },{ onConflict:"user_id,complex_key" }).then(function(r){ if(r.error) console.warn("관심 저장:",r.error.message); }); },
+    remove:function(key){ if(!SB||!FavSync.uid) return; SB.from("saved_complexes").delete().eq("user_id",FavSync.uid).eq("complex_key",key).then(function(r){ if(r.error) console.warn("관심 삭제:",r.error.message); }); }
+  };
+  window.FavSync=FavSync;
+  function toggleFav(){ var r=CUR.rows[0]; if(CUR.fav[CUR.key]){ delete CUR.fav[CUR.key]; if(window.FavSync) FavSync.remove(CUR.key); } else { CUR.fav[CUR.key]={n:r.n,r:r.r,u:r.u,c:r.c,a:r.a}; if(window.FavSync) FavSync.add(CUR.key, CUR.fav[CUR.key]); } saveFavLocal(); renderDetail(); if(CXDIV[CUR.key]) refreshPinStar({key:CUR.key,n:r.n}); }
   function renderFav(){
     var keys=Object.keys(CUR.fav); var box=document.getElementById("favList");
     if(!keys.length){ box.innerHTML='<div class="empty">아직 담은 단지가 없어요. 지도에서 단지를 눌러 ☆ 관심 담기, 또는 단지 리포트에서 담아보세요.</div>'; return; }
@@ -496,7 +519,7 @@
   // ===== 관리자 =====
   if(isAdmin){ document.getElementById("adminStats").innerHTML = stat(ROWS.length.toLocaleString(),"단지×평형")+stat((HIGHS?HIGHS.months.length:0)+"개월","신고가 집계")+stat(LADDER.length+"곳","급지 구/시")+stat(SVC.generated||"-","기준"); }
 
-  function logout(){ try{ localStorage.removeItem("sise-session"); }catch(e){} window.location.href="login.html"; }
+  function logout(){ try{ localStorage.removeItem("sise-session"); }catch(e){} try{ if(SB) SB.auth.signOut(); }catch(e){} window.location.href="login.html"; }
 
   // ===== 카카오 지도 (첫 화면) =====
   function mapMsg(t){ var m=document.getElementById("homeMapMsg"); if(m){ m.classList.remove("hide"); m.innerHTML=t; } }
@@ -611,7 +634,7 @@
     for(var s2=0;s2<show.length;s2++){ (function(it){
       if(CXOVS[it.c.key]) return; var c=it.c;
       var isPre = c.mv ? (+c.mv>nowYM) : ((!c.t||!c.t.length)&&c.pre&&c.pre.length&&(!c.b||c.b>thisY));
-      var div=document.createElement("div"); div.className="imj-cx"+(isPre?" pre":"")+(CUR.fav[c.key]?" fav":""); div.innerHTML=(CUR.fav[c.key]?'<b class="pinstar">★</b>':'')+esc(c.n); div.setAttribute("data-k",c.key);
+      var div=document.createElement("div"); div.className="imj-cx"+(isPre?" pre":"")+(CUR.fav[c.key]?" fav":""); div.innerHTML=(CUR.fav[c.key]?'<b class="pinstar">★</b>':'')+esc(c.n); div.setAttribute("data-k",c.key); div.setAttribute("data-nm",c.n);
       div.addEventListener("click",function(e){ e.stopPropagation(); openCxPanel(c,div); });
       var ov=new kakao.maps.CustomOverlay({ position:new kakao.maps.LatLng(it.lat,it.lng), content:div, xAnchor:.5, yAnchor:.5, clickable:true, zIndex:0 });
       ov.setMap(map); CXOVS[it.c.key]=ov; CXDIV[it.c.key]=div;
@@ -856,6 +879,7 @@
 
   showTab("home");
   initKakaoMap();
+  FavSync.init();
 </script>
 </body>
 </html>
