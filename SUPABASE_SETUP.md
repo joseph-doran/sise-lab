@@ -7,8 +7,10 @@
 2. **New project** → 이름(예: `sise-lab`), DB 비밀번호 설정, Region은 **Northeast Asia (Seoul)** 권장 → 생성(1~2분)
 
 ## 2. 키 복사
-- 왼쪽 **Project Settings(톱니) → API** 이동
-- **Project URL** 과 **anon public** 키를 복사 (service_role 키는 절대 쓰지 않음)
+- **Project URL**: 왼쪽 **Settings → Data API**(또는 General)의 Project URL (`https://xxxx.supabase.co`)
+- **공개 키**: 왼쪽 **Settings → API Keys** → **Publishable key**(`sb_publishable_...`) 복사
+  - (또는 우측 상단 **View legacy API keys** → **anon public**(`eyJ...`)도 가능)
+  - ⛔ **Secret key(`sb_secret_...`)는 절대 사용 금지** — 서버 전용(service_role급)
 
 ## 3. 테이블 + 보안(RLS) 생성
 - 왼쪽 **SQL Editor → New query** 에 아래를 붙여넣고 **Run**:
@@ -40,7 +42,7 @@ create policy "own_delete" on public.saved_complexes for delete using (auth.uid(
 - `sb-config.js` 파일의 두 값을 채웁니다:
 ```js
 window.SB_URL  = "https://xxxxxxxx.supabase.co";
-window.SB_ANON = "eyJhbGciOi...";
+window.SB_ANON = "sb_publishable_XXXX...";   // 또는 legacy anon eyJ...
 ```
 - 커밋·푸시하면 끝. 로그인 화면이 **실제 인증**으로 바뀌고, ★ 관심단지가 계정에 저장됩니다.
 
