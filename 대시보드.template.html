@@ -109,6 +109,13 @@
   .cxdeals .dl-d{flex:0 0 62px; color:var(--sub); font-weight:600}
   .cxdeals .dl-p{flex:1; font-weight:800; color:var(--ink); letter-spacing:-.02em}
   .cxdeals .dl-f{flex:0 0 40px; text-align:right; color:var(--mut); font-size:11.5px; font-weight:600}
+  .cxvisits{margin:2px 0 14px}
+  .cxvisits .lab{font-size:11px; color:var(--mut); font-weight:700; margin-bottom:7px}
+  .cxvisits .vz-row{background:var(--bg2); border:1px solid var(--line); border-left:3px solid #8a7655; border-radius:9px; padding:8px 11px; margin-bottom:6px}
+  .cxvisits .vz-top{display:flex; justify-content:space-between; align-items:center; gap:8px}
+  .cxvisits .vz-d{font-size:12px; font-weight:800; color:var(--ink)}
+  .cxvisits .vz-star{font-size:11.5px; font-weight:800; color:#9c6b4f}
+  .cxvisits .vz-m{font-size:12px; color:var(--sub); margin-top:4px; line-height:1.5; white-space:pre-wrap}
   .cxtwins{margin:2px 0 14px}
   .cxtwins .lab{font-size:11px; color:var(--mut); font-weight:700; margin-bottom:6px}
   .cxtwins .tw-none{font-size:12px; color:var(--mut); padding:4px 2px}
@@ -840,6 +847,19 @@
   var cmpChart=null;
   function curEok(s){ if(!s) return null; for(var j=s.length-1;j>=2;j--){ if(s[j]>0) return s[j]/100; } return null; }
   function bandOf(t, area){ if(!t) return null; for(var i=0;i<t.length;i++){ if(Math.round(t[i][0])===area) return t[i]; } return repSeries(t); }
+  // 내 현장 임장 기록(임장플러스에서 저장 → 서버) 조회
+  function avgRate(r){ var v=[]; for(var k in (r||{})){ if(r[k]>0) v.push(r[k]); } return v.length? (v.reduce(function(a,b){return a+b;},0)/v.length):0; }
+  function renderVisits(c){
+    var box=document.getElementById("cxVisits"); if(!box) return; box.innerHTML="";
+    if(!SB||!FavSync.uid) return;
+    SB.from("visits").select("data").eq("user_id",FavSync.uid).eq("ck",c.key).then(function(res){
+      if(!CXCUR||CXCUR.c!==c) return; if(res.error||!res.data||!res.data.length) return;
+      var items=res.data.map(function(x){return x.data||{};}).sort(function(a,b){ return (b.date||"").localeCompare(a.date||""); });
+      var rows=items.map(function(v){ var ar=avgRate(v.ratings); var st=ar?('★'+ar.toFixed(1)):'';
+        return '<div class="vz-row"><div class="vz-top"><span class="vz-d">'+esc(v.date||"")+(v.vno?' · '+v.vno+'차':'')+'</span>'+(st?'<span class="vz-star">'+st+'</span>':'')+'</div>'+(v.memo?'<div class="vz-m">'+esc(v.memo)+'</div>':'')+'</div>'; }).join("");
+      box.innerHTML='<div class="lab">📸 내 현장 임장 기록 · '+items.length+'회</div>'+rows;
+    },function(){});
+  }
   function openTwin(key, name){
     var tc=CXBYKEY[key]; if(!tc){ cxToReport(name); return; }
     if(!CXCUR||!CXCUR.c) return; var base=CXCUR.c;
@@ -925,12 +945,14 @@
           '<div class="cxcell"><div class="k">대표 평형</div><div class="v">'+areaText+'</div></div>'+
           preHtml+
         '</div>'+
+        '<div class="cxvisits" id="cxVisits"></div>'+
         '<div class="cxtwins" id="cxTwins"></div>'+
         '<button class="cxbtn" onclick="cxToReport('+"'"+esc(c.n).replace(/'/g,"\\'")+"'"+')">단지 리포트 자세히 보기 →</button>'+
         '<a class="cxbtn alt" href="https://joseph-doran.github.io/imjangplus/#/c/'+encodeURIComponent(c.key)+'" target="_blank" rel="noopener">📸 현장 임장하러 가기 (임장플러스)</a>'+
         '<div class="cxnote">※ 세대수·준공·주차·시세는 국토부 공공데이터 기준. 위치는 카카오 장소정보로 보정.</div>'+
       '</div>';
     p.classList.add("on");
+    renderVisits(c);
     // 평형 선택 초기값 = 대표 전용
     CXCUR={ c:c, bands:c.t||[], bi:0 };
     if(s){ var rep=repSeries(c.t), repI=0; for(var bi=0;bi<c.t.length;bi++){ if(c.t[bi]===rep){ repI=bi; break; } } CXCUR.bi=repI; renderCxBand(); }
