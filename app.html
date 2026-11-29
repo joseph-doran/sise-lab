@@ -76,6 +76,10 @@
   .imj-cx:hover{transform:scale(1.06); z-index:5}
   .imj-cx.pre{background:#8F7B5B; box-shadow:0 2px 7px rgba(97,83,61,.4)}
   .imj-cx.sel{outline:2px solid #5A7BA8; outline-offset:1px; transform:scale(1.08)}
+  .imj-cx.fav{background:#8a7655; box-shadow:0 2px 9px rgba(138,118,85,.5)}
+  .imj-cx .pinstar{color:#ffd45e; margin-right:2px; font-size:10.5px}
+  .cxstar{display:inline-block; margin-top:9px; border:1px solid rgba(255,255,255,.4); background:rgba(255,255,255,.14); color:#fff; font-size:12.5px; font-weight:800; padding:5px 12px; border-radius:999px; cursor:pointer; letter-spacing:-.01em}
+  .cxstar.on{background:#ffd45e; color:#5a4a1e; border-color:#ffd45e}
   /* 지도 오른쪽 in-box 단지 정보 패널 */
   .cxpanel{position:absolute; top:12px; right:12px; bottom:12px; z-index:14; width:min(340px,86vw); background:var(--panel); border:1px solid var(--line); border-radius:16px; box-shadow:0 14px 40px rgba(0,0,0,.22); overflow:auto; padding:0; transform:translateX(calc(100% + 20px)); transition:transform .22s cubic-bezier(.2,.8,.2,1); opacity:0; pointer-events:none}
   .cxpanel.on{transform:none; opacity:1; pointer-events:auto}
@@ -438,12 +442,25 @@
   function selPy(i){ CUR.sel=i; renderDetail(); }
 
   // ===== 관심 단지 =====
-  function loadFav(){ try{ return JSON.parse(localStorage.getItem("sise-fav")||"{}"); }catch(e){ return {}; } }
-  function saveFav(){ try{ localStorage.setItem("sise-fav", JSON.stringify(CUR.fav)); }catch(e){} }
+  var FAVK="sise-fav::"+((session&&session.email)||"anon"); // 계정별 분리 저장
+  function loadFav(){ try{ var v=localStorage.getItem(FAVK); if(v==null) v=localStorage.getItem("sise-fav"); return JSON.parse(v||"{}"); }catch(e){ return {}; } }
+  function saveFav(){ try{ localStorage.setItem(FAVK, JSON.stringify(CUR.fav)); }catch(e){} if(window.FavSync) FavSync.push(CUR.fav); }
+  // 지도 in-box ★ 토글
+  function toggleCxFav(){ var c=CXCUR&&CXCUR.c; if(!c) return;
+    if(CUR.fav[c.key]) delete CUR.fav[c.key];
+    else { var s=repSeries(c.t), last=0; if(s){ for(var j=s.length-1;j>=2;j--){ if(s[j]>0){ last=s[j]; break; } } }
+      CUR.fav[c.key]={ n:c.n, r:c.g, u:c.u, c:last, a:(s?Math.round(s[0]):0) }; }
+    saveFav(); refreshCxStar(c); refreshPinStar(c);
+    var ct=document.querySelector('[data-tab="fav"]'); if(ct&&ct.classList.contains("on")) renderFav();
+  }
+  function refreshCxStar(c){ var b=document.getElementById("cxStar"); if(!b) return; var on=!!CUR.fav[c.key];
+    b.className="cxstar"+(on?" on":""); b.textContent=on?"★ 관심단지":"☆ 관심 담기"; }
+  function refreshPinStar(c){ var d=CXDIV[c.key]; if(!d) return; var on=!!CUR.fav[c.key];
+    d.className="imj-cx"+(/\bpre\b/.test(d.className)?" pre":"")+(on?" fav":""); d.innerHTML=(on?'<b class="pinstar">★</b>':'')+esc(c.n); }
   function toggleFav(){ var r=CUR.rows[0]; if(CUR.fav[CUR.key]) delete CUR.fav[CUR.key]; else CUR.fav[CUR.key]={n:r.n,r:r.r,u:r.u,c:r.c,a:r.a}; saveFav(); renderDetail(); }
   function renderFav(){
     var keys=Object.keys(CUR.fav); var box=document.getElementById("favList");
-    if(!keys.length){ box.innerHTML='<div class="empty">아직 담은 단지가 없어요. 단지 리포트에서 ☆를 눌러 담아보세요.</div>'; return; }
+    if(!keys.length){ box.innerHTML='<div class="empty">아직 담은 단지가 없어요. 지도에서 단지를 눌러 ☆ 관심 담기, 또는 단지 리포트에서 담아보세요.</div>'; return; }
     box.innerHTML=keys.map(function(k){ var f=CUR.fav[k];
       return '<div class="row" onclick="fromFav(\''+k.replace(/'/g,"")+'\')"><div><div class="nm">'+esc(f.n)+'</div><div class="meta">'+esc(f.r)+' '+esc(f.u)+'</div></div><div class="right"><div class="val">'+won(eok(f.c))+'</div><div class="sub">'+f.a+'㎡</div></div></div>';
     }).join("");
@@ -555,7 +572,7 @@
   var CXBYKEY={};
 
   // ===== 지도 그리기 =====
-  var CXOVS={}; // key → CustomOverlay
+  var CXOVS={}, CXDIV={}; // key → CustomOverlay / 핀 div
   function drawKakao(){
     var el=document.getElementById("homeMap"); if(!el){ return; }
     var map=new kakao.maps.Map(el, { center:new kakao.maps.LatLng(37.4817,126.8647), level:6 }); window.KMAP=map; // 광명 중심
@@ -590,14 +607,14 @@
       show.push(it);
     }
     var keep={}; for(var s=0;s<show.length;s++) keep[show[s].c.key]=1;
-    for(var k in CXOVS){ if(!keep[k]){ CXOVS[k].setMap(null); delete CXOVS[k]; } }
+    for(var k in CXOVS){ if(!keep[k]){ CXOVS[k].setMap(null); delete CXOVS[k]; delete CXDIV[k]; } }
     for(var s2=0;s2<show.length;s2++){ (function(it){
       if(CXOVS[it.c.key]) return; var c=it.c;
       var isPre = c.mv ? (+c.mv>nowYM) : ((!c.t||!c.t.length)&&c.pre&&c.pre.length&&(!c.b||c.b>thisY));
-      var div=document.createElement("div"); div.className="imj-cx"+(isPre?" pre":""); div.textContent=c.n; div.setAttribute("data-k",c.key);
+      var div=document.createElement("div"); div.className="imj-cx"+(isPre?" pre":"")+(CUR.fav[c.key]?" fav":""); div.innerHTML=(CUR.fav[c.key]?'<b class="pinstar">★</b>':'')+esc(c.n); div.setAttribute("data-k",c.key);
       div.addEventListener("click",function(e){ e.stopPropagation(); openCxPanel(c,div); });
       var ov=new kakao.maps.CustomOverlay({ position:new kakao.maps.LatLng(it.lat,it.lng), content:div, xAnchor:.5, yAnchor:.5, clickable:true, zIndex:0 });
-      ov.setMap(map); CXOVS[it.c.key]=ov;
+      ov.setMap(map); CXOVS[it.c.key]=ov; CXDIV[it.c.key]=div;
     })(show[s2]); }
     if(toGeo.length){ toGeo.sort(function(a,z){ return ((a.lat-clat)*(a.lat-clat)+(a.lng-clng)*(a.lng-clng))-((z.lat-clat)*(z.lat-clat)+(z.lng-clng)*(z.lng-clng)); });
       geocodeBatch(toGeo.slice(0,30),function(){ renderPins(map); }); }
@@ -808,8 +825,10 @@
     var preHtml="";
     if(c.pre&&c.pre.length){ var pr=c.pre[c.pre.length-1]; // [날짜,전용,백만원,입주권]
       if(pr&&pr[2]) preHtml='<div class="cxcell wide"><div class="k">🎟️ 분양권 호가 (전용 '+Math.round(pr[1])+'㎡, '+pr[0]+')</div><div class="v">'+(pr[2]/100).toFixed(1)+'억'+(pr[3]?' <span style="font-size:11px;color:var(--mut)">입주권 '+(pr[3]).toFixed(1)+'억</span>':'')+'</div></div>'; }
+    var faved=!!CUR.fav[c.key];
     p.innerHTML='<div class="cxph"><button class="cxclose" onclick="closeCxPanel()" aria-label="닫기">✕</button>'+
         '<div class="nm">'+esc(c.n)+'</div><div class="loc">'+esc((c.p||"")+" "+c.g+" "+c.u)+'</div>'+
+        '<button id="cxStar" class="cxstar'+(faved?' on':'')+'" onclick="toggleCxFav()">'+(faved?'★ 관심단지':'☆ 관심 담기')+'</button>'+
         (isPre?'<span class="pre-badge">🏗️ 입주예정</span>':'')+'</div>'+
       '<div class="cxbody">'+
         (s?'<div id="cxDyn"></div>':'')+
