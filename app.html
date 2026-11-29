@@ -141,6 +141,7 @@
   .cxtrade .up{color:#9c6b4f} .cxtrade .dn{color:#3E7668}
   .cxtrade tr:last-child td{border-bottom:0}
   .cxbtn{display:block; width:100%; text-align:center; border:0; background:linear-gradient(135deg,#3E5676,#5A7BA8); color:#fff; font-size:14px; font-weight:800; padding:12px; border-radius:12px; cursor:pointer; letter-spacing:-.01em}
+  .cxbtn.alt{margin-top:8px; background:var(--panel); color:var(--brand); border:1.5px solid var(--brand); text-decoration:none; box-sizing:border-box}
   .cxnote{font-size:11px; color:var(--mut); margin-top:10px; line-height:1.5}
   @media(max-width:640px){ .cxpanel{top:auto; right:8px; left:8px; bottom:8px; width:auto; max-height:56%} }
   /* 단지 비교 in-box (왼쪽) */
@@ -306,6 +307,8 @@
   try{ var t=localStorage.getItem("aptland-theme"); if(t) document.documentElement.setAttribute("data-theme", t); }catch(e){}
 
   // ===== 로그인 게이트 =====
+  // 임장플러스 등에서 들어온 단지 딥링크(?cx=구|동|단지명) 보관 — 로그인 리다이렉트 뒤에도 유지
+  try{ var _cx=new URLSearchParams(location.search).get("cx"); if(_cx) localStorage.setItem("sise-pending-cx",_cx); }catch(e){}
   var session=null; try{ session=JSON.parse(localStorage.getItem("sise-session")||"null"); }catch(e){}
   if(!session || !session.email){ window.location.replace("login.html"); }
   var isAdmin = session && session.role==="admin";
@@ -652,7 +655,16 @@
     var pending=false;
     function schedule(){ if(pending) return; pending=true; setTimeout(function(){ pending=false; renderPins(map); },120); }
     kakao.maps.event.addListener(map,"idle",schedule);
-    loadCX(function(){ renderPins(map); });
+    loadCX(function(){ renderPins(map); openPendingCx(); });
+  }
+  function openPendingCx(){
+    var key; try{ key=localStorage.getItem("sise-pending-cx"); }catch(e){}
+    if(!key) return; try{ localStorage.removeItem("sise-pending-cx"); }catch(e){}
+    var c=CXBYKEY[key]; if(!c){ cxToReport((key.split("|")[2]||key)); return; }
+    showTab("home");
+    var g=GEO[c.key], la=Array.isArray(g)?g[0]:c.lat, ln=Array.isArray(g)?g[1]:c.lng;
+    if(window.KMAP&&la){ KMAP.setLevel(Math.min(KMAP.getLevel(),5)); KMAP.setCenter(new kakao.maps.LatLng(la,ln)); setTimeout(function(){ renderPins(KMAP); openCxPanel(c,CXDIV[c.key]||null); },200); }
+    else openCxPanel(c,null);
   }
   function renderPins(map){
     if(!CXLIST) return;
@@ -913,6 +925,7 @@
         '</div>'+
         '<div class="cxtwins" id="cxTwins"></div>'+
         '<button class="cxbtn" onclick="cxToReport('+"'"+esc(c.n).replace(/'/g,"\\'")+"'"+')">단지 리포트 자세히 보기 →</button>'+
+        '<a class="cxbtn alt" href="https://joseph-doran.github.io/imjangplus/#/c/'+encodeURIComponent(c.key)+'" target="_blank" rel="noopener">📸 현장 임장하러 가기 (임장플러스)</a>'+
         '<div class="cxnote">※ 세대수·준공·주차·시세는 국토부 공공데이터 기준. 위치는 카카오 장소정보로 보정.</div>'+
       '</div>';
     p.classList.add("on");
