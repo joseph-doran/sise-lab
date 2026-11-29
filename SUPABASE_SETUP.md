@@ -110,4 +110,30 @@ update public.profiles set is_admin = true where email = '여기에_본인이메
 실행 후 앱을 새로고침하면 상단에 **👑 관리자** 탭이 보이고, 회원 수·최근 가입·인기 관심단지가 나옵니다.
 
 ---
+
+# 임장 기록 동기화 (임장플러스 ↔ 시세플러스)
+
+임장플러스의 현장 임장 기록(날짜·별점·메모 등 텍스트, **사진 제외**)을 계정에 저장해 웹 시세플러스에서도 보려면, **SQL Editor**에서 아래를 실행하세요.
+
+```sql
+create table if not exists public.visits (
+  user_id uuid not null references auth.users on delete cascade,
+  id text not null,
+  ck text,
+  data jsonb,
+  updated_at timestamptz not null default now(),
+  primary key (user_id, id)
+);
+alter table public.visits enable row level security;
+grant select, insert, update, delete on public.visits to authenticated;
+drop policy if exists visits_own on public.visits;
+create policy visits_own on public.visits for all using (auth.uid() = user_id) with check (auth.uid() = user_id);
+drop policy if exists visits_admin_select on public.visits;
+create policy visits_admin_select on public.visits for select using (public.is_admin());
+```
+
+> 사진은 용량이 커서 동기화하지 않고 **기록을 남긴 기기**에만 남습니다(텍스트 기록만 다른 기기·웹에서 조회).
+> 임장플러스·시세플러스는 같은 도메인이라 **시세플러스에서 로그인하면 임장플러스도 자동으로 그 계정**으로 연동됩니다.
+
+---
 값이 비어 있는 동안은 자동으로 **데모 모드(이 브라우저에만 저장)** 로 동작하므로, 설정 전에도 앱은 정상 작동합니다.
