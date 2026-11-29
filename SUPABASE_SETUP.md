@@ -53,4 +53,61 @@ window.SB_ANON = "sb_publishable_XXXX...";   // 또는 legacy anon eyJ...
 - 한 기기에서 가입 → 단지 몇 개 ★ → 다른 기기(또는 시크릿창)에서 같은 계정 로그인 → 관심단지가 따라오면 성공.
 
 ---
+
+# 관리자 대시보드 (앱 안에서 회원·관심단지 현황 보기)
+
+앱에 '👑 관리자' 탭을 켜려면, 먼저 **본인 계정으로 사이트에 한 번 가입**한 뒤 아래 SQL을 **SQL Editor**에서 실행하세요. (`여기에_본인이메일` 을 가입한 이메일로 바꿀 것)
+
+```sql
+-- 1) 회원 프로필 미러 테이블
+create table if not exists public.profiles (
+  id uuid primary key references auth.users on delete cascade,
+  email text,
+  is_admin boolean not null default false,
+  created_at timestamptz not null default now(),
+  last_seen timestamptz
+);
+alter table public.profiles enable row level security;
+
+-- 2) 가입 시 프로필 자동 생성 트리거
+create or replace function public.handle_new_user()
+returns trigger language plpgsql security definer set search_path = public as $$
+begin
+  insert into public.profiles (id, email, created_at) values (new.id, new.email, now())
+  on conflict (id) do nothing; return new;
+end; $$;
+drop trigger if exists on_auth_user_created on auth.users;
+create trigger on_auth_user_created after insert on auth.users
+  for each row execute function public.handle_new_user();
+
+-- 3) 관리자 판별 함수 (RLS 재귀 방지용 SECURITY DEFINER)
+create or replace function public.is_admin()
+returns boolean language sql security definer stable set search_path = public as $$
+  select coalesce((select is_admin from public.profiles where id = auth.uid()), false);
+$$;
+grant execute on function public.is_admin() to authenticated;
+
+-- 4) profiles 권한·정책 (본인 또는 관리자만 조회 / 본인 last_seen 갱신)
+grant select on public.profiles to authenticated;
+grant update (last_seen) on public.profiles to authenticated;
+drop policy if exists profiles_select on public.profiles;
+create policy profiles_select on public.profiles for select using (id = auth.uid() or public.is_admin());
+drop policy if exists profiles_update_self on public.profiles;
+create policy profiles_update_self on public.profiles for update using (id = auth.uid()) with check (id = auth.uid());
+
+-- 5) 관리자는 전체 관심단지 조회 가능 (인기 단지 집계용)
+drop policy if exists saved_admin_select_all on public.saved_complexes;
+create policy saved_admin_select_all on public.saved_complexes for select using (public.is_admin());
+
+-- 6) 기존 가입자 프로필 소급 생성
+insert into public.profiles (id, email, created_at)
+select id, email, created_at from auth.users on conflict (id) do nothing;
+
+-- 7) 본인을 관리자로 지정  ← 이메일 바꿀 것
+update public.profiles set is_admin = true where email = '여기에_본인이메일';
+```
+
+실행 후 앱을 새로고침하면 상단에 **👑 관리자** 탭이 보이고, 회원 수·최근 가입·인기 관심단지가 나옵니다.
+
+---
 값이 비어 있는 동안은 자동으로 **데모 모드(이 브라우저에만 저장)** 로 동작하므로, 설정 전에도 앱은 정상 작동합니다.
