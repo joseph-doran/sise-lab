@@ -536,7 +536,9 @@
     var keys=Object.keys(CUR.fav); var box=document.getElementById("favList");
     if(!keys.length){ box.innerHTML='<div class="empty">아직 담은 단지가 없어요. 지도에서 단지를 눌러 ☆ 관심 담기, 또는 단지 리포트에서 담아보세요.</div>'; return; }
     box.innerHTML=keys.map(function(k){ var f=CUR.fav[k];
-      return '<div class="row" onclick="fromFav(\''+k.replace(/'/g,"")+'\')"><div><div class="nm">'+esc(f.n)+'</div><div class="meta">'+esc(f.r)+' '+esc(f.u)+'</div></div><div class="right"><div class="val">'+won(eok(f.c))+'</div><div class="sub">'+f.a+'㎡</div></div></div>';
+      var price=(typeof f.c==="number"&&f.c>0)?won(eok(f.c)):"-";
+      var sub=(f.a?(f.a+"㎡"):(f.src==="imjang"?"임장계획":"관심"));
+      return '<div class="row" onclick="fromFav(\''+k.replace(/'/g,"")+'\')"><div><div class="nm">'+esc(f.n)+(f.src==="imjang"?' <span class="badge up">📸 임장</span>':'')+'</div><div class="meta">'+esc(f.r||"")+' '+esc(f.u||"")+'</div></div><div class="right"><div class="val">'+price+'</div><div class="sub">'+sub+'</div></div></div>';
     }).join("");
   }
   function fromFav(key){ document.getElementById("q2").value=CUR.fav[key]?CUR.fav[key].n:""; showTab("report"); searchReport(); }
