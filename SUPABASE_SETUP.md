@@ -1,0 +1,51 @@
+# 시세플러스 계정 동기화 설정 (Supabase · 무료)
+
+관심 단지(★)를 **계정에 저장**해 다른 기기에서도 보이게 하려면 아래 5단계만 하면 됩니다. (약 5분)
+
+## 1. 프로젝트 생성
+1. https://supabase.com 접속 → GitHub 또는 이메일로 가입/로그인
+2. **New project** → 이름(예: `sise-lab`), DB 비밀번호 설정, Region은 **Northeast Asia (Seoul)** 권장 → 생성(1~2분)
+
+## 2. 키 복사
+- 왼쪽 **Project Settings(톱니) → API** 이동
+- **Project URL** 과 **anon public** 키를 복사 (service_role 키는 절대 쓰지 않음)
+
+## 3. 테이블 + 보안(RLS) 생성
+- 왼쪽 **SQL Editor → New query** 에 아래를 붙여넣고 **Run**:
+
+```sql
+create table if not exists public.saved_complexes (
+  user_id    uuid not null references auth.users on delete cascade,
+  complex_key text not null,
+  data       jsonb,
+  created_at timestamptz not null default now(),
+  primary key (user_id, complex_key)
+);
+alter table public.saved_complexes enable row level security;
+create policy "own_select" on public.saved_complexes for select using (auth.uid() = user_id);
+create policy "own_insert" on public.saved_complexes for insert with check (auth.uid() = user_id);
+create policy "own_update" on public.saved_complexes for update using (auth.uid() = user_id) with check (auth.uid() = user_id);
+create policy "own_delete" on public.saved_complexes for delete using (auth.uid() = user_id);
+```
+
+> RLS 덕분에 각 사용자는 **자기 관심단지만** 읽고 씁니다. anon 키가 공개돼도 안전합니다.
+
+## 4. 이메일 로그인 설정
+- 왼쪽 **Authentication → Sign In / Providers → Email** 활성 확인
+- 가입을 바로 되게 하려면 **Confirm email** 을 **OFF**(끄기) — 확인메일 없이 즉시 가입. (나중에 다시 켤 수 있음)
+- (Confirm email 을 켜두면: 가입 시 확인 메일의 링크를 눌러야 로그인 가능)
+- **Authentication → URL Configuration → Site URL** 에 `https://joseph-doran.github.io/sise-lab/` 입력
+
+## 5. 키 넣고 배포
+- `sb-config.js` 파일의 두 값을 채웁니다:
+```js
+window.SB_URL  = "https://xxxxxxxx.supabase.co";
+window.SB_ANON = "eyJhbGciOi...";
+```
+- 커밋·푸시하면 끝. 로그인 화면이 **실제 인증**으로 바뀌고, ★ 관심단지가 계정에 저장됩니다.
+
+## 확인
+- 한 기기에서 가입 → 단지 몇 개 ★ → 다른 기기(또는 시크릿창)에서 같은 계정 로그인 → 관심단지가 따라오면 성공.
+
+---
+값이 비어 있는 동안은 자동으로 **데모 모드(이 브라우저에만 저장)** 로 동작하므로, 설정 전에도 앱은 정상 작동합니다.
