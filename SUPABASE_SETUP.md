@@ -28,6 +28,9 @@ create policy "own_select" on public.saved_complexes for select using (auth.uid(
 create policy "own_insert" on public.saved_complexes for insert with check (auth.uid() = user_id);
 create policy "own_update" on public.saved_complexes for update using (auth.uid() = user_id) with check (auth.uid() = user_id);
 create policy "own_delete" on public.saved_complexes for delete using (auth.uid() = user_id);
+
+-- SQL로 만든 테이블은 역할 권한이 자동 부여되지 않으므로 필수:
+grant select, insert, update, delete on public.saved_complexes to authenticated;
 ```
 
 > RLS 덕분에 각 사용자는 **자기 관심단지만** 읽고 씁니다. anon 키가 공개돼도 안전합니다.

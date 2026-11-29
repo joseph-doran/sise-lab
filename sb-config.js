@@ -6,5 +6,5 @@
 //   - SB_URL : Settings → Data API(또는 General)의 Project URL
 //   - SB_ANON: Settings → API Keys 의 'Publishable key'(sb_publishable_...) 복사
 //              (또는 'View legacy API keys'의 anon public, eyJ... 도 가능)
-window.SB_URL  = "";   // 예: https://xxxxxxxx.supabase.co
-window.SB_ANON = "";   // 예: sb_publishable_XXXX...  (또는 legacy anon eyJ...)
+window.SB_URL  = "https://hapxllxhfrxtoemumumq.supabase.co";
+window.SB_ANON = "sb_publishable_XWk4-ilw9jWo_4AGqsMeAg_CORqNH5J";
