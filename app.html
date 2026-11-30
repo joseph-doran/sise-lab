@@ -258,6 +258,8 @@
         <div class="mapfilter" id="mapFilter">
           <select id="fPy" onchange="applyFilter()" aria-label="평형"><option value="all">평형 전체</option><option value="s">소형(~20평)</option><option value="m">중형(20~30평)</option><option value="l">대형(30평~)</option></select>
           <select id="fPrice" onchange="applyFilter()" aria-label="가격"><option value="all">가격 전체</option><option value="u6">~6억</option><option value="6_10">6~10억</option><option value="10_20">10~20억</option><option value="o20">20억~</option></select>
+          <select id="fH" onchange="applyFilter()" aria-label="세대수"><option value="all">세대 전체</option><option value="300">300세대+</option><option value="500">500세대+</option><option value="1000">1000세대+</option></select>
+          <select id="fAge" onchange="applyFilter()" aria-label="연식"><option value="all">연식 전체</option><option value="new5">신축(5년내)</option><option value="u10">10년내</option><option value="10_20">10~20년</option><option value="o20">20년+</option></select>
           <button type="button" id="fPre" class="fchip" onclick="toggleFChip('pre')">🏗️ 입주예정</button>
           <button type="button" id="fFav" class="fchip" onclick="toggleFChip('fav')">⭐ 관심</button>
           <span class="fcount" id="fCount"></span>
@@ -736,13 +738,19 @@
       geocodeBatch(toGeo.slice(0,30),function(){ renderPins(map); }); }
   }
   // ===== 화면 표시 단지 필터 =====
-  var FILTER={ py:"all", price:"all", pre:false, fav:false };
+  var FILTER={ py:"all", price:"all", h:"all", age:"all", pre:false, fav:false };
   function setFCount(t){ var el=document.getElementById("fCount"); if(el) el.textContent=t; }
   function toggleFChip(k){ FILTER[k]=!FILTER[k]; var el=document.getElementById(k==="pre"?"fPre":"fFav"); if(el) el.classList.toggle("on",FILTER[k]); applyFilter(); }
-  function applyFilter(){ FILTER.py=document.getElementById("fPy").value; FILTER.price=document.getElementById("fPrice").value; if(window.KMAP) renderPins(window.KMAP); }
+  function applyFilter(){ FILTER.py=document.getElementById("fPy").value; FILTER.price=document.getElementById("fPrice").value; FILTER.h=document.getElementById("fH").value; FILTER.age=document.getElementById("fAge").value; if(window.KMAP) renderPins(window.KMAP); }
   function passFilter(c){
     if(FILTER.fav && !CUR.fav[c.key]) return false;
     if(FILTER.pre){ var isPre=c.mv?(+c.mv>curYM()):((!c.t||!c.t.length)&&c.pre&&c.pre.length); if(!isPre) return false; }
+    if(FILTER.h!=="all"){ var h=c.h||0; if(FILTER.h==="300"&&h<300) return false; else if(FILTER.h==="500"&&h<500) return false; else if(FILTER.h==="1000"&&h<1000) return false; }
+    if(FILTER.age!=="all"){ var thisY=new Date().getFullYear(), age=c.b?(thisY-c.b):(c.mv?0:null); if(age===null) return false;
+      if(FILTER.age==="new5"&&!(age<=5)) return false;
+      else if(FILTER.age==="u10"&&!(age<=10)) return false;
+      else if(FILTER.age==="10_20"&&!(age>10&&age<=20)) return false;
+      else if(FILTER.age==="o20"&&!(age>20)) return false; }
     if(FILTER.py!=="all"){ var ok=false, t=c.t||[]; for(var i=0;i<t.length;i++){ var a=t[i][0];
       if(FILTER.py==="s"&&a<66) ok=true; else if(FILTER.py==="m"&&a>=66&&a<100) ok=true; else if(FILTER.py==="l"&&a>=100) ok=true; }
       if(!ok) return false; }
