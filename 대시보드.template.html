@@ -129,6 +129,10 @@
   .cxtwins .tw-r{font-size:10px; color:var(--mut); font-weight:700}
   .cxtwins .tw-ok{font-size:9px; font-weight:800; color:#fff; background:#8F7B5B; padding:1px 4px; border-radius:5px; margin-left:3px}
   .cxtwins .tw-note{font-size:10.5px; color:var(--mut); margin-top:7px}
+  .cxrent{display:flex; gap:7px; margin:0 0 12px}
+  .cxrent .rc{flex:1; background:var(--bg2); border:1px solid var(--line); border-radius:11px; padding:8px 6px; text-align:center}
+  .cxrent .rc .k{font-size:10px; color:var(--mut); font-weight:700}
+  .cxrent .rc .v{font-size:14px; font-weight:800; color:var(--ink); margin-top:2px; letter-spacing:-.02em}
   .cxpys{display:flex; gap:5px; overflow-x:auto; padding-bottom:6px; margin-bottom:10px; -webkit-overflow-scrolling:touch}
   .cxpys::-webkit-scrollbar{height:0}
   .cxpy{flex:0 0 auto; border:1px solid var(--line); background:var(--bg2); color:var(--sub); border-radius:9px; padding:5px 9px; font-size:12px; font-weight:800; cursor:pointer; white-space:nowrap; line-height:1.15; text-align:center}
@@ -645,9 +649,9 @@
     if(CXLOADING){ return; } CXLOADING=true;
     fetch("complexes.json").then(function(r){ if(!r.ok) throw 0; return r.json(); }).then(function(d){
       CXLIST=d.c.map(function(row){
-        var gi=row[0],u=row[1],n=decodeHtml(row[2]),b=row[3],h=row[4],lat=row[5],lng=row[6],t=row[7],hi=row[8],pre=row[9],mv=row[10],pk=row[11],tc=row[12];
+        var gi=row[0],u=row[1],n=decodeHtml(row[2]),b=row[3],h=row[4],lat=row[5],lng=row[6],t=row[7],hi=row[8],pre=row[9],mv=row[10],pk=row[11],tc=row[12],rt=row[13];
         var g=d.gu[gi],p=d.prov[gi];
-        return { key:g+"|"+u+"|"+n, gi:gi, g:g, p:p, u:u, n:n, b:b, h:h, lat:lat, lng:lng, t:t||[], hi:hi||[], pre:pre||[], mv:mv||0, pk:pk||0, tc:(Array.isArray(tc)?tc:0) };
+        return { key:g+"|"+u+"|"+n, gi:gi, g:g, p:p, u:u, n:n, b:b, h:h, lat:lat, lng:lng, t:t||[], hi:hi||[], pre:pre||[], mv:mv||0, pk:pk||0, tc:(Array.isArray(tc)?tc:0), rt:(Array.isArray(rt)?rt:0) };
       });
       CXBYKEY={}; for(var ci=0;ci<CXLIST.length;ci++) CXBYKEY[CXLIST[ci].key]=CXLIST[ci];
       cb(CXLIST);
@@ -797,9 +801,17 @@
     var c=CXCUR.c, bands=CXCUR.bands, bi=CXCUR.bi, s=bands[bi];
     var last=0,ly=0; for(var j=s.length-1;j>=2;j--){ if(s[j]>0){ last=s[j]; ly=s[1]+(j-2); break; } }
     var cur=last?(last/100).toFixed(1)+"억":"-";
+    var area=Math.round(s[0]), jeon=null;
+    if(Array.isArray(c.rt)){ for(var ri=0;ri<c.rt.length;ri++){ if(c.rt[ri][0]===area){ jeon=c.rt[ri][1]; break; } } }
+    var rentHtml="";
+    if(jeon&&last){ var ratio=Math.round(jeon/last*100), gap=(last-jeon)/100;
+      rentHtml='<div class="cxrent"><div class="rc"><div class="k">전세 중위</div><div class="v">'+(jeon/100).toFixed(1)+'억</div></div>'+
+        '<div class="rc"><div class="k">전세가율</div><div class="v" style="color:'+(ratio>=70?"#9c6b4f":"var(--brand)")+'">'+ratio+'%</div></div>'+
+        '<div class="rc"><div class="k">갭(매매-전세)</div><div class="v">'+gap.toFixed(1)+'억</div></div></div>'; }
     var btns=bands.map(function(x,i){ return '<button class="cxpy'+(i===bi?" on":"")+'" onclick="selCxBand('+i+')">'+Math.round(x[0])+'㎡<i>'+Math.round(x[0]/3.3058)+'평</i></button>'; }).join("");
     dyn.innerHTML='<div class="cxpys">'+btns+'</div>'+
       '<div class="cxcell wide" style="text-align:center;margin:0 0 11px"><div class="k">전용 '+Math.round(s[0])+'㎡ 현재 중위'+(ly?" (\'"+String(ly).slice(2)+")":"")+'</div><div class="v big">'+cur+'</div></div>'+
+      rentHtml+
       '<div class="cxspark"><div class="lab">매매 실거래 추이 · 거래량 (국토부, 전용 '+Math.round(s[0])+'㎡)</div><div style="height:128px;position:relative"><canvas id="cxChart"></canvas></div></div>'+
       '<div class="cxdeals" id="cxDeals"><div class="lab">전용 '+Math.round(s[0])+'㎡ 실거래 (불러오는 중…)</div></div>';
     setTimeout(function(){ drawCxChart(c,s); },20);
