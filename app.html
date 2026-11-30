@@ -820,6 +820,22 @@
     return '<div class="cxtrade"><div class="lab">평형별 실거래 (국토부'+(totalD?' · 누적 '+totalD.toLocaleString()+'건':'')+')</div>'+
       '<table><thead><tr><th>전용·평</th><th>최근 중위</th><th>건수</th><th>연도</th></tr></thead><tbody>'+body+'</tbody></table></div>';
   }
+  // 분양권·입주권 전매 실거래(국토부) — 신축/미등기 단지 시세. c.pre=[[날짜,전용,백만원,입주권여부],...]
+  function presaleSection(c){
+    var pre=c.pre; if(!pre||!pre.length) return "";
+    var byA={}; for(var i=0;i<pre.length;i++){ var p=pre[i], a=Math.round(p[1]); if(!byA[a]) byA[a]={cnt:0,last:0,lastD:""};
+      byA[a].cnt++; if((p[0]||"")>byA[a].lastD){ byA[a].lastD=p[0]; byA[a].last=p[2]; } }
+    var areas=Object.keys(byA).map(Number).sort(function(x,y){return x-y;});
+    var trows=areas.map(function(a){ var o=byA[a]; return '<tr><td>'+a+'㎡<span style="color:var(--mut);font-weight:500"> ·'+supplyPy(a)+'평</span></td>'+
+      '<td class="price">'+(o.last/100).toFixed(1)+'억</td><td class="cnt">'+o.cnt+'건</td><td class="yr">\''+String(o.lastD).slice(2,7).replace("-",".")+'</td></tr>'; }).join("");
+    var recent=pre.slice().sort(function(a,b){return (b[0]||"").localeCompare(a[0]||"");}).slice(0,15);
+    var list=recent.map(function(p){ return '<div class="dl-row"><span class="dl-d">'+String(p[0]).slice(2).replace(/-/g,".")+'</span>'+
+      '<span class="dl-p">'+(p[2]/100).toFixed(1)+'억 <span style="font-size:10px;color:var(--mut);font-weight:600">'+Math.round(p[1])+'㎡ '+(p[3]?'입주권':'분양권')+'</span></span></div>'; }).join("");
+    return '<div class="cxtrade"><div class="lab">🎟️ 분양권·입주권 전매 실거래 (국토부 · '+pre.length+'건)</div>'+
+      '<table><thead><tr><th>전용·평</th><th>최근가</th><th>건수</th><th>최근</th></tr></thead><tbody>'+trows+'</tbody></table></div>'+
+      '<div class="cxdeals"><div class="lab">분양권 전매 · 최근 '+recent.length+'건</div>'+
+      '<div class="dl-list">'+list+'</div></div>';
+  }
   // 지도 패널 차트: 매매 중위가 라인 + 연도별 거래량 막대(이중축)
   var cxChart=null;
   function drawCxChart(c,s){
@@ -1003,12 +1019,12 @@
         ((!(s)&&!c.h&&!c.b&&!(c.pre&&c.pre.length)&&!c.mv)?'<div class="cxempty">ℹ️ 아직 국토부에 등록된 실거래·단지 정보가 없어요.<br>신축·분양/입주 전후 단지일 수 있어요. 자료가 등록되면 자동으로 표시됩니다.</div>':'')+
         (s?'<div id="cxDyn"></div>':'')+
         tradeTableHTML(c.t, dealsOf(c))+
+        presaleSection(c)+
         '<div class="cxgrid">'+
           '<div class="cxcell"><div class="k">준공·연차</div><div class="v" style="font-size:13px">'+bText+'</div></div>'+
           '<div class="cxcell"><div class="k">세대수</div><div class="v">'+hText+'</div></div>'+
           '<div class="cxcell"><div class="k">주차가능</div><div class="v" style="font-size:13px">'+pkText+'</div></div>'+
           '<div class="cxcell"><div class="k">대표 평형</div><div class="v">'+areaText+'</div></div>'+
-          preHtml+
         '</div>'+
         '<div class="cxvisits" id="cxVisits"></div>'+
         '<div class="cxtwins" id="cxTwins"></div>'+
