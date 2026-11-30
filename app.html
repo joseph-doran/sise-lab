@@ -73,6 +73,13 @@
   .mapsearch{position:absolute; top:12px; left:50%; transform:translateX(-50%); z-index:10; display:flex; gap:6px; width:min(92%,460px); background:var(--panel); border:1px solid var(--line); border-radius:14px; box-shadow:0 10px 28px rgba(0,0,0,.16); padding:6px}
   .mapsearch input{flex:1; min-width:0; border:0; background:transparent; color:var(--ink); font-size:14px; padding:9px 10px; outline:none; font-family:inherit}
   .mapsearch button{flex:0 0 auto; border:0; background:linear-gradient(135deg,#3E5676,#5A7BA8); color:#fff; border-radius:10px; padding:0 15px; font-size:15px; cursor:pointer}
+  .mapfilter{position:absolute; top:62px; left:50%; transform:translateX(-50%); z-index:10; display:flex; gap:6px; align-items:center; width:min(94%,520px); overflow-x:auto; padding:2px; -webkit-overflow-scrolling:touch; scrollbar-width:none}
+  .mapfilter::-webkit-scrollbar{display:none}
+  .mapfilter select{flex:0 0 auto; border:1px solid var(--line); background:var(--panel); color:var(--ink); font-size:12px; font-weight:700; padding:7px 9px; border-radius:999px; cursor:pointer; box-shadow:0 4px 12px rgba(0,0,0,.1); font-family:inherit; outline:none}
+  .mapfilter .fchip{flex:0 0 auto; border:1px solid var(--line); background:var(--panel); color:var(--sub); font-size:12px; font-weight:700; padding:7px 11px; border-radius:999px; cursor:pointer; box-shadow:0 4px 12px rgba(0,0,0,.1); white-space:nowrap}
+  .mapfilter .fchip.on{background:var(--brand); color:#fff; border-color:var(--brand)}
+  .mapfilter #fFav.on{background:#F4B400; color:#3a2d05; border-color:#F4B400}
+  .mapfilter .fcount{flex:0 0 auto; font-size:11px; font-weight:700; color:var(--mut); background:var(--panel); padding:5px 9px; border-radius:999px; box-shadow:0 4px 12px rgba(0,0,0,.1); white-space:nowrap}
   .maphint2{position:absolute; bottom:12px; left:50%; transform:translateX(-50%); z-index:10; background:var(--panel); color:var(--mut); font-size:11.5px; font-weight:600; padding:6px 12px; border-radius:999px; box-shadow:0 4px 14px rgba(0,0,0,.14); white-space:nowrap; max-width:94%; overflow:hidden; text-overflow:ellipsis}
   /* 단지 알약 핀 (임장플러스와 동일 규칙: 카카오 장소검색으로 정확 위치 보정) */
   .imj-cx{display:inline-block; white-space:nowrap; font-size:11.5px; font-weight:800; line-height:1; color:#fff; background:#3E5676; border:1.5px solid #fff; padding:4px 8px; border-radius:999px; box-shadow:0 2px 7px rgba(24,33,46,.34); cursor:pointer; letter-spacing:-.02em; transition:transform .08s}
@@ -248,7 +255,14 @@
           <input id="q" placeholder="단지명으로 검색 (예: 헬리오시티)" />
           <button type="submit" aria-label="검색">🔎</button>
         </form>
-        <div class="maphint2">📍 알약 = 단지(클릭 시 단지 정보) · 🟤 입주예정 · 국토부 실거래</div>
+        <div class="mapfilter" id="mapFilter">
+          <select id="fPy" onchange="applyFilter()" aria-label="평형"><option value="all">평형 전체</option><option value="s">소형(~20평)</option><option value="m">중형(20~30평)</option><option value="l">대형(30평~)</option></select>
+          <select id="fPrice" onchange="applyFilter()" aria-label="가격"><option value="all">가격 전체</option><option value="u6">~6억</option><option value="6_10">6~10억</option><option value="10_20">10~20억</option><option value="o20">20억~</option></select>
+          <button type="button" id="fPre" class="fchip" onclick="toggleFChip('pre')">🏗️ 입주예정</button>
+          <button type="button" id="fFav" class="fchip" onclick="toggleFChip('fav')">⭐ 관심</button>
+          <span class="fcount" id="fCount"></span>
+        </div>
+        <div class="maphint2">📍 알약 = 단지(클릭 시 단지 정보) · 🟤 입주예정 · ⭐ 관심 · 국토부 실거래</div>
         <div class="cxpanel" id="cxPanel"></div>
         <div class="cxcompare" id="cxCompare"></div>
       </div>
@@ -686,7 +700,7 @@
   function renderPins(map){
     if(!CXLIST) return;
     var lvl=map.getLevel();
-    if(lvl>6){ for(var k in CXOVS){ CXOVS[k].setMap(null); } CXOVS={}; return; } // 축소 시 숨김(라벨 과밀 방지)
+    if(lvl>6){ for(var k in CXOVS){ CXOVS[k].setMap(null); } CXOVS={}; setFCount("확대하면 표시"); return; } // 축소 시 숨김(라벨 과밀 방지)
     var b=map.getBounds(),sw=b.getSouthWest(),ne=b.getNorthEast();
     var c0=map.getCenter(),clat=c0.getLat(),clng=c0.getLng();
     var thisY=new Date().getFullYear(), nowYM=curYM();
@@ -694,6 +708,7 @@
     for(var i=0;i<CXLIST.length;i++){ var c=CXLIST[i]; if(!c.lat) continue;
       var gc=GEO[c.key]; var lat=Array.isArray(gc)?gc[0]:c.lat, lng=Array.isArray(gc)?gc[1]:c.lng;
       if(lat<sw.getLat()||lat>ne.getLat()||lng<sw.getLng()||lng>ne.getLng()) continue;
+      if(!passFilter(c)) continue; // 화면 표시 단지 필터
       if(Array.isArray(gc)) render.push({c:c,lat:lat,lng:lng});
       else if(gc===undefined) toGeo.push(c);
     }
@@ -716,8 +731,28 @@
       var ov=new kakao.maps.CustomOverlay({ position:new kakao.maps.LatLng(it.lat,it.lng), content:div, xAnchor:.5, yAnchor:.5, clickable:true, zIndex:0 });
       ov.setMap(map); CXOVS[it.c.key]=ov; CXDIV[it.c.key]=div;
     })(show[s2]); }
+    setFCount(show.length+"곳"+(toGeo.length?" 로딩중":""));
     if(toGeo.length){ toGeo.sort(function(a,z){ return ((a.lat-clat)*(a.lat-clat)+(a.lng-clng)*(a.lng-clng))-((z.lat-clat)*(z.lat-clat)+(z.lng-clng)*(z.lng-clng)); });
       geocodeBatch(toGeo.slice(0,30),function(){ renderPins(map); }); }
+  }
+  // ===== 화면 표시 단지 필터 =====
+  var FILTER={ py:"all", price:"all", pre:false, fav:false };
+  function setFCount(t){ var el=document.getElementById("fCount"); if(el) el.textContent=t; }
+  function toggleFChip(k){ FILTER[k]=!FILTER[k]; var el=document.getElementById(k==="pre"?"fPre":"fFav"); if(el) el.classList.toggle("on",FILTER[k]); applyFilter(); }
+  function applyFilter(){ FILTER.py=document.getElementById("fPy").value; FILTER.price=document.getElementById("fPrice").value; if(window.KMAP) renderPins(window.KMAP); }
+  function passFilter(c){
+    if(FILTER.fav && !CUR.fav[c.key]) return false;
+    if(FILTER.pre){ var isPre=c.mv?(+c.mv>curYM()):((!c.t||!c.t.length)&&c.pre&&c.pre.length); if(!isPre) return false; }
+    if(FILTER.py!=="all"){ var ok=false, t=c.t||[]; for(var i=0;i<t.length;i++){ var a=t[i][0];
+      if(FILTER.py==="s"&&a<66) ok=true; else if(FILTER.py==="m"&&a>=66&&a<100) ok=true; else if(FILTER.py==="l"&&a>=100) ok=true; }
+      if(!ok) return false; }
+    if(FILTER.price!=="all"){ var s=repSeries(c.t), cur=0; if(s){ for(var j=s.length-1;j>=2;j--){ if(s[j]>0){ cur=s[j]; break; } } } cur=cur/100;
+      if(!cur) return false;
+      if(FILTER.price==="u6"&&!(cur<6)) return false;
+      else if(FILTER.price==="6_10"&&!(cur>=6&&cur<10)) return false;
+      else if(FILTER.price==="10_20"&&!(cur>=10&&cur<20)) return false;
+      else if(FILTER.price==="o20"&&!(cur>=20)) return false; }
+    return true;
   }
 
   // ===== in-box 단지 정보 패널 =====
