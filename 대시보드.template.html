@@ -112,6 +112,7 @@
   .cxdeals .lab{font-size:11px; color:var(--mut); font-weight:700; margin-bottom:6px}
   .cxdeals .dl-head{display:flex; font-size:10px; color:var(--mut); font-weight:800; padding:0 2px 5px; border-bottom:1px solid var(--line)}
   .cxdeals .dl-list{max-height:188px; overflow-y:auto}
+  .cxdeals .dl-list.dl-tall{max-height:320px}
   .cxdeals .dl-row{display:flex; font-size:12.5px; padding:6px 2px; border-bottom:1px solid var(--line); align-items:baseline}
   .cxdeals .dl-row:last-child{border-bottom:0}
   .cxdeals .dl-d{flex:0 0 62px; color:var(--sub); font-weight:600}
@@ -828,13 +829,13 @@
     var areas=Object.keys(byA).map(Number).sort(function(x,y){return x-y;});
     var trows=areas.map(function(a){ var o=byA[a]; return '<tr><td>'+a+'㎡<span style="color:var(--mut);font-weight:500"> ·'+supplyPy(a)+'평</span></td>'+
       '<td class="price">'+(o.last/100).toFixed(1)+'억</td><td class="cnt">'+o.cnt+'건</td><td class="yr">\''+String(o.lastD).slice(2,7).replace("-",".")+'</td></tr>'; }).join("");
-    var recent=pre.slice().sort(function(a,b){return (b[0]||"").localeCompare(a[0]||"");}).slice(0,15);
+    var recent=pre.slice().sort(function(a,b){return (b[0]||"").localeCompare(a[0]||"");});
     var list=recent.map(function(p){ return '<div class="dl-row"><span class="dl-d">'+String(p[0]).slice(2).replace(/-/g,".")+'</span>'+
       '<span class="dl-p">'+(p[2]/100).toFixed(1)+'억 <span style="font-size:10px;color:var(--mut);font-weight:600">'+Math.round(p[1])+'㎡ '+(p[3]?'입주권':'분양권')+'</span></span></div>'; }).join("");
     return '<div class="cxtrade"><div class="lab">🎟️ 분양권·입주권 전매 실거래 (국토부 · '+pre.length+'건)</div>'+
       '<table><thead><tr><th>전용·평</th><th>최근가</th><th>건수</th><th>최근</th></tr></thead><tbody>'+trows+'</tbody></table></div>'+
-      '<div class="cxdeals"><div class="lab">분양권 전매 · 최근 '+recent.length+'건</div>'+
-      '<div class="dl-list">'+list+'</div></div>';
+      '<div class="cxdeals"><div class="lab">분양권 전매 · 전체 '+recent.length+'건 (날짜순)</div>'+
+      '<div class="dl-list dl-tall">'+list+'</div></div>';
   }
   // 지도 패널 차트: 매매 중위가 라인 + 연도별 거래량 막대(이중축)
   var cxChart=null;
