@@ -56,7 +56,7 @@ for (const [, arr] of byBand) {
     for (const b of cand) { const c = corr(a.lg, b.lg); if (c) scored.push({ b, r: c.r, sstd: c.sstd }); }
     if (!scored.length) continue;
     scored.sort((x, y) => y.r - x.r);
-    const list = scored.slice(0, TOP).map((o) => ({ n: o.b.n, g: o.b.g, u: o.b.u, r: +o.r.toFixed(3), price: +(o.b.price / 100).toFixed(1), strong: o.r >= STRONG_R && o.sstd <= 0.10 ? 1 : 0 }));
+    const list = scored.slice(0, TOP).map((o) => ({ n: o.b.n, g: o.b.g, u: o.b.u, r: +o.r.toFixed(3), price: +(o.b.price / 100).toFixed(1), a: Math.round(o.b.area), strong: o.r >= STRONG_R && o.sstd <= 0.10 ? 1 : 0 }));
     out[a.key] = list; covered++; pairs += list.length; strongTot += list.filter((x) => x.strong).length;
   }
 }

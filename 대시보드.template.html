@@ -451,7 +451,7 @@
     var cur=r.s[r.s.length-1], peakIdx=(SVC.peakYear-r.y0), peak=(peakIdx>=0&&peakIdx<r.s.length)?r.s[peakIdx]:Math.max.apply(null,r.s);
     var recov=peak? (cur/peak*100):0;
     var faved=CUR.fav[CUR.key]?true:false;
-    var pyeongBtns=rows.map(function(x,i){ return '<button class="'+(i===CUR.sel?"on":"")+'" onclick="selPy('+i+')">'+Math.round(x.a/3.3058)+'평('+x.a+'㎡)</button>'; }).join("");
+    var pyeongBtns=rows.map(function(x,i){ return '<button class="'+(i===CUR.sel?"on":"")+'" onclick="selPy('+i+')">'+supplyPy(x.a)+'평('+x.a+'㎡)</button>'; }).join("");
     var html=''+
       '<div class="detail"><div class="top"><div><h3>'+esc(r.n)+'</h3><div class="addr">'+esc(r.r)+' '+esc(r.u)+' · 준공 '+(r.b||"-")+' · '+(r.h?r.h+"세대":"세대미상")+'</div></div>'+
       '<button class="favbtn" onclick="toggleFav()">'+(faved?"★ 담김":"☆ 관심")+'</button></div>'+
@@ -764,6 +764,12 @@
   }
 
   // ===== in-box 단지 정보 패널 =====
+  // 전용면적(㎡) → 통용 공급평형(평). 전용률이 평형대별로 달라 밴드 테이블 사용(84㎡=34평).
+  function supplyPy(a){
+    var B=[[0,45,18],[45,53,21],[53,63,25],[63,70,27],[70,78,30],[78,92,34],[92,100,38],[100,108,40],[108,118,45],[118,128,48],[128,140,51],[140,152,56],[152,9999,62]];
+    for(var i=0;i<B.length;i++){ if(a>=B[i][0]&&a<B[i][1]) return B[i][2]; }
+    return Math.round(a/2.42);
+  }
   function repSeries(t){ // 대표 전용(84에 가깝고 데이터 많은) 시계열 반환
     if(!t||!t.length) return null; var best=null,bestSc=-1;
     for(var i=0;i<t.length;i++){ var s=t[i]; var pts=s.slice(2).filter(function(v){return v>0;}).length; var sc=pts*100-Math.abs((s[0]||0)-84);
@@ -803,7 +809,7 @@
     if(rows.length>7) rows=rows.slice(0,7);
     var totalD=0;
     var body=rows.map(function(r){
-      var py=Math.round(r.area/3.3058); // 전용 평
+      var py=supplyPy(r.area); // 공급평형
       var dir=""; if(r.prev){ var d=r.v-r.prev; if(d>0) dir='<span class="up">▲</span>'; else if(d<0) dir='<span class="dn">▼</span>'; }
       var cnt=deals&&deals[Math.round(r.area)]; if(cnt){ totalD+=cnt; }
       return '<tr><td>'+Math.round(r.area)+'㎡<span style="color:var(--mut);font-weight:500"> ·'+py+'평</span></td>'+
@@ -854,7 +860,7 @@
       rentHtml='<div class="cxrent"><div class="rc"><div class="k">전세 중위</div><div class="v">'+(jeon/100).toFixed(1)+'억</div></div>'+
         '<div class="rc"><div class="k">전세가율</div><div class="v" style="color:'+(ratio>=70?"#9c6b4f":"var(--brand)")+'">'+ratio+'%</div></div>'+
         '<div class="rc"><div class="k">갭(매매-전세)</div><div class="v">'+gap.toFixed(1)+'억</div></div></div>'; }
-    var btns=bands.map(function(x,i){ return '<button class="cxpy'+(i===bi?" on":"")+'" onclick="selCxBand('+i+')">'+Math.round(x[0])+'㎡<i>'+Math.round(x[0]/3.3058)+'평</i></button>'; }).join("");
+    var btns=bands.map(function(x,i){ return '<button class="cxpy'+(i===bi?" on":"")+'" onclick="selCxBand('+i+')">'+Math.round(x[0])+'㎡<i>'+supplyPy(x[0])+'평</i></button>'; }).join("");
     dyn.innerHTML='<div class="cxpys">'+btns+'</div>'+
       '<div class="cxcell wide" style="text-align:center;margin:0 0 11px"><div class="k">전용 '+Math.round(s[0])+'㎡ 현재 중위'+(ly?" (\'"+String(ly).slice(2)+")":"")+'</div><div class="v big">'+cur+'</div></div>'+
       rentHtml+
@@ -896,7 +902,7 @@
       if(!list||!list.length){ box.innerHTML='<div class="lab">👯 쌍둥이 단지</div><div class="tw-none">가격이 함께 움직인 쌍둥이 데이터가 없습니다.</div>'; return; }
       var rows=list.map(function(x){ var tk=x.g+"|"+x.u+"|"+x.n;
         return '<div class="tw-row" onclick="openTwin('+"'"+tk.replace(/'/g,"\\'")+"','"+esc(x.n).replace(/'/g,"\\'")+"'"+')">'+
-          '<div class="tw-nm">'+esc(x.n)+'<span class="tw-loc">'+esc(x.g)+'</span></div>'+
+          '<div class="tw-nm">'+esc(x.n)+'<span class="tw-loc">'+esc(x.g)+(x.a?' · 전용 '+x.a+'㎡·'+supplyPy(x.a)+'평':'')+'</span></div>'+
           '<div class="tw-right"><div class="tw-p">'+(x.price?x.price.toFixed(1)+'억':'-')+'</div><div class="tw-r">동행 '+Math.round(x.r*100)+'%'+(x.strong?' <b class="tw-ok">정식</b>':'')+'</div></div></div>'; }).join("");
       box.innerHTML='<div class="lab">👯 쌍둥이 단지 · 가격 동행 상위 '+list.length+'곳</div>'+rows+
         '<div class="tw-note">※ 같은 평형군·비슷한 가격대에서 국토부 실거래 흐름이 함께 움직인 순. \'정식\'=동행 95%+격차 안정.</div>';
