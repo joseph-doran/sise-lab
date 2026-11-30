@@ -98,7 +98,7 @@
   .cxph .cxclose{position:absolute; top:11px; right:12px; width:26px; height:26px; border:0; border-radius:8px; background:rgba(255,255,255,.16); color:#fff; font-size:15px; cursor:pointer; line-height:1}
   .cxph .nm{font-size:17px; font-weight:800; letter-spacing:-.02em; padding-right:30px}
   .cxph .loc{font-size:12px; opacity:.86; margin-top:3px}
-  .cxph .pre-badge{display:inline-block; margin-top:8px; font-size:11px; font-weight:800; background:#8F7B5B; padding:3px 9px; border-radius:999px}
+  .cxph .nm .pre-badge{display:inline-block; vertical-align:middle; margin-left:8px; font-size:10.5px; font-weight:800; background:#8F7B5B; color:#fff; padding:3px 8px; border-radius:999px; letter-spacing:-.01em}
   .cxbody{padding:14px 16px 18px}
   .cxgrid{display:grid; grid-template-columns:1fr 1fr; gap:9px; margin-bottom:14px}
   .cxcell{background:var(--bg2); border:1px solid var(--line); border-radius:11px; padding:9px 11px}
@@ -991,9 +991,8 @@
       if(pr&&pr[2]) preHtml='<div class="cxcell wide"><div class="k">🎟️ 분양권 호가 (전용 '+Math.round(pr[1])+'㎡, '+pr[0]+')</div><div class="v">'+(pr[2]/100).toFixed(1)+'억'+(pr[3]?' <span style="font-size:11px;color:var(--mut)">입주권 '+(pr[3]).toFixed(1)+'억</span>':'')+'</div></div>'; }
     var faved=!!CUR.fav[c.key];
     p.innerHTML='<div class="cxph"><button class="cxclose" onclick="closeCxPanel()" aria-label="닫기">✕</button>'+
-        '<div class="nm">'+esc(c.n)+'</div><div class="loc">'+esc((c.p||"")+" "+c.g+" "+c.u)+'</div>'+
-        '<button id="cxStar" class="cxstar'+(faved?' on':'')+'" onclick="toggleCxFav()">'+(faved?'★ 관심단지':'☆ 관심 담기')+'</button>'+
-        (isPre?'<span class="pre-badge">🏗️ 입주예정</span>':'')+'</div>'+
+        '<div class="nm">'+esc(c.n)+(isPre?'<span class="pre-badge">🏗️ 입주예정</span>':'')+'</div><div class="loc">'+esc((c.p||"")+" "+c.g+" "+c.u)+'</div>'+
+        '<button id="cxStar" class="cxstar'+(faved?' on':'')+'" onclick="toggleCxFav()">'+(faved?'★ 관심단지':'☆ 관심 담기')+'</button></div>'+
       '<div class="cxbody">'+
         ((!(s)&&!c.h&&!c.b&&!(c.pre&&c.pre.length)&&!c.mv)?'<div class="cxempty">ℹ️ 아직 국토부에 등록된 실거래·단지 정보가 없어요.<br>신축·분양/입주 전후 단지일 수 있어요. 자료가 등록되면 자동으로 표시됩니다.</div>':'')+
         (s?'<div id="cxDyn"></div>':'')+
