@@ -821,6 +821,14 @@
     return '<div class="cxtrade"><div class="lab">평형별 실거래 (국토부'+(totalD?' · 누적 '+totalD.toLocaleString()+'건':'')+')</div>'+
       '<table><thead><tr><th>전용·평</th><th>최근 중위</th><th>건수</th><th>연도</th></tr></thead><tbody>'+body+'</tbody></table></div>';
   }
+  // 매매 실거래 없는 단지: 분양권·입주권 전매로 대표 현재가 헤드라인
+  function presaleHeadline(c){
+    var pre=c.pre; if(!pre||!pre.length) return "";
+    var byA={}; for(var i=0;i<pre.length;i++){ var p=pre[i], a=Math.round(p[1]); if(!byA[a]) byA[a]={cnt:0,last:0,lastD:""}; byA[a].cnt++; if((p[0]||"")>byA[a].lastD){ byA[a].lastD=p[0]; byA[a].last=p[2]; } }
+    var best=null,bs=-1; for(var a in byA){ var sc=byA[a].cnt*100-Math.abs(a-84); if(sc>bs){ bs=sc; best=a; } }
+    if(best==null) return ""; var o=byA[best];
+    return '<div class="cxcell wide" style="text-align:center;margin:0 0 12px"><div class="k">전용 '+best+'㎡ 분양권·입주권 전매 최근가 ('+String(o.lastD).slice(2,7).replace("-",".")+')</div><div class="v big">'+(o.last/100).toFixed(1)+'억</div></div>';
+  }
   // 분양권·입주권 전매 실거래(국토부) — 신축/미등기 단지 시세. c.pre=[[날짜,전용,백만원,입주권여부],...]
   function presaleSection(c){
     var pre=c.pre; if(!pre||!pre.length) return "";
@@ -1019,6 +1027,7 @@
       '<div class="cxbody">'+
         ((!(s)&&!c.h&&!c.b&&!(c.pre&&c.pre.length)&&!c.mv)?'<div class="cxempty">ℹ️ 아직 국토부에 등록된 실거래·단지 정보가 없어요.<br>신축·분양/입주 전후 단지일 수 있어요. 자료가 등록되면 자동으로 표시됩니다.</div>':'')+
         (s?'<div id="cxDyn"></div>':'')+
+        ((!s)?presaleHeadline(c):'')+
         tradeTableHTML(c.t, dealsOf(c))+
         presaleSection(c)+
         '<div class="cxgrid">'+
