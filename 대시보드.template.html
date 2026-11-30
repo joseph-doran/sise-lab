@@ -585,7 +585,9 @@
   // ===== 관리자 =====
   // (관리자 통계는 DB 기반 renderAdmin에서 처리)
 
-  function logout(){ try{ localStorage.removeItem("sise-session"); }catch(e){} try{ if(SB) SB.auth.signOut(); }catch(e){} window.location.href="login.html"; }
+  function logout(){ try{ localStorage.removeItem("sise-session"); }catch(e){}
+    var go=function(){ window.location.replace("login.html?logout=1"); };
+    if(SB){ try{ SB.auth.signOut().then(go, go); }catch(e){ go(); } } else go(); }
 
   // ===== 카카오 지도 (첫 화면) =====
   function mapMsg(t){ var m=document.getElementById("homeMapMsg"); if(m){ m.classList.remove("hide"); m.innerHTML=t; } }

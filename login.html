@@ -194,9 +194,12 @@
     setTimeout(function(){ window.location.href = DASHBOARD_URL; }, 700);
   }
 
-  // Supabase 활성 시 데모 안내 숨김 + 이미 로그인돼 있으면 바로 대시보드로
+  // Supabase 활성 시 데모 안내 숨김 + 이미 로그인돼 있으면 바로 대시보드로 (단, 로그아웃 직후엔 자동이동 안 함)
   if(SB){ var dn=document.querySelector(".demo"); if(dn) dn.style.display="none";
-    SB.auth.getSession().then(function(r){ var u=r&&r.data&&r.data.session&&r.data.session.user; if(u){ afterAuth(u.email); } }); }
+    var justLoggedOut = /[?&]logout=1/.test(location.search);
+    if(justLoggedOut){ try{ SB.auth.signOut(); }catch(e){} try{ localStorage.removeItem("sise-session"); }catch(e){} }
+    else { SB.auth.getSession().then(function(r){ var u=r&&r.data&&r.data.session&&r.data.session.user; if(u){ afterAuth(u.email); } }); }
+  }
 
   // 테마 저장 반영
   try{ var t=localStorage.getItem("aptland-theme"); if(t) document.documentElement.setAttribute("data-theme", t); }catch(e){}
