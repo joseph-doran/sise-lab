@@ -289,7 +289,7 @@
           <span class="fcount" id="fCount"></span>
         </div>
         <div class="maphint2">📍 알약 클릭 = 단지 정보 · 🟤 입주예정 · ⭐ 관심 · 국토부 실거래</div>
-        <div class="pricelegend" id="priceLegend"><span>저가</span><i class="plbar"></i><span>고가</span><b style="margin-left:2px">2억~60억+</b></div>
+        <div class="pricelegend" id="priceLegend"><span>저가</span><i class="plbar"></i><span>고가</span><b style="margin-left:2px">화면 내 비교</b></div>
         <div class="topdeals" id="topDeals" hidden></div>
         <div class="cxpanel" id="cxPanel"></div>
         <div class="cxcompare" id="cxCompare"></div>
@@ -735,12 +735,8 @@
     if(c.t&&c.t.length){ var e=curEok(repSeries(c.t)); if(e) return e; }
     return null;
   }
-  // 가격(억) → 브랜드 네이비 농담(저가 연함→고가 진함). 단일 색상, 로그 스케일 2~60억, 흰 글씨 가독 유지.
-  function priceColor(e){
-    var LO=Math.log(2), HI=Math.log(60);
-    var t=(Math.log(Math.max(2,Math.min(60,e)))-LO)/(HI-LO);
-    return 'hsl(212,34%,'+Math.round(54-t*30)+'%)'; // 명도 54%(연)→24%(진)
-  }
+  // 네이비 농담(명도 54%연→24%진). t: 0(화면 내 최저가)→1(최고가). 흰 글씨 가독 유지.
+  function priceShade(t){ return 'hsl(212,34%,'+Math.round(54-t*30)+'%)'; }
   function renderTopDeals(){
     var box=document.getElementById("topDeals"); if(!box||!TOPDEALS) return;
     var rows=TOPDEALS.rows||[];
@@ -812,12 +808,21 @@
     }
     var keep={}; for(var s=0;s<show.length;s++) keep[show[s].c.key]=1;
     for(var k in CXOVS){ if(!keep[k]){ CXOVS[k].setMap(null); delete CXOVS[k]; delete CXDIV[k]; } }
+    // 화면에 보이는 단지끼리 상대 비교: 최저가→최고가를 명도 범위에 매핑(관심·입주예정 제외). 뷰 이동 시 매번 재계산.
+    var lgs=[];
+    for(var p=0;p<show.length;p++){ var cc=show[p].c; if(CUR.fav[cc.key]) continue;
+      var isP=cc.mv?(+cc.mv>nowYM):((!cc.t||!cc.t.length)&&cc.pre&&cc.pre.length&&(!cc.b||cc.b>thisY)); if(isP) continue;
+      var pe=pinPriceEok(cc); if(pe!=null){ show[p]._pe=pe; lgs.push(Math.log(pe)); } }
+    var lmin=lgs.length?Math.min.apply(null,lgs):0, lmax=lgs.length?Math.max.apply(null,lgs):0;
+    var relColor=function(pe){ var t=lmax>lmin?(Math.log(pe)-lmin)/(lmax-lmin):0.5; return priceShade(t); };
     for(var s2=0;s2<show.length;s2++){ (function(it){
-      if(CXOVS[it.c.key]) return; var c=it.c;
+      var c=it.c;
       var isPre = c.mv ? (+c.mv>nowYM) : ((!c.t||!c.t.length)&&c.pre&&c.pre.length&&(!c.b||c.b>thisY));
       var isFav=!!CUR.fav[c.key];
+      var color=(!isFav&&!isPre&&it._pe!=null)?relColor(it._pe):"";
+      if(CXOVS[c.key]){ if(CXDIV[c.key]) CXDIV[c.key].style.background=color; return; } // 기존 핀은 색만 갱신
       var div=document.createElement("div"); div.className="imj-cx"+(isPre?" pre":"")+(isFav?" fav":""); div.innerHTML=(isFav?'<b class="pinstar">★</b>':'')+esc(c.n); div.setAttribute("data-k",c.key); div.setAttribute("data-nm",c.n);
-      if(!isFav&&!isPre){ var pe=pinPriceEok(c); if(pe!=null) div.style.background=priceColor(pe); } // 가격→색(관심·입주예정은 고유색 유지)
+      if(color) div.style.background=color; // 가격→색(관심·입주예정·무실거래는 기본 네이비)
       div.addEventListener("click",function(e){ e.stopPropagation(); openCxPanel(c,div); });
       var ov=new kakao.maps.CustomOverlay({ position:new kakao.maps.LatLng(it.lat,it.lng), content:div, xAnchor:.5, yAnchor:.5, clickable:true, zIndex:0 });
       ov.setMap(map); CXOVS[it.c.key]=ov; CXDIV[it.c.key]=div;
