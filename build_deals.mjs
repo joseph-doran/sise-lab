@@ -20,11 +20,18 @@ const shards = new Map();         // gi → { "umd|apt": { area: [[d,man,fl],...
 let total = 0, kept = 0, skipRegion = 0;
 
 // '오늘의 실거래'(지도 우상단 박스)용 — 최근 N일 거래를 모아, 가장 최근 날짜부터 가격 높은 순 상위.
+// ── 오늘의 실거래(신고일 기준) ─────────────────────────────────────────────
+//  국토부 공개 API는 '신고일'을 주지 않으므로, 매일 데이터를 비교해 '어제 없던 거래 = 오늘 신고'로 역산한다.
+//  deal_reg.json(지문→최초관측일)을 유지. 최초 구동(부트스트랩)은 소급 불가하여 계약일로 백필(=오늘 신고 아님).
 const now = new Date();
 const ymd = (ms) => { const c = new Date(ms); return c.getFullYear() * 10000 + (c.getMonth() + 1) * 100 + c.getDate(); };
-const CUTOFF = ymd(now.getTime() - 14 * 86400000);   // 수집 풀(최근 14일)
-const TOP_DAYS = 7, CUTOFF_TOP = ymd(now.getTime() - TOP_DAYS * 86400000); // 박스: 최근 7일 고가순
-const recent = []; // {d, man, g, u, n, a, fl}
+const TODAY = ymd(now.getTime());
+const CUTOFF90 = ymd(now.getTime() - 90 * 86400000);  // 신고추적 대상(최근 90일 계약)
+const TOP_DAYS = 7, CUTOFF_TOP = ymd(now.getTime() - TOP_DAYS * 86400000); // fallback: 최근 7일 고가순
+const REGSTORE = join(SRC, "deal_reg.json");
+let REG = null; try { REG = JSON.parse(fs.readFileSync(REGSTORE, "utf8")); } catch (e) { REG = null; }
+const BOOTSTRAP = !REG; REG = REG || {};
+const cur = new Map(); // fp → {deal, man, g, u, n, a, fl} (최근 90일, 신고추적용)
 
 const rl = readline.createInterface({ input: fs.createReadStream(RAW, "utf8"), crlfDelay: Infinity });
 const trim = (arr) => { arr.sort((a, b) => b[0] - a[0]); if (arr.length > N) arr.length = N; return arr; };
@@ -37,8 +44,11 @@ rl.on("line", (line) => {
   const d = +String(o.date).replace(/-/g, ""); if (!d) return;
   const man = Math.round(o.amount / 10000);
   const fl = o.floor | 0;
-  // 오늘의 실거래 후보(최근 14일·취소건 제외)
-  if (!o.cdeal && d >= CUTOFF && man > 0) recent.push({ d, man, g: o.region, u: o.umd, n: o.apt, a: area, fl });
+  // 신고추적 후보(최근 90일·취소건 제외) — 지문으로 신규 등장 감지
+  if (!o.cdeal && d >= CUTOFF90 && man > 0) {
+    const fp = o.lawd + "|" + (o.jibun || "") + "|" + o.apt + "|" + area + "|" + d + "|" + man + "|" + fl;
+    if (!cur.has(fp)) cur.set(fp, { deal: d, man, g: o.region, u: o.umd, n: o.apt, a: area, fl });
+  }
   let shard = shards.get(gi); if (!shard) { shard = {}; shards.set(gi, shard); }
   const k = o.umd + "|" + o.apt;
   let sub = shard[k]; if (!sub) { sub = {}; shard[k] = sub; }
@@ -58,14 +68,28 @@ rl.on("close", () => {
     fs.writeFileSync(join(outDir, gi + ".json"), s);
     files++; bytes += s.length;
   }
-  // 오늘의 실거래(박스): 최근 TOP_DAYS일 내 계약 중 '가격 높은 순' 상위 24건.
-  //  (최근 1일만 보면 신고지연으로 외곽 저가만 떠서 체감이 떨어짐 → 최근 7일 고가순이 헤드라인 거래를 보여줌)
-  const maxd = recent.reduce((m, r) => (r.d > m ? r.d : m), 0);
-  const top = recent.filter((r) => r.d >= CUTOFF_TOP)
-    .sort((a, b) => b.man - a.man)
-    .slice(0, 24)
-    .map((r) => ({ d: r.d, g: r.g, u: r.u, n: r.n, a: r.a, man: r.man, fl: r.fl }));
-  fs.writeFileSync(join(outDir, "_top.json"), JSON.stringify({ date: maxd || null, days: TOP_DAYS, rows: top }));
+  // 신고일 역산: cur(오늘 데이터의 최근90일 지문)과 REG(과거 관측) 비교 → 신규=오늘 신고.
+  const newReg = {}; const todayRows = [];
+  for (const [fp, v] of cur) {
+    const r = REG[fp] || (BOOTSTRAP ? v.deal : TODAY); // 부트스트랩이면 계약일로 백필(오늘 신고 아님)
+    newReg[fp] = r;
+    if (r === TODAY) todayRows.push({ deal: v.deal, reg: r, g: v.g, u: v.u, n: v.n, a: v.a, man: v.man, fl: v.fl });
+  }
+  fs.writeFileSync(REGSTORE, JSON.stringify(newReg)); // 스토어 갱신(현재 90일 지문만 유지 → 자동 프루닝)
+  todayRows.sort((a, b) => b.man - a.man);
+  let out, note;
+  if (todayRows.length) {
+    out = { mode: "reg", date: TODAY, rows: todayRows.slice(0, 40) };
+    note = `오늘(${TODAY}) 신고 ${todayRows.length}건 → 표시 ${out.rows.length}`;
+  } else {
+    // 신규 신고 없음(또는 부트스트랩) → 최근 7일 고가순 fallback
+    const fb = [...cur.values()].filter((v) => v.deal >= CUTOFF_TOP).sort((a, b) => b.man - a.man).slice(0, 24)
+      .map((v) => ({ deal: v.deal, reg: null, g: v.g, u: v.u, n: v.n, a: v.a, man: v.man, fl: v.fl }));
+    const maxd = [...cur.values()].reduce((m, v) => (v.deal > m ? v.deal : m), 0);
+    out = { mode: "recent", date: maxd || null, days: TOP_DAYS, rows: fb };
+    note = `신규 신고 0${BOOTSTRAP ? "(부트스트랩)" : ""} → 최근 7일 고가순 fallback ${fb.length}건`;
+  }
+  fs.writeFileSync(join(outDir, "_top.json"), JSON.stringify(out));
   console.log(`✓ 실거래 분할 완료: ${total.toLocaleString()}건 읽음 · 보존 ${kept.toLocaleString()}건 · 구파일 ${files}개 (${(bytes / 1048576).toFixed(1)}MB) · 구밖 스킵 ${skipRegion.toLocaleString()}`);
-  console.log(`  오늘의 실거래 _top.json: 최신계약일 ${maxd || "-"} · 최근 ${TOP_DAYS}일 고가순 ${top.length}건 (14일 풀 ${recent.length.toLocaleString()})`);
+  console.log(`  오늘의 실거래 _top.json [${out.mode}]: ${note} · 신고추적 지문 ${cur.size.toLocaleString()}개${BOOTSTRAP ? " · 베이스라인 생성" : ""}`);
 });

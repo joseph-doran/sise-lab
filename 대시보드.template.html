@@ -724,16 +724,18 @@
     var rows=TOPDEALS.rows||[];
     var pref=null; try{ pref=localStorage.getItem("sise-topdeals-col"); }catch(e){}
     var collapsed = pref!=null ? pref==="1" : (window.innerWidth<=640);
-    var dsub=TOPDEALS.days?('최근 '+TOPDEALS.days+'일·고가순'):(TOPDEALS.date?fmtD(TOPDEALS.date):"");
+    var isReg=TOPDEALS.mode==="reg";
+    var dsub=isReg?('오늘 신고 '+(TOPDEALS.date?fmtD(TOPDEALS.date):"")):'최근 7일·고가순';
     var head='<div class="td-h" onclick="toggleTopDeals()"><span style="font-size:13px">🔥</span>'+
       '<span class="td-t">오늘의 실거래<span class="td-sub">'+dsub+'</span></span><span class="td-tg">'+(collapsed?'▾':'▴')+'</span></div>';
     var list;
-    if(!rows.length){ list='<div class="td-empty">최근 2주 실거래 집계가 아직 없어요.<br>국토부 신고가 들어오면 표시됩니다.</div>'; }
+    if(!rows.length){ list='<div class="td-empty">오늘 신고된 실거래가 아직 없어요.<br>국토부 신고가 들어오면 표시됩니다.</div>'; }
     else { list=rows.map(function(r,i){ var nm=decodeHtml(r.n);
+      var dts=(r.reg?'신고 '+fmtD(r.reg)+' · ':'')+'계약 '+fmtD(r.deal);
       return '<div class="td-row" onclick="openTopDeal('+i+')">'+
         '<span class="td-rk'+(i<3?' top3':'')+'">'+(i+1)+'</span>'+
         '<span class="td-mid"><span class="td-nm">'+esc(nm)+'</span>'+
-        '<span class="td-meta">'+esc(r.g)+' · '+r.a+'㎡·'+supplyPy(r.a)+'평 · '+fmtD(r.d)+'</span></span>'+
+        '<span class="td-meta">'+esc(r.g)+' · '+r.a+'㎡·'+supplyPy(r.a)+'평 · '+dts+'</span></span>'+
         '<span class="td-p">'+fmtEok(r.man)+'</span></div>'; }).join(""); }
     box.className='topdeals'+(collapsed?' collapsed':'');
     box.removeAttribute("hidden");
