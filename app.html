@@ -700,6 +700,15 @@
         return { key:g+"|"+u+"|"+n, gi:gi, g:g, p:p, u:u, n:n, b:b, h:h, lat:lat, lng:lng, t:t||[], hi:hi||[], pre:pre||[], mv:mv||0, pk:pk||0, tc:(Array.isArray(tc)?tc:0), rt:(Array.isArray(rt)?rt:0) };
       });
       CXBYKEY={}; for(var ci=0;ci<CXLIST.length;ci++) CXBYKEY[CXLIST[ci].key]=CXLIST[ci];
+      // 아파트 아닌 노이즈 표시 제외: 빌라/연립/다세대·주택·무세대 빌리지·기본단지 있는 '(N동)' 중복
+      var nset={}; for(var ni=0;ni<CXLIST.length;ni++){ var c0=CXLIST[ni]; nset[c0.gi+"|"+c0.u+"|"+c0.n]=1; }
+      for(var nj=0;nj<CXLIST.length;nj++){ var c1=CXLIST[nj], nn=c1.n, noise=false;
+        if(/빌라|연립|다세대/.test(nn)) noise=true;
+        else if(/주택\s*(\([^)]*\))?\s*$/.test(nn)) noise=true;
+        else if(/빌리지/.test(nn) && !c1.h) noise=true;
+        else { var md=nn.match(/^(.*?)\s*\([0-9]+동\)\s*$/); if(md && nset[c1.gi+"|"+c1.u+"|"+md[1].replace(/\s+$/,"")]) noise=true; }
+        c1.noise=noise;
+      }
       cb(CXLIST);
     }).catch(function(){ CXLOADING=false; });
   }
@@ -805,7 +814,7 @@
     var c0=map.getCenter(),clat=c0.getLat(),clng=c0.getLng();
     var thisY=new Date().getFullYear(), nowYM=curYM();
     var render=[],toGeo=[];
-    for(var i=0;i<CXLIST.length;i++){ var c=CXLIST[i]; if(!c.lat) continue;
+    for(var i=0;i<CXLIST.length;i++){ var c=CXLIST[i]; if(!c.lat||c.noise) continue;
       var gc=GEO[c.key]; var lat=Array.isArray(gc)?gc[0]:c.lat, lng=Array.isArray(gc)?gc[1]:c.lng;
       if(lat<sw.getLat()||lat>ne.getLat()||lng<sw.getLng()||lng>ne.getLng()) continue;
       if(!passFilter(c)) continue; // 화면 표시 단지 필터
