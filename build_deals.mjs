@@ -19,6 +19,11 @@ const N = 25, CAP = 90;           // 평형별 최근 N건 보존, 중간 트림
 const shards = new Map();         // gi → { "umd|apt": { area: [[d,man,fl],...] } }
 let total = 0, kept = 0, skipRegion = 0;
 
+// '오늘의 실거래'(지도 우상단 박스)용 — 최근 N일 거래를 모아, 가장 최근 날짜부터 가격 높은 순 상위.
+const now = new Date();
+const CUTOFF = (() => { const c = new Date(now.getTime() - 14 * 86400000); return c.getFullYear() * 10000 + (c.getMonth() + 1) * 100 + c.getDate(); })();
+const recent = []; // {d, man, g, u, n, a, fl}
+
 const rl = readline.createInterface({ input: fs.createReadStream(RAW, "utf8"), crlfDelay: Infinity });
 const trim = (arr) => { arr.sort((a, b) => b[0] - a[0]); if (arr.length > N) arr.length = N; return arr; };
 
@@ -30,6 +35,8 @@ rl.on("line", (line) => {
   const d = +String(o.date).replace(/-/g, ""); if (!d) return;
   const man = Math.round(o.amount / 10000);
   const fl = o.floor | 0;
+  // 오늘의 실거래 후보(최근 14일·취소건 제외)
+  if (!o.cdeal && d >= CUTOFF && man > 0) recent.push({ d, man, g: o.region, u: o.umd, n: o.apt, a: area, fl });
   let shard = shards.get(gi); if (!shard) { shard = {}; shards.set(gi, shard); }
   const k = o.umd + "|" + o.apt;
   let sub = shard[k]; if (!sub) { sub = {}; shard[k] = sub; }
@@ -49,5 +56,13 @@ rl.on("close", () => {
     fs.writeFileSync(join(outDir, gi + ".json"), s);
     files++; bytes += s.length;
   }
+  // 오늘의 실거래: 최근 날짜부터 그 날짜 내 가격 높은 순으로 채워 상위 24건.
+  const byDate = {}; for (const r of recent) (byDate[r.d] = byDate[r.d] || []).push(r);
+  const ds = Object.keys(byDate).map(Number).sort((a, b) => b - a);
+  let top = [];
+  for (const dd of ds) { byDate[dd].sort((a, b) => b.man - a.man); top = top.concat(byDate[dd]); if (top.length >= 24) break; }
+  top = top.slice(0, 24).map((r) => ({ d: r.d, g: r.g, u: r.u, n: r.n, a: r.a, man: r.man, fl: r.fl }));
+  fs.writeFileSync(join(outDir, "_top.json"), JSON.stringify({ date: ds[0] || null, rows: top }));
   console.log(`✓ 실거래 분할 완료: ${total.toLocaleString()}건 읽음 · 보존 ${kept.toLocaleString()}건 · 구파일 ${files}개 (${(bytes / 1048576).toFixed(1)}MB) · 구밖 스킵 ${skipRegion.toLocaleString()}`);
+  console.log(`  오늘의 실거래 _top.json: 기준일 ${ds[0] || "-"} · 표시 ${top.length}건 (최근14일 풀 ${recent.length.toLocaleString()})`);
 });

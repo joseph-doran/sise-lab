@@ -81,6 +81,25 @@
   .mapfilter #fFav.on{background:#F4B400; color:#3a2d05; border-color:#F4B400}
   .mapfilter .fcount{flex:0 0 auto; font-size:11px; font-weight:700; color:var(--mut); background:var(--panel); padding:5px 9px; border-radius:999px; box-shadow:0 4px 12px rgba(0,0,0,.1); white-space:nowrap}
   .maphint2{position:absolute; bottom:12px; left:50%; transform:translateX(-50%); z-index:10; background:var(--panel); color:var(--mut); font-size:11.5px; font-weight:600; padding:6px 12px; border-radius:999px; box-shadow:0 4px 14px rgba(0,0,0,.14); white-space:nowrap; max-width:94%; overflow:hidden; text-overflow:ellipsis}
+  /* 지도 우상단 '오늘의 실거래' in-box */
+  .topdeals{position:absolute; top:12px; right:12px; z-index:12; width:min(248px,54vw); background:var(--panel); border:1px solid var(--line); border-radius:14px; box-shadow:0 10px 30px rgba(0,0,0,.2); overflow:hidden}
+  .topdeals .td-h{display:flex; align-items:center; gap:6px; padding:9px 11px; cursor:pointer; background:linear-gradient(135deg,#18212E,#3E5676 78%); color:#fff; user-select:none}
+  .topdeals .td-h .td-t{font-size:12.5px; font-weight:800; letter-spacing:-.02em; flex:1}
+  .topdeals .td-h .td-sub{font-size:10px; opacity:.82; font-weight:700; margin-left:3px}
+  .topdeals .td-h .td-tg{font-size:11px; opacity:.9}
+  .topdeals .td-list{max-height:304px; overflow-y:auto}
+  .topdeals.collapsed .td-list{display:none}
+  .topdeals .td-row{display:flex; align-items:baseline; gap:7px; padding:7px 11px; border-bottom:1px solid var(--line); cursor:pointer}
+  .topdeals .td-row:last-child{border-bottom:0}
+  .topdeals .td-row:hover{background:var(--bg2)}
+  .topdeals .td-rk{flex:0 0 14px; font-size:10.5px; font-weight:800; color:var(--mut); text-align:center}
+  .topdeals .td-rk.top3{color:#c0392b}
+  .topdeals .td-mid{flex:1; min-width:0}
+  .topdeals .td-nm{font-size:12px; font-weight:800; color:var(--ink); letter-spacing:-.02em; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+  .topdeals .td-meta{font-size:10px; color:var(--mut); font-weight:600; margin-top:1px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+  .topdeals .td-p{flex:0 0 auto; font-size:12.5px; font-weight:800; color:var(--brand); letter-spacing:-.02em; text-align:right}
+  .topdeals .td-empty{padding:13px; font-size:11.5px; color:var(--mut); text-align:center; line-height:1.6}
+  @media(max-width:640px){ .topdeals{width:min(200px,46vw); top:104px; right:8px} .topdeals .td-list{max-height:40vh} }
   /* 단지 알약 핀 (임장플러스와 동일 규칙: 카카오 장소검색으로 정확 위치 보정) */
   .imj-cx{display:inline-block; white-space:nowrap; font-size:11.5px; font-weight:800; line-height:1; color:#fff; background:#3E5676; border:1.5px solid #fff; padding:4px 8px; border-radius:999px; box-shadow:0 2px 7px rgba(24,33,46,.34); cursor:pointer; letter-spacing:-.02em; transition:transform .08s}
   .imj-cx:hover{transform:scale(1.06); z-index:5}
@@ -266,6 +285,7 @@
           <span class="fcount" id="fCount"></span>
         </div>
         <div class="maphint2">📍 알약 = 단지(클릭 시 단지 정보) · 🟤 입주예정 · ⭐ 관심 · 국토부 실거래</div>
+        <div class="topdeals" id="topDeals" hidden></div>
         <div class="cxpanel" id="cxPanel"></div>
         <div class="cxcompare" id="cxCompare"></div>
       </div>
@@ -690,6 +710,48 @@
     function schedule(){ if(pending) return; pending=true; setTimeout(function(){ pending=false; renderPins(map); },120); }
     kakao.maps.event.addListener(map,"idle",schedule);
     loadCX(function(){ renderPins(map); openPendingCx(); });
+    loadTopDeals();
+  }
+  // ===== 오늘의 실거래(우상단 in-box) =====
+  var TOPDEALS=null;
+  function fmtEok(man){ var e=man/10000; return (e>=100?Math.round(e):Math.round(e*10)/10)+"억"; }
+  function loadTopDeals(){
+    if(TOPDEALS){ renderTopDeals(); return; }
+    fetch("deals/_top.json").then(function(r){ return r.ok?r.json():null; }).then(function(d){ TOPDEALS=d||{rows:[]}; renderTopDeals(); }).catch(function(){});
+  }
+  function renderTopDeals(){
+    var box=document.getElementById("topDeals"); if(!box||!TOPDEALS) return;
+    var rows=TOPDEALS.rows||[];
+    var pref=null; try{ pref=localStorage.getItem("sise-topdeals-col"); }catch(e){}
+    var collapsed = pref!=null ? pref==="1" : (window.innerWidth<=640);
+    var dstr=TOPDEALS.date?fmtD(TOPDEALS.date):"";
+    var head='<div class="td-h" onclick="toggleTopDeals()"><span style="font-size:13px">🔥</span>'+
+      '<span class="td-t">오늘의 실거래<span class="td-sub">'+dstr+'</span></span><span class="td-tg">'+(collapsed?'▾':'▴')+'</span></div>';
+    var list;
+    if(!rows.length){ list='<div class="td-empty">최근 2주 실거래 집계가 아직 없어요.<br>국토부 신고가 들어오면 표시됩니다.</div>'; }
+    else { list=rows.map(function(r,i){ var nm=decodeHtml(r.n);
+      return '<div class="td-row" onclick="openTopDeal('+i+')">'+
+        '<span class="td-rk'+(i<3?' top3':'')+'">'+(i+1)+'</span>'+
+        '<span class="td-mid"><span class="td-nm">'+esc(nm)+'</span>'+
+        '<span class="td-meta">'+esc(r.g)+' · '+r.a+'㎡·'+supplyPy(r.a)+'평 · '+fmtD(r.d)+'</span></span>'+
+        '<span class="td-p">'+fmtEok(r.man)+'</span></div>'; }).join(""); }
+    box.className='topdeals'+(collapsed?' collapsed':'');
+    box.removeAttribute("hidden");
+    box.innerHTML=head+'<div class="td-list">'+list+'</div>';
+  }
+  function toggleTopDeals(){ var box=document.getElementById("topDeals"); if(!box) return;
+    var c=!box.classList.contains("collapsed"); box.classList.toggle("collapsed",c);
+    try{ localStorage.setItem("sise-topdeals-col",c?"1":"0"); }catch(e){}
+    var tg=box.querySelector(".td-tg"); if(tg) tg.textContent=c?'▾':'▴'; }
+  function openCxOnMap(c){ showTab("home");
+    var g=GEO[c.key], la=Array.isArray(g)?g[0]:c.lat, ln=Array.isArray(g)?g[1]:c.lng;
+    if(window.KMAP&&la){ KMAP.setLevel(Math.min(KMAP.getLevel(),5)); KMAP.setCenter(new kakao.maps.LatLng(la,ln)); setTimeout(function(){ renderPins(KMAP); openCxPanel(c,CXDIV[c.key]||null); },180); }
+    else openCxPanel(c,null); }
+  function openTopDeal(i){ if(!TOPDEALS||!TOPDEALS.rows[i]) return; var r=TOPDEALS.rows[i]; var nm=decodeHtml(r.n);
+    var c=CXBYKEY[r.g+"|"+r.u+"|"+nm];
+    if(!c && CXLIST){ var tn=cnorm(nm); for(var j=0;j<CXLIST.length;j++){ var x=CXLIST[j]; if(x.g===r.g && (cnorm(x.n)===tn||cnorm(x.n).indexOf(tn)>=0||tn.indexOf(cnorm(x.n))>=0)){ c=x; break; } } }
+    if(c){ openCxOnMap(c); }
+    else { var q=document.getElementById("q"); if(q){ q.value=nm; goReport(); } }
   }
   function openPendingCx(){
     var key; try{ key=localStorage.getItem("sise-pending-cx"); }catch(e){}
