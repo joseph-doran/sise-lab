@@ -77,18 +77,9 @@ rl.on("close", () => {
   }
   fs.writeFileSync(REGSTORE, JSON.stringify(newReg)); // 스토어 갱신(현재 90일 지문만 유지 → 자동 프루닝)
   todayRows.sort((a, b) => b.man - a.man);
-  let out, note;
-  if (todayRows.length) {
-    out = { mode: "reg", date: TODAY, rows: todayRows.slice(0, 40) };
-    note = `오늘(${TODAY}) 신고 ${todayRows.length}건 → 표시 ${out.rows.length}`;
-  } else {
-    // 신규 신고 없음(또는 부트스트랩) → 최근 7일 고가순 fallback
-    const fb = [...cur.values()].filter((v) => v.deal >= CUTOFF_TOP).sort((a, b) => b.man - a.man).slice(0, 24)
-      .map((v) => ({ deal: v.deal, reg: null, g: v.g, u: v.u, n: v.n, a: v.a, man: v.man, fl: v.fl }));
-    const maxd = [...cur.values()].reduce((m, v) => (v.deal > m ? v.deal : m), 0);
-    out = { mode: "recent", date: maxd || null, days: TOP_DAYS, rows: fb };
-    note = `신규 신고 0${BOOTSTRAP ? "(부트스트랩)" : ""} → 최근 7일 고가순 fallback ${fb.length}건`;
-  }
+  // 오늘 등록된 거래만 표시(최근일 fallback 없음). 부트스트랩 당일은 0건이 정상.
+  const out = { mode: "reg", date: TODAY, rows: todayRows.slice(0, 40) };
+  const note = `오늘(${TODAY}) 신고 ${todayRows.length}건 → 표시 ${out.rows.length}${BOOTSTRAP ? " · 베이스라인(오늘 0건 정상)" : ""}`;
   fs.writeFileSync(join(outDir, "_top.json"), JSON.stringify(out));
   console.log(`✓ 실거래 분할 완료: ${total.toLocaleString()}건 읽음 · 보존 ${kept.toLocaleString()}건 · 구파일 ${files}개 (${(bytes / 1048576).toFixed(1)}MB) · 구밖 스킵 ${skipRegion.toLocaleString()}`);
   console.log(`  오늘의 실거래 _top.json [${out.mode}]: ${note} · 신고추적 지문 ${cur.size.toLocaleString()}개${BOOTSTRAP ? " · 베이스라인 생성" : ""}`);
