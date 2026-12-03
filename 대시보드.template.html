@@ -109,7 +109,7 @@
   .imj-cx .pinstar{color:#ffd45e; margin-right:2px; font-size:10.5px}
   .imj-cx.fav .pinstar{color:#6b4e00}
   .pricelegend{position:absolute; left:12px; bottom:12px; z-index:3; display:flex; align-items:center; gap:7px; background:rgba(255,255,255,.92); border:1px solid rgba(24,33,46,.12); border-radius:999px; padding:5px 11px; box-shadow:0 2px 8px rgba(24,33,46,.16); font-size:11px; font-weight:700; color:#44525f; backdrop-filter:blur(3px)}
-  .pricelegend .plbar{display:inline-block; width:92px; height:9px; border-radius:999px; background:linear-gradient(90deg, hsl(210,58%,45%), hsl(285,58%,45%), hsl(360,58%,47%))}
+  .pricelegend .plbar{display:inline-block; width:92px; height:9px; border-radius:999px; background:linear-gradient(90deg, hsl(212,34%,54%), hsl(212,34%,24%))}
   .pricelegend b{font-weight:800; color:#2a3540}
   @media(max-width:640px){ .pricelegend{left:8px; bottom:8px; padding:4px 9px; font-size:10px} .pricelegend .plbar{width:68px} }
   .cxstar{display:inline-block; margin-top:9px; border:1px solid rgba(255,255,255,.4); background:rgba(255,255,255,.14); color:#fff; font-size:12.5px; font-weight:800; padding:5px 12px; border-radius:999px; cursor:pointer; letter-spacing:-.01em}
@@ -735,11 +735,11 @@
     if(c.t&&c.t.length){ var e=curEok(repSeries(c.t)); if(e) return e; }
     return null;
   }
-  // 가격(억) → 그라데이션 색(블루 저가→퍼플→레드 고가). 로그 스케일 2억~60억, 흰 글씨 가독 유지.
+  // 가격(억) → 브랜드 네이비 농담(저가 연함→고가 진함). 단일 색상, 로그 스케일 2~60억, 흰 글씨 가독 유지.
   function priceColor(e){
     var LO=Math.log(2), HI=Math.log(60);
     var t=(Math.log(Math.max(2,Math.min(60,e)))-LO)/(HI-LO);
-    return 'hsl('+Math.round(210+t*150)+',58%,42%)';
+    return 'hsl(212,34%,'+Math.round(54-t*30)+'%)'; // 명도 54%(연)→24%(진)
   }
   function renderTopDeals(){
     var box=document.getElementById("topDeals"); if(!box||!TOPDEALS) return;
