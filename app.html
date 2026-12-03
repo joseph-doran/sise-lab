@@ -108,9 +108,9 @@
   .imj-cx.fav{background:#F4B400; color:#3a2d05; border-color:#fff; box-shadow:0 2px 10px rgba(214,158,0,.55)}
   .imj-cx .pinstar{color:#ffd45e; margin-right:2px; font-size:10.5px}
   .imj-cx.fav .pinstar{color:#6b4e00}
-  .imj-dot{width:13px; height:13px; border-radius:50%; background:#a79e8f; border:2px solid #fff; box-shadow:0 1px 5px rgba(60,45,20,.38); cursor:pointer; transition:transform .08s}
-  .imj-dot:hover{transform:scale(1.4); z-index:5}
-  .imj-dot.sel{transform:scale(1.55); box-shadow:0 0 0 2px #8F7B5B, 0 1px 5px rgba(60,45,20,.42); z-index:6}
+  .imj-dot{width:18px; height:18px; border-radius:50%; background:#a79e8f; border:2px solid #fff; box-shadow:0 1px 5px rgba(60,45,20,.4); cursor:pointer; transition:transform .08s}
+  .imj-dot:hover{transform:scale(1.35); z-index:5}
+  .imj-dot.sel{transform:scale(1.5); box-shadow:0 0 0 2.5px #8F7B5B, 0 1px 6px rgba(60,45,20,.45); z-index:6}
   .pricelegend{position:absolute; left:12px; bottom:12px; z-index:3; display:flex; align-items:center; gap:7px; background:rgba(255,255,255,.92); border:1px solid rgba(24,33,46,.12); border-radius:999px; padding:5px 11px; box-shadow:0 2px 8px rgba(24,33,46,.16); font-size:11px; font-weight:700; color:#44525f; backdrop-filter:blur(3px)}
   .pricelegend .plbar{display:inline-block; width:92px; height:9px; border-radius:999px; border:1px solid rgba(60,45,20,.18); background:linear-gradient(90deg, hsl(32,34%,93%), hsl(32,34%,26%))}
   .pricelegend b{font-weight:800; color:#2a3540}
@@ -291,7 +291,7 @@
           <button type="button" id="fFav" class="fchip" onclick="toggleFChip('fav')">⭐ 관심</button>
           <span class="fcount" id="fCount"></span>
         </div>
-        <div class="maphint2">📍 점 = 단지(색이 진할수록 고가) · 클릭 시 정보 · 🏗️ 입주예정·⭐ 관심은 이름 표시</div>
+        <div class="maphint2">📍 점 = 단지(색이 진할수록 고가) · 클릭 시 정보 · 🏗️ 입주예정 필터 시 강조 · ⭐ 관심은 이름 표시</div>
         <div class="pricelegend" id="priceLegend"><span>저가</span><i class="plbar"></i><span>고가</span><b style="margin-left:2px">화면 내 비교</b></div>
         <div class="topdeals" id="topDeals" hidden></div>
         <div class="cxpanel" id="cxPanel"></div>
@@ -811,11 +811,11 @@
     var proj=null; try{ proj=map.getProjection(); }catch(e){}
     var preHi=!!FILTER.pre; // 입주예정 필터가 켜졌을 때만 입주예정 강조색
     var isPreOf=function(x){ return x.mv?(+x.mv>nowYM):((!x.t||!x.t.length)&&x.pre&&x.pre.length&&(!x.b||x.b>thisY)); };
-    var namedOf=function(x){ return isPreOf(x)||!!CUR.fav[x.key]; }; // 입주예정·관심=단지명 알약, 그 외=점
+    var namedOf=function(x){ return !!CUR.fav[x.key]; }; // 관심만 단지명 알약, 그 외(입주예정 포함)=점
     // 과밀 제거: 알약(넓음)·점(좁음) 크기를 달리해 점은 촘촘히, 알약은 넉넉히.
     var placed=[],show=[];
     for(var r=0;r<render.length;r++){ if(show.length>=200) break; var it=render[r];
-      var nm=namedOf(it.c), ew=nm?44:9, eh=nm?11:9;
+      var nm=namedOf(it.c), ew=nm?44:12, eh=nm?12:12;
       if(proj){ var pt=proj.containerPointFromCoords(new kakao.maps.LatLng(it.lat,it.lng)); var hit=false;
         for(var q=0;q<placed.length;q++){ if(Math.abs(placed[q].x-pt.x)<(placed[q].w+ew)&&Math.abs(placed[q].y-pt.y)<(placed[q].h+eh)){ hit=true; break; } }
         if(hit) continue; pt.w=ew; pt.h=eh; placed.push(pt); }
@@ -830,15 +830,16 @@
       var pe=pinPriceEok(cc); if(pe!=null){ show[p]._pe=pe; lgs.push(Math.log(pe)); } }
     var lmin=lgs.length?Math.min.apply(null,lgs):0, lmax=lgs.length?Math.max.apply(null,lgs):0;
     var relColor=function(pe){ var t=lmax>lmin?(Math.log(pe)-lmin)/(lmax-lmin):0.5; return priceShade(t); };
+    var PREHICOLOR={ bg:'#8F7B5B', fg:'#fff', bd:'#fff', sh:'0 1px 6px rgba(97,83,61,.5)' }; // 입주예정 필터 강조 점
     for(var s2=0;s2<show.length;s2++){ (function(it){
-      var c=it.c, isPre=isPreOf(c), isFav=!!CUR.fav[c.key], named=isPre||isFav;
+      var c=it.c, isPre=isPreOf(c), isFav=!!CUR.fav[c.key];
       var showPre=isPre&&preHi;
-      var color=(!isFav&&!showPre&&it._pe!=null)?relColor(it._pe):"";
       var div=document.createElement("div");
-      if(named){ div.className="imj-cx"+(showPre?" pre":"")+(isFav?" fav":""); div.innerHTML=(isFav?'<b class="pinstar">★</b>':'')+esc(c.n); }
-      else { div.className="imj-dot"; } // 일반 단지는 색 점
+      if(isFav){ div.className="imj-cx fav"; div.innerHTML='<b class="pinstar">★</b>'+esc(c.n); } // 관심만 이름 알약
+      else { div.className="imj-dot"; } // 일반·입주예정 = 색 점
       div.setAttribute("data-k",c.key); div.setAttribute("data-nm",c.n);
-      paintPin(div,color); // 가격→색(관심·입주예정 강조·무실거래는 기본 네이비)
+      var color = isFav ? "" : (showPre ? PREHICOLOR : (it._pe!=null?relColor(it._pe):"")); // 입주예정 필터 ON=갈색 강조, 그 외 가격색
+      paintPin(div,color); // (관심=골드 클래스, 무실거래=기본 점색)
       if(CXCUR&&CXCUR.c&&CXCUR.c.key===c.key) div.classList.add("sel"); // 패널 열린 단지 선택 유지
       div.addEventListener("click",function(e){ e.stopPropagation(); openCxPanel(c,div); });
       var ov=new kakao.maps.CustomOverlay({ position:new kakao.maps.LatLng(it.lat,it.lng), content:div, xAnchor:.5, yAnchor:.5, clickable:true, zIndex:0 });
