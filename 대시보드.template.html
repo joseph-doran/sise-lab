@@ -108,9 +108,10 @@
   .imj-cx.fav{background:#F4B400; color:#3a2d05; border-color:#fff; box-shadow:0 2px 10px rgba(214,158,0,.55)}
   .imj-cx .pinstar{color:#ffd45e; margin-right:2px; font-size:10.5px}
   .imj-cx.fav .pinstar{color:#6b4e00}
-  .imj-cx .cxprice{display:block; font-size:10.5px; font-weight:900; color:#ffe08a; margin-top:1px; letter-spacing:-.02em}
-  .imj-cx.fav .cxprice{color:#6b4e00}
-  .imj-cx.pre .cxprice{color:#ffe6c2}
+  .pricelegend{position:absolute; left:12px; bottom:12px; z-index:3; display:flex; align-items:center; gap:7px; background:rgba(255,255,255,.92); border:1px solid rgba(24,33,46,.12); border-radius:999px; padding:5px 11px; box-shadow:0 2px 8px rgba(24,33,46,.16); font-size:11px; font-weight:700; color:#44525f; backdrop-filter:blur(3px)}
+  .pricelegend .plbar{display:inline-block; width:92px; height:9px; border-radius:999px; background:linear-gradient(90deg, hsl(210,58%,45%), hsl(285,58%,45%), hsl(360,58%,47%))}
+  .pricelegend b{font-weight:800; color:#2a3540}
+  @media(max-width:640px){ .pricelegend{left:8px; bottom:8px; padding:4px 9px; font-size:10px} .pricelegend .plbar{width:68px} }
   .cxstar{display:inline-block; margin-top:9px; border:1px solid rgba(255,255,255,.4); background:rgba(255,255,255,.14); color:#fff; font-size:12.5px; font-weight:800; padding:5px 12px; border-radius:999px; cursor:pointer; letter-spacing:-.01em}
   .cxstar.on{background:#ffd45e; color:#5a4a1e; border-color:#ffd45e}
   /* 지도 오른쪽 in-box 단지 정보 패널 */
@@ -287,7 +288,8 @@
           <button type="button" id="fFav" class="fchip" onclick="toggleFChip('fav')">⭐ 관심</button>
           <span class="fcount" id="fCount"></span>
         </div>
-        <div class="maphint2">📍 알약 = 단지(클릭 시 단지 정보) · 🟤 입주예정 · ⭐ 관심 · 국토부 실거래</div>
+        <div class="maphint2">📍 알약 클릭 = 단지 정보 · 🟤 입주예정 · ⭐ 관심 · 국토부 실거래</div>
+        <div class="pricelegend" id="priceLegend"><span>저가</span><i class="plbar"></i><span>고가</span><b style="margin-left:2px">2억~60억+</b></div>
         <div class="topdeals" id="topDeals" hidden></div>
         <div class="cxpanel" id="cxPanel"></div>
         <div class="cxcompare" id="cxCompare"></div>
@@ -727,10 +729,17 @@
   var LATEST=null;
   function loadLatest(cb){ if(LATEST){ cb&&cb(); return; }
     fetch("deals/_latest.json").then(function(r){ return r.ok?r.json():{}; }).then(function(d){ LATEST=d||{}; cb&&cb(); }).catch(function(){ LATEST={}; cb&&cb(); }); }
-  function pinPrice(c){
-    if(LATEST){ var v=LATEST[c.gi+"|"+c.u+"|"+c.n]; if(v&&v[0]) return fmtEok(v[0]); }
-    if(c.t&&c.t.length){ var e=curEok(repSeries(c.t)); if(e) return (Math.round(e*10)/10)+"억"; }
-    return "";
+  // 단지 최신 실거래가(억 숫자) — 핀 색 인코딩용. 없으면 null.
+  function pinPriceEok(c){
+    if(LATEST){ var v=LATEST[c.gi+"|"+c.u+"|"+c.n]; if(v&&v[0]) return v[0]/10000; }
+    if(c.t&&c.t.length){ var e=curEok(repSeries(c.t)); if(e) return e; }
+    return null;
+  }
+  // 가격(억) → 그라데이션 색(블루 저가→퍼플→레드 고가). 로그 스케일 2억~60억, 흰 글씨 가독 유지.
+  function priceColor(e){
+    var LO=Math.log(2), HI=Math.log(60);
+    var t=(Math.log(Math.max(2,Math.min(60,e)))-LO)/(HI-LO);
+    return 'hsl('+Math.round(210+t*150)+',58%,42%)';
   }
   function renderTopDeals(){
     var box=document.getElementById("topDeals"); if(!box||!TOPDEALS) return;
@@ -797,7 +806,7 @@
     var placed=[],show=[];
     for(var r=0;r<render.length;r++){ if(show.length>=200) break; var it=render[r];
       if(proj){ var pt=proj.containerPointFromCoords(new kakao.maps.LatLng(it.lat,it.lng)); var hit=false;
-        for(var q=0;q<placed.length;q++){ if(Math.abs(placed[q].x-pt.x)<88&&Math.abs(placed[q].y-pt.y)<28){ hit=true; break; } }
+        for(var q=0;q<placed.length;q++){ if(Math.abs(placed[q].x-pt.x)<88&&Math.abs(placed[q].y-pt.y)<20){ hit=true; break; } }
         if(hit) continue; placed.push(pt); }
       show.push(it);
     }
@@ -806,8 +815,9 @@
     for(var s2=0;s2<show.length;s2++){ (function(it){
       if(CXOVS[it.c.key]) return; var c=it.c;
       var isPre = c.mv ? (+c.mv>nowYM) : ((!c.t||!c.t.length)&&c.pre&&c.pre.length&&(!c.b||c.b>thisY));
-      var pp=pinPrice(c);
-      var div=document.createElement("div"); div.className="imj-cx"+(isPre?" pre":"")+(CUR.fav[c.key]?" fav":""); div.innerHTML=(CUR.fav[c.key]?'<b class="pinstar">★</b>':'')+esc(c.n)+(pp?'<span class="cxprice">'+pp+'</span>':''); div.setAttribute("data-k",c.key); div.setAttribute("data-nm",c.n);
+      var isFav=!!CUR.fav[c.key];
+      var div=document.createElement("div"); div.className="imj-cx"+(isPre?" pre":"")+(isFav?" fav":""); div.innerHTML=(isFav?'<b class="pinstar">★</b>':'')+esc(c.n); div.setAttribute("data-k",c.key); div.setAttribute("data-nm",c.n);
+      if(!isFav&&!isPre){ var pe=pinPriceEok(c); if(pe!=null) div.style.background=priceColor(pe); } // 가격→색(관심·입주예정은 고유색 유지)
       div.addEventListener("click",function(e){ e.stopPropagation(); openCxPanel(c,div); });
       var ov=new kakao.maps.CustomOverlay({ position:new kakao.maps.LatLng(it.lat,it.lng), content:div, xAnchor:.5, yAnchor:.5, clickable:true, zIndex:0 });
       ov.setMap(map); CXOVS[it.c.key]=ov; CXDIV[it.c.key]=div;
