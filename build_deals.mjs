@@ -28,6 +28,8 @@ const ymd = (ms) => { const c = new Date(ms); return c.getFullYear() * 10000 + (
 const TODAY = ymd(now.getTime());
 const CUTOFF90 = ymd(now.getTime() - 90 * 86400000);  // 신고추적 대상(최근 90일 계약)
 const TOP_DAYS = 7, CUTOFF_TOP = ymd(now.getTime() - TOP_DAYS * 86400000); // fallback: 최근 7일 고가순
+// '오늘 신고'는 계약일이 최근 40일 이내인 거래만(신고기한 30일+반영지연 여유). 수집범위 확대 때 뒤늦게 발견된 옛 거래가 오늘로 새는 것 방지.
+const RECENT_DAYS = 40, CUTOFF_RECENT = ymd(now.getTime() - RECENT_DAYS * 86400000);
 const REGSTORE = join(SRC, "deal_reg.json");
 let REG = null; try { REG = JSON.parse(fs.readFileSync(REGSTORE, "utf8")); } catch (e) { REG = null; }
 const BOOTSTRAP = !REG; REG = REG || {};
@@ -80,7 +82,7 @@ rl.on("close", () => {
   for (const [fp, v] of cur) {
     const r = REG[fp] || (BOOTSTRAP ? v.deal : TODAY); // 부트스트랩이면 계약일로 백필(오늘 신고 아님)
     newReg[fp] = r;
-    if (r === TODAY) todayRows.push({ deal: v.deal, reg: r, g: v.g, u: v.u, n: v.n, a: v.a, man: v.man, fl: v.fl });
+    if (r === TODAY && v.deal >= CUTOFF_RECENT) todayRows.push({ deal: v.deal, reg: r, g: v.g, u: v.u, n: v.n, a: v.a, man: v.man, fl: v.fl });
   }
   fs.writeFileSync(REGSTORE, JSON.stringify(newReg)); // 스토어 갱신(현재 90일 지문만 유지 → 자동 프루닝)
   todayRows.sort((a, b) => b.man - a.man);
