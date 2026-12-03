@@ -80,7 +80,7 @@
   .mapfilter .fchip.on{background:var(--brand); color:#fff; border-color:var(--brand)}
   .mapfilter #fFav.on{background:#F4B400; color:#3a2d05; border-color:#F4B400}
   .mapfilter .fcount{flex:0 0 auto; font-size:11px; font-weight:700; color:var(--mut); background:var(--panel); padding:5px 9px; border-radius:999px; box-shadow:0 4px 12px rgba(0,0,0,.1); white-space:nowrap}
-  .maphint2{position:absolute; bottom:12px; left:50%; transform:translateX(-50%); z-index:10; background:var(--panel); color:var(--mut); font-size:11.5px; font-weight:600; padding:6px 12px; border-radius:999px; box-shadow:0 4px 14px rgba(0,0,0,.14); white-space:nowrap; max-width:94%; overflow:hidden; text-overflow:ellipsis}
+  .maphint2{position:absolute; bottom:52px; left:50%; transform:translateX(-50%); z-index:10; background:var(--panel); color:var(--mut); font-size:11.5px; font-weight:600; padding:6px 12px; border-radius:999px; box-shadow:0 4px 14px rgba(0,0,0,.14); white-space:nowrap; max-width:94%; overflow:hidden; text-overflow:ellipsis}
   /* 지도 우상단 '오늘의 실거래' in-box */
   .topdeals{position:absolute; top:12px; right:12px; z-index:12; width:min(248px,54vw); background:var(--panel); border:1px solid var(--line); border-radius:14px; box-shadow:0 10px 30px rgba(0,0,0,.2); overflow:hidden}
   .topdeals .td-h{display:flex; align-items:center; gap:6px; padding:9px 11px; cursor:pointer; background:linear-gradient(135deg,#18212E,#3E5676 78%); color:#fff; user-select:none}
@@ -111,10 +111,10 @@
   .imj-dot{width:18px; height:18px; border-radius:50%; background:#a79e8f; border:2px solid #fff; box-shadow:0 1px 5px rgba(60,45,20,.4); cursor:pointer; transition:transform .08s}
   .imj-dot:hover{transform:scale(1.35); z-index:5}
   .imj-dot.sel{transform:scale(1.5); box-shadow:0 0 0 2.5px #8F7B5B, 0 1px 6px rgba(60,45,20,.45); z-index:6}
-  .pricelegend{position:absolute; left:12px; bottom:12px; z-index:3; display:flex; align-items:center; gap:7px; background:rgba(255,255,255,.92); border:1px solid rgba(24,33,46,.12); border-radius:999px; padding:5px 11px; box-shadow:0 2px 8px rgba(24,33,46,.16); font-size:11px; font-weight:700; color:#44525f; backdrop-filter:blur(3px)}
-  .pricelegend .plbar{display:inline-block; width:92px; height:9px; border-radius:999px; border:1px solid rgba(60,45,20,.18); background:linear-gradient(90deg, hsl(32,34%,93%), hsl(32,34%,26%))}
-  .pricelegend b{font-weight:800; color:#2a3540}
-  @media(max-width:640px){ .pricelegend{left:8px; bottom:8px; padding:4px 9px; font-size:10px} .pricelegend .plbar{width:68px} }
+  .pricelegend{position:absolute; left:50%; bottom:14px; transform:translateX(-50%); z-index:4; display:flex; align-items:center; gap:8px; background:rgba(255,255,255,.95); border:1px solid rgba(60,45,20,.14); border-radius:999px; padding:6px 14px; box-shadow:0 3px 12px rgba(60,45,20,.2); font-size:11.5px; font-weight:800; color:#5a4a33; backdrop-filter:blur(4px); white-space:nowrap}
+  .pricelegend .plbar{display:inline-block; width:150px; height:10px; border-radius:999px; border:1px solid rgba(60,45,20,.18); background:linear-gradient(90deg, hsl(32,34%,93%), hsl(32,34%,60%), hsl(32,34%,26%))}
+  .pricelegend .pl-cap{font-weight:700; color:#8a7a62; font-size:10.5px}
+  @media(max-width:640px){ .pricelegend{bottom:10px; padding:5px 11px; font-size:10.5px; gap:6px} .pricelegend .plbar{width:104px} }
   .cxstar{display:inline-block; margin-top:9px; border:1px solid rgba(255,255,255,.4); background:rgba(255,255,255,.14); color:#fff; font-size:12.5px; font-weight:800; padding:5px 12px; border-radius:999px; cursor:pointer; letter-spacing:-.01em}
   .cxstar.on{background:#ffd45e; color:#5a4a1e; border-color:#ffd45e}
   /* 지도 오른쪽 in-box 단지 정보 패널 */
@@ -291,8 +291,8 @@
           <button type="button" id="fFav" class="fchip" onclick="toggleFChip('fav')">⭐ 관심</button>
           <span class="fcount" id="fCount"></span>
         </div>
-        <div class="maphint2">📍 점 = 단지(색이 진할수록 고가) · 클릭 시 정보 · 🏗️ 입주예정 필터 시 강조 · ⭐ 관심은 이름 표시</div>
-        <div class="pricelegend" id="priceLegend"><span>저가</span><i class="plbar"></i><span>고가</span><b style="margin-left:2px">화면 내 비교</b></div>
+        <div class="maphint2">📍 점 = 단지(색이 진할수록 고가) · 클릭 시 정보 · 🏗️ 입주예정 필터 시 이름 표시 · ⭐ 관심은 이름 표시</div>
+        <div class="pricelegend" id="priceLegend" hidden><span class="pl-cap">저가</span><span class="pl-lo">–</span><i class="plbar"></i><span class="pl-hi">–</span><span class="pl-cap">고가</span></div>
         <div class="topdeals" id="topDeals" hidden></div>
         <div class="cxpanel" id="cxPanel"></div>
         <div class="cxcompare" id="cxCompare"></div>
@@ -811,7 +811,7 @@
     var proj=null; try{ proj=map.getProjection(); }catch(e){}
     var preHi=!!FILTER.pre; // 입주예정 필터가 켜졌을 때만 입주예정 강조색
     var isPreOf=function(x){ return x.mv?(+x.mv>nowYM):((!x.t||!x.t.length)&&x.pre&&x.pre.length&&(!x.b||x.b>thisY)); };
-    var namedOf=function(x){ return !!CUR.fav[x.key]; }; // 관심만 단지명 알약, 그 외(입주예정 포함)=점
+    var namedOf=function(x){ return !!CUR.fav[x.key] || (preHi && isPreOf(x)); }; // 관심·(입주예정 필터 ON 시)입주예정=알약, 그 외=점
     // 과밀 제거: 알약(넓음)·점(좁음) 크기를 달리해 점은 촘촘히, 알약은 넉넉히.
     var placed=[],show=[];
     for(var r=0;r<render.length;r++){ if(show.length>=200) break; var it=render[r];
@@ -830,16 +830,21 @@
       var pe=pinPriceEok(cc); if(pe!=null){ show[p]._pe=pe; lgs.push(Math.log(pe)); } }
     var lmin=lgs.length?Math.min.apply(null,lgs):0, lmax=lgs.length?Math.max.apply(null,lgs):0;
     var relColor=function(pe){ var t=lmax>lmin?(Math.log(pe)-lmin)/(lmax-lmin):0.5; return priceShade(t); };
-    var PREHICOLOR={ bg:'#8F7B5B', fg:'#fff', bd:'#fff', sh:'0 1px 6px rgba(97,83,61,.5)' }; // 입주예정 필터 강조 점
+    // 하단 그라데이션 범례: 화면 내 최저~최고가(억) 양끝 표시
+    (function(){ var lg=document.getElementById("priceLegend"); if(!lg) return;
+      if(lgs.length){ var f=function(e){ return (e>=100?Math.round(e):Math.round(e*10)/10)+"억"; };
+        var lo=lg.querySelector(".pl-lo"), hi=lg.querySelector(".pl-hi");
+        if(lo) lo.textContent=f(Math.exp(lmin)); if(hi) hi.textContent=f(Math.exp(lmax)); lg.removeAttribute("hidden"); }
+      else lg.setAttribute("hidden",""); })();
     for(var s2=0;s2<show.length;s2++){ (function(it){
       var c=it.c, isPre=isPreOf(c), isFav=!!CUR.fav[c.key];
-      var showPre=isPre&&preHi;
+      var showPre=isPre&&preHi, named=isFav||showPre;
       var div=document.createElement("div");
-      if(isFav){ div.className="imj-cx fav"; div.innerHTML='<b class="pinstar">★</b>'+esc(c.n); } // 관심만 이름 알약
-      else { div.className="imj-dot"; } // 일반·입주예정 = 색 점
+      if(named){ div.className="imj-cx"+(showPre?" pre":"")+(isFav?" fav":""); div.innerHTML=(isFav?'<b class="pinstar">★</b>':'')+esc(c.n); } // 관심·입주예정(필터 ON)=이름 알약
+      else { div.className="imj-dot"; } // 일반·입주예정(필터 OFF)=색 점
       div.setAttribute("data-k",c.key); div.setAttribute("data-nm",c.n);
-      var color = isFav ? "" : (showPre ? PREHICOLOR : (it._pe!=null?relColor(it._pe):"")); // 입주예정 필터 ON=갈색 강조, 그 외 가격색
-      paintPin(div,color); // (관심=골드 클래스, 무실거래=기본 점색)
+      var color = named ? "" : (it._pe!=null?relColor(it._pe):""); // 알약은 클래스색(골드/갈색), 점은 가격색
+      paintPin(div,color);
       if(CXCUR&&CXCUR.c&&CXCUR.c.key===c.key) div.classList.add("sel"); // 패널 열린 단지 선택 유지
       div.addEventListener("click",function(e){ e.stopPropagation(); openCxPanel(c,div); });
       var ov=new kakao.maps.CustomOverlay({ position:new kakao.maps.LatLng(it.lat,it.lng), content:div, xAnchor:.5, yAnchor:.5, clickable:true, zIndex:0 });
