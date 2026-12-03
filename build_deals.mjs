@@ -84,9 +84,23 @@ rl.on("close", () => {
   }
   fs.writeFileSync(REGSTORE, JSON.stringify(newReg)); // 스토어 갱신(현재 90일 지문만 유지 → 자동 프루닝)
   todayRows.sort((a, b) => b.man - a.man);
-  // 오늘 등록된 거래만 표시(최근일 fallback 없음). 부트스트랩 당일은 0건이 정상.
-  const out = { mode: "reg", date: TODAY, rows: todayRows.slice(0, 40) };
-  const note = `오늘(${TODAY}) 신고 ${todayRows.length}건 → 표시 ${out.rows.length}${BOOTSTRAP ? " · 베이스라인(오늘 0건 정상)" : ""}`;
+  // 기본: 오늘 신고분. 단, 0건이면(부트스트랩 당일·이른 시각) 박스가 비지 않도록 최근 실거래 고가순으로 폴백.
+  let out, note;
+  if (todayRows.length > 0) {
+    out = { mode: "reg", date: TODAY, rows: todayRows.slice(0, 40) };
+    note = `오늘(${TODAY}) 신고 ${todayRows.length}건 → 표시 ${out.rows.length}`;
+  } else {
+    // 폴백: 최근 계약일 고가순(윈도우를 넓혀가며 최소 1건 확보)
+    let recent = [];
+    for (const days of [7, 14, 30, 90]) {
+      const cut = ymd(now.getTime() - days * 86400000);
+      recent = [...cur.values()].filter((v) => v.deal >= cut)
+        .map((v) => ({ deal: v.deal, g: v.g, u: v.u, n: v.n, a: v.a, man: v.man, fl: v.fl }));
+      if (recent.length >= 10) { out = { mode: "recent", date: TODAY, days, rows: recent.sort((a, b) => b.man - a.man).slice(0, 40) }; break; }
+    }
+    if (!out) out = { mode: "recent", date: TODAY, days: 90, rows: recent.sort((a, b) => b.man - a.man).slice(0, 40) };
+    note = `오늘 신고 0건 → 최근 ${out.days}일 고가순 폴백 ${out.rows.length}건${BOOTSTRAP ? " · 베이스라인" : ""}`;
+  }
   fs.writeFileSync(join(outDir, "_top.json"), JSON.stringify(out));
   // 단지별 최신 실거래가(핀 표시용) — { "gi|umd|apt": [만원, yyyymmdd] }
   const latObj = {};

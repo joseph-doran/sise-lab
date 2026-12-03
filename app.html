@@ -738,7 +738,7 @@
     var pref=null; try{ pref=localStorage.getItem("sise-topdeals-col"); }catch(e){}
     var collapsed = pref!=null ? pref==="1" : (window.innerWidth<=640);
     var isReg=TOPDEALS.mode==="reg";
-    var dsub=isReg?('오늘 신고 '+(TOPDEALS.date?fmtD(TOPDEALS.date):"")):'최근 7일·고가순';
+    var dsub=isReg?('오늘 신고 '+(TOPDEALS.date?fmtD(TOPDEALS.date):"")):('최근 '+(TOPDEALS.days||7)+'일·고가순');
     var head='<div class="td-h" onclick="toggleTopDeals()"><span style="font-size:13px">🔥</span>'+
       '<span class="td-t">오늘의 실거래<span class="td-sub">'+dsub+'</span></span><span class="td-tg">'+(collapsed?'▾':'▴')+'</span></div>';
     var list;
