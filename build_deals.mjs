@@ -21,7 +21,9 @@ let total = 0, kept = 0, skipRegion = 0;
 
 // '오늘의 실거래'(지도 우상단 박스)용 — 최근 N일 거래를 모아, 가장 최근 날짜부터 가격 높은 순 상위.
 const now = new Date();
-const CUTOFF = (() => { const c = new Date(now.getTime() - 14 * 86400000); return c.getFullYear() * 10000 + (c.getMonth() + 1) * 100 + c.getDate(); })();
+const ymd = (ms) => { const c = new Date(ms); return c.getFullYear() * 10000 + (c.getMonth() + 1) * 100 + c.getDate(); };
+const CUTOFF = ymd(now.getTime() - 14 * 86400000);   // 수집 풀(최근 14일)
+const TOP_DAYS = 7, CUTOFF_TOP = ymd(now.getTime() - TOP_DAYS * 86400000); // 박스: 최근 7일 고가순
 const recent = []; // {d, man, g, u, n, a, fl}
 
 const rl = readline.createInterface({ input: fs.createReadStream(RAW, "utf8"), crlfDelay: Infinity });
@@ -56,13 +58,14 @@ rl.on("close", () => {
     fs.writeFileSync(join(outDir, gi + ".json"), s);
     files++; bytes += s.length;
   }
-  // 오늘의 실거래: 최근 날짜부터 그 날짜 내 가격 높은 순으로 채워 상위 24건.
-  const byDate = {}; for (const r of recent) (byDate[r.d] = byDate[r.d] || []).push(r);
-  const ds = Object.keys(byDate).map(Number).sort((a, b) => b - a);
-  let top = [];
-  for (const dd of ds) { byDate[dd].sort((a, b) => b.man - a.man); top = top.concat(byDate[dd]); if (top.length >= 24) break; }
-  top = top.slice(0, 24).map((r) => ({ d: r.d, g: r.g, u: r.u, n: r.n, a: r.a, man: r.man, fl: r.fl }));
-  fs.writeFileSync(join(outDir, "_top.json"), JSON.stringify({ date: ds[0] || null, rows: top }));
+  // 오늘의 실거래(박스): 최근 TOP_DAYS일 내 계약 중 '가격 높은 순' 상위 24건.
+  //  (최근 1일만 보면 신고지연으로 외곽 저가만 떠서 체감이 떨어짐 → 최근 7일 고가순이 헤드라인 거래를 보여줌)
+  const maxd = recent.reduce((m, r) => (r.d > m ? r.d : m), 0);
+  const top = recent.filter((r) => r.d >= CUTOFF_TOP)
+    .sort((a, b) => b.man - a.man)
+    .slice(0, 24)
+    .map((r) => ({ d: r.d, g: r.g, u: r.u, n: r.n, a: r.a, man: r.man, fl: r.fl }));
+  fs.writeFileSync(join(outDir, "_top.json"), JSON.stringify({ date: maxd || null, days: TOP_DAYS, rows: top }));
   console.log(`✓ 실거래 분할 완료: ${total.toLocaleString()}건 읽음 · 보존 ${kept.toLocaleString()}건 · 구파일 ${files}개 (${(bytes / 1048576).toFixed(1)}MB) · 구밖 스킵 ${skipRegion.toLocaleString()}`);
-  console.log(`  오늘의 실거래 _top.json: 기준일 ${ds[0] || "-"} · 표시 ${top.length}건 (최근14일 풀 ${recent.length.toLocaleString()})`);
+  console.log(`  오늘의 실거래 _top.json: 최신계약일 ${maxd || "-"} · 최근 ${TOP_DAYS}일 고가순 ${top.length}건 (14일 풀 ${recent.length.toLocaleString()})`);
 });

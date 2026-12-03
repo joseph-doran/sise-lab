@@ -724,9 +724,9 @@
     var rows=TOPDEALS.rows||[];
     var pref=null; try{ pref=localStorage.getItem("sise-topdeals-col"); }catch(e){}
     var collapsed = pref!=null ? pref==="1" : (window.innerWidth<=640);
-    var dstr=TOPDEALS.date?fmtD(TOPDEALS.date):"";
+    var dsub=TOPDEALS.days?('최근 '+TOPDEALS.days+'일·고가순'):(TOPDEALS.date?fmtD(TOPDEALS.date):"");
     var head='<div class="td-h" onclick="toggleTopDeals()"><span style="font-size:13px">🔥</span>'+
-      '<span class="td-t">오늘의 실거래<span class="td-sub">'+dstr+'</span></span><span class="td-tg">'+(collapsed?'▾':'▴')+'</span></div>';
+      '<span class="td-t">오늘의 실거래<span class="td-sub">'+dsub+'</span></span><span class="td-tg">'+(collapsed?'▾':'▴')+'</span></div>';
     var list;
     if(!rows.length){ list='<div class="td-empty">최근 2주 실거래 집계가 아직 없어요.<br>국토부 신고가 들어오면 표시됩니다.</div>'; }
     else { list=rows.map(function(r,i){ var nm=decodeHtml(r.n);
