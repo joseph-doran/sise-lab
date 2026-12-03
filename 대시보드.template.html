@@ -109,7 +109,7 @@
   .imj-cx .pinstar{color:#ffd45e; margin-right:2px; font-size:10.5px}
   .imj-cx.fav .pinstar{color:#6b4e00}
   .pricelegend{position:absolute; left:12px; bottom:12px; z-index:3; display:flex; align-items:center; gap:7px; background:rgba(255,255,255,.92); border:1px solid rgba(24,33,46,.12); border-radius:999px; padding:5px 11px; box-shadow:0 2px 8px rgba(24,33,46,.16); font-size:11px; font-weight:700; color:#44525f; backdrop-filter:blur(3px)}
-  .pricelegend .plbar{display:inline-block; width:92px; height:9px; border-radius:999px; background:linear-gradient(90deg, hsl(212,34%,54%), hsl(212,34%,24%))}
+  .pricelegend .plbar{display:inline-block; width:92px; height:9px; border-radius:999px; border:1px solid rgba(24,33,46,.18); background:linear-gradient(90deg, hsl(212,36%,94%), hsl(212,36%,24%))}
   .pricelegend b{font-weight:800; color:#2a3540}
   @media(max-width:640px){ .pricelegend{left:8px; bottom:8px; padding:4px 9px; font-size:10px} .pricelegend .plbar{width:68px} }
   .cxstar{display:inline-block; margin-top:9px; border:1px solid rgba(255,255,255,.4); background:rgba(255,255,255,.14); color:#fff; font-size:12.5px; font-weight:800; padding:5px 12px; border-radius:999px; cursor:pointer; letter-spacing:-.01em}
@@ -735,8 +735,17 @@
     if(c.t&&c.t.length){ var e=curEok(repSeries(c.t)); if(e) return e; }
     return null;
   }
-  // 네이비 농담(명도 54%연→24%진). t: 0(화면 내 최저가)→1(최고가). 흰 글씨 가독 유지.
-  function priceShade(t){ return 'hsl(212,34%,'+Math.round(54-t*30)+'%)'; }
+  // 네이비 농담. t: 0(화면 내 최저가=거의 흰색)→1(최고가=진한 네이비). 밝으면 글씨를 어둡게 자동 전환.
+  function priceShade(t){
+    var L=Math.round(94-t*70);          // 94%(최저,흰 알약)→24%(최고,진함)
+    var light=L>=58;
+    return { bg:'hsl(212,36%,'+L+'%)', fg:light?'#1f2e3d':'#fff',
+      bd:light?'#b4c0cf':'#fff', sh:light?'0 1px 0 rgba(255,255,255,.4)':'0 1px 2px rgba(0,0,0,.3)' };
+  }
+  function paintPin(div,c){ // c=priceShade 객체 또는 ""(기본색 복원)
+    if(c){ div.style.background=c.bg; div.style.color=c.fg; div.style.borderColor=c.bd; div.style.textShadow=c.sh; }
+    else { div.style.background=""; div.style.color=""; div.style.borderColor=""; div.style.textShadow=""; }
+  }
   function renderTopDeals(){
     var box=document.getElementById("topDeals"); if(!box||!TOPDEALS) return;
     var rows=TOPDEALS.rows||[];
@@ -808,10 +817,11 @@
     }
     var keep={}; for(var s=0;s<show.length;s++) keep[show[s].c.key]=1;
     for(var k in CXOVS){ if(!keep[k]){ CXOVS[k].setMap(null); delete CXOVS[k]; delete CXDIV[k]; } }
-    // 화면에 보이는 단지끼리 상대 비교: 최저가→최고가를 명도 범위에 매핑(관심·입주예정 제외). 뷰 이동 시 매번 재계산.
+    // 화면에 보이는 단지끼리 상대 비교: 최저가→최고가를 명도에 매핑. 관심은 항상, 입주예정은 필터 ON일 때만 강조색(제외).
+    var preHi=!!FILTER.pre; // 입주예정 필터가 켜졌을 때만 입주예정 강조색
     var lgs=[];
     for(var p=0;p<show.length;p++){ var cc=show[p].c; if(CUR.fav[cc.key]) continue;
-      var isP=cc.mv?(+cc.mv>nowYM):((!cc.t||!cc.t.length)&&cc.pre&&cc.pre.length&&(!cc.b||cc.b>thisY)); if(isP) continue;
+      var isP=cc.mv?(+cc.mv>nowYM):((!cc.t||!cc.t.length)&&cc.pre&&cc.pre.length&&(!cc.b||cc.b>thisY)); if(isP&&preHi) continue;
       var pe=pinPriceEok(cc); if(pe!=null){ show[p]._pe=pe; lgs.push(Math.log(pe)); } }
     var lmin=lgs.length?Math.min.apply(null,lgs):0, lmax=lgs.length?Math.max.apply(null,lgs):0;
     var relColor=function(pe){ var t=lmax>lmin?(Math.log(pe)-lmin)/(lmax-lmin):0.5; return priceShade(t); };
@@ -819,10 +829,12 @@
       var c=it.c;
       var isPre = c.mv ? (+c.mv>nowYM) : ((!c.t||!c.t.length)&&c.pre&&c.pre.length&&(!c.b||c.b>thisY));
       var isFav=!!CUR.fav[c.key];
-      var color=(!isFav&&!isPre&&it._pe!=null)?relColor(it._pe):"";
-      if(CXOVS[c.key]){ if(CXDIV[c.key]) CXDIV[c.key].style.background=color; return; } // 기존 핀은 색만 갱신
-      var div=document.createElement("div"); div.className="imj-cx"+(isPre?" pre":"")+(isFav?" fav":""); div.innerHTML=(isFav?'<b class="pinstar">★</b>':'')+esc(c.n); div.setAttribute("data-k",c.key); div.setAttribute("data-nm",c.n);
-      if(color) div.style.background=color; // 가격→색(관심·입주예정·무실거래는 기본 네이비)
+      var showPre=isPre&&preHi;                 // 평상시엔 입주예정도 일반 알약처럼
+      var color=(!isFav&&!showPre&&it._pe!=null)?relColor(it._pe):"";
+      var cls="imj-cx"+(showPre?" pre":"")+(isFav?" fav":"");
+      if(CXOVS[c.key]){ var d=CXDIV[c.key]; if(d){ var sel=d.classList.contains("sel")?" sel":""; d.className=cls+sel; paintPin(d,color); } return; } // 기존 핀: 클래스·색 재동기화
+      var div=document.createElement("div"); div.className=cls; div.innerHTML=(isFav?'<b class="pinstar">★</b>':'')+esc(c.n); div.setAttribute("data-k",c.key); div.setAttribute("data-nm",c.n);
+      paintPin(div,color); // 가격→색(관심·입주예정 강조·무실거래는 기본 네이비)
       div.addEventListener("click",function(e){ e.stopPropagation(); openCxPanel(c,div); });
       var ov=new kakao.maps.CustomOverlay({ position:new kakao.maps.LatLng(it.lat,it.lng), content:div, xAnchor:.5, yAnchor:.5, clickable:true, zIndex:0 });
       ov.setMap(map); CXOVS[it.c.key]=ov; CXDIV[it.c.key]=div;
