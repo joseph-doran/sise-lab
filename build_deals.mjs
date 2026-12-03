@@ -32,6 +32,7 @@ const REGSTORE = join(SRC, "deal_reg.json");
 let REG = null; try { REG = JSON.parse(fs.readFileSync(REGSTORE, "utf8")); } catch (e) { REG = null; }
 const BOOTSTRAP = !REG; REG = REG || {};
 const cur = new Map(); // fp → {deal, man, g, u, n, a, fl} (최근 90일, 신고추적용)
+const latest = new Map(); // "gi|umd|apt" → {d, man} (단지별 최신 실거래 · 지도 핀 가격 표시용)
 
 const rl = readline.createInterface({ input: fs.createReadStream(RAW, "utf8"), crlfDelay: Infinity });
 const trim = (arr) => { arr.sort((a, b) => b[0] - a[0]); if (arr.length > N) arr.length = N; return arr; };
@@ -44,6 +45,12 @@ rl.on("line", (line) => {
   const d = +String(o.date).replace(/-/g, ""); if (!d) return;
   const man = Math.round(o.amount / 10000);
   const fl = o.floor | 0;
+  // 단지별 최신 실거래(핀 가격용): 취소 제외, 최신일 우선·동일일 최고가
+  if (!o.cdeal && man > 0) {
+    const lk = gi + "|" + o.umd + "|" + o.apt;
+    const ex = latest.get(lk);
+    if (!ex || d > ex.d || (d === ex.d && man > ex.man)) latest.set(lk, { d, man });
+  }
   // 신고추적 후보(최근 90일·취소건 제외) — 지문으로 신규 등장 감지
   if (!o.cdeal && d >= CUTOFF90 && man > 0) {
     const fp = o.lawd + "|" + (o.jibun || "") + "|" + o.apt + "|" + area + "|" + d + "|" + man + "|" + fl;
@@ -81,6 +88,11 @@ rl.on("close", () => {
   const out = { mode: "reg", date: TODAY, rows: todayRows.slice(0, 40) };
   const note = `오늘(${TODAY}) 신고 ${todayRows.length}건 → 표시 ${out.rows.length}${BOOTSTRAP ? " · 베이스라인(오늘 0건 정상)" : ""}`;
   fs.writeFileSync(join(outDir, "_top.json"), JSON.stringify(out));
+  // 단지별 최신 실거래가(핀 표시용) — { "gi|umd|apt": [만원, yyyymmdd] }
+  const latObj = {};
+  for (const [k, v] of latest) latObj[k] = [v.man, v.d];
+  fs.writeFileSync(join(outDir, "_latest.json"), JSON.stringify(latObj));
+  console.log(`  핀 가격 _latest.json: 단지 ${latest.size.toLocaleString()}개`);
   console.log(`✓ 실거래 분할 완료: ${total.toLocaleString()}건 읽음 · 보존 ${kept.toLocaleString()}건 · 구파일 ${files}개 (${(bytes / 1048576).toFixed(1)}MB) · 구밖 스킵 ${skipRegion.toLocaleString()}`);
   console.log(`  오늘의 실거래 _top.json [${out.mode}]: ${note} · 신고추적 지문 ${cur.size.toLocaleString()}개${BOOTSTRAP ? " · 베이스라인 생성" : ""}`);
 });
