@@ -731,7 +731,7 @@
     var list;
     if(!rows.length){ list='<div class="td-empty">오늘 신고된 실거래가 아직 없어요.<br>국토부 신고가 들어오면 표시됩니다.</div>'; }
     else { list=rows.map(function(r,i){ var nm=decodeHtml(r.n);
-      var dts=(r.reg?'신고 '+fmtD(r.reg)+' · ':'')+'계약 '+fmtD(r.deal);
+      var dts='계약 '+fmtD(r.deal);
       return '<div class="td-row" onclick="openTopDeal('+i+')">'+
         '<span class="td-rk'+(i<3?' top3':'')+'">'+(i+1)+'</span>'+
         '<span class="td-mid"><span class="td-nm">'+esc(nm)+'</span>'+
