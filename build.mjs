@@ -75,6 +75,15 @@ if (!tpl.includes("__SVC_DATA__")) { console.error("템플릿에 __SVC_DATA__ �
 const html = tpl.replace("__SVC_DATA__", JSON.stringify(payload).replace(/</g, "\\u003c"));
 writeFileSync(OUT, html);
 
+// login.html에 배포 버전 스탬프(브라우저 캐시 무효화) — app.html?v=<버전>로 로그인 리다이렉트
+const APPVER = String(Date.now());
+const LOGIN = join(__dir, "login.html");
+if (existsSync(LOGIN)) {
+  const lg = readFileSync(LOGIN, "utf8").replace(/var APPVER = "[^"]*";/, `var APPVER = "${APPVER}";`);
+  writeFileSync(LOGIN, lg);
+  console.log(`  login.html 캐시버전 스탬프: v=${APPVER}`);
+}
+
 const kb = Math.round(statSync(OUT).size / 1024);
 console.log(`✓ 대시보드.html 생성 (${kb}KB) · 단지×평형 ${reports.length.toLocaleString()} · 신고가 ${highs ? highs.months.length + "개월" : "없음"} · 급지 ${ladder.length}곳 · 분양권 ${presale.length}단지 · 지도핀 ${pins.length} · 카카오키 ${kakaoKey ? "O" : "X"}`);
 console.log("  (국토부 공개 실거래만 · 호가·분양권·수급 제외)");
