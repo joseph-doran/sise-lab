@@ -35,6 +35,7 @@ let REG = null; try { REG = JSON.parse(fs.readFileSync(REGSTORE, "utf8")); } cat
 const BOOTSTRAP = !REG; REG = REG || {};
 const cur = new Map(); // fp → {deal, man, g, u, n, a, fl} (최근 90일, 신고추적용)
 const latest = new Map(); // "gi|umd|apt" → {d, man} (단지별 최신 실거래 · 지도 핀 가격 표시용)
+const histMax = new Map(); // "region|umd|apt|area" → 전 기간 최고 실거래가(만원, 취소 제외) · '오늘 신고가' 판정용
 
 const rl = readline.createInterface({ input: fs.createReadStream(RAW, "utf8"), crlfDelay: Infinity });
 const trim = (arr) => { arr.sort((a, b) => b[0] - a[0]); if (arr.length > N) arr.length = N; return arr; };
@@ -52,6 +53,9 @@ rl.on("line", (line) => {
     const lk = gi + "|" + o.umd + "|" + o.apt;
     const ex = latest.get(lk);
     if (!ex || d > ex.d || (d === ex.d && man > ex.man)) latest.set(lk, { d, man });
+    // 전 기간 최고가(취소 제외) — '오늘 신고가(역대 최고가 경신)' 판정
+    const hk = o.region + "|" + o.umd + "|" + o.apt + "|" + area;
+    const hm = histMax.get(hk); if (hm == null || man > hm) histMax.set(hk, man);
   }
   // 신고추적 후보(최근 90일·취소건 제외) — 지문으로 신규 등장 감지
   if (!o.cdeal && d >= CUTOFF90 && man > 0) {
@@ -82,15 +86,20 @@ rl.on("close", () => {
   for (const [fp, v] of cur) {
     const r = REG[fp] || (BOOTSTRAP ? v.deal : TODAY); // 부트스트랩이면 계약일로 백필(오늘 신고 아님)
     newReg[fp] = r;
-    if (r === TODAY && v.deal >= CUTOFF_RECENT) todayRows.push({ deal: v.deal, reg: r, g: v.g, u: v.u, n: v.n, a: v.a, man: v.man, fl: v.fl });
+    if (r === TODAY && v.deal >= CUTOFF_RECENT) {
+      // 신고가: 이 거래가가 해당 단지·평형 전 기간 최고가 이상(=역대 최고가 경신·동률)
+      const nh = v.man >= (histMax.get(v.g + "|" + v.u + "|" + v.n + "|" + v.a) || 0) ? 1 : 0;
+      todayRows.push({ deal: v.deal, reg: r, g: v.g, u: v.u, n: v.n, a: v.a, man: v.man, fl: v.fl, nh });
+    }
   }
   fs.writeFileSync(REGSTORE, JSON.stringify(newReg)); // 스토어 갱신(현재 90일 지문만 유지 → 자동 프루닝)
+  const nhCount = todayRows.filter((r) => r.nh).length; // 오늘 신고분 중 신고가 건수
   todayRows.sort((a, b) => b.man - a.man);
   // 기본: 오늘 신고분. 단, 0건이면(부트스트랩 당일·이른 시각) 박스가 비지 않도록 최근 실거래 고가순으로 폴백.
   let out, note;
   if (todayRows.length > 0) {
-    out = { mode: "reg", date: TODAY, rows: todayRows.slice(0, 40) };
-    note = `오늘(${TODAY}) 신고 ${todayRows.length}건 → 표시 ${out.rows.length}`;
+    out = { mode: "reg", date: TODAY, nh: nhCount, rows: todayRows.slice(0, 40) };
+    note = `오늘(${TODAY}) 신고 ${todayRows.length}건(신고가 ${nhCount}) → 표시 ${out.rows.length}`;
   } else {
     // 폴백: 최근 계약일 고가순(윈도우를 넓혀가며 최소 1건 확보)
     let recent = [];
@@ -98,9 +107,9 @@ rl.on("close", () => {
       const cut = ymd(now.getTime() - days * 86400000);
       recent = [...cur.values()].filter((v) => v.deal >= cut)
         .map((v) => ({ deal: v.deal, g: v.g, u: v.u, n: v.n, a: v.a, man: v.man, fl: v.fl }));
-      if (recent.length >= 10) { out = { mode: "recent", date: TODAY, days, rows: recent.sort((a, b) => b.man - a.man).slice(0, 40) }; break; }
+      if (recent.length >= 10) { out = { mode: "recent", date: TODAY, days, nh: 0, rows: recent.sort((a, b) => b.man - a.man).slice(0, 40) }; break; }
     }
-    if (!out) out = { mode: "recent", date: TODAY, days: 90, rows: recent.sort((a, b) => b.man - a.man).slice(0, 40) };
+    if (!out) out = { mode: "recent", date: TODAY, days: 90, nh: 0, rows: recent.sort((a, b) => b.man - a.man).slice(0, 40) };
     note = `오늘 신고 0건 → 최근 ${out.days}일 고가순 폴백 ${out.rows.length}건${BOOTSTRAP ? " · 베이스라인" : ""}`;
   }
   fs.writeFileSync(join(outDir, "_top.json"), JSON.stringify(out));
