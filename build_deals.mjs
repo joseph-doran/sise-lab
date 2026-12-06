@@ -37,31 +37,46 @@ const cur = new Map(); // fp → {deal, man, g, u, n, a, fl} (최근 90일, 신�
 const latest = new Map(); // "gi|umd|apt" → {d, man} (단지별 최신 실거래 · 지도 핀 가격 표시용)
 const histMax = new Map(); // "region|umd|apt|area" → 전 기간 최고 실거래가(만원, 취소 제외) · '오늘 신고가' 판정용
 
-const rl = readline.createInterface({ input: fs.createReadStream(RAW, "utf8"), crlfDelay: Infinity });
 const trim = (arr) => { arr.sort((a, b) => b[0] - a[0]); if (arr.length > N) arr.length = N; return arr; };
+// 한 줄 → {o, area, d, man, fl, fp}. 거래 고유지문 fp = 법정동|지번|단지|전용round|계약일|만원|층
+const parse = (line) => {
+  if (!line) return null; let o; try { o = JSON.parse(line); } catch (e) { return null; }
+  const area = Math.round(o.area); const d = +String(o.date).replace(/-/g, "");
+  if (!area || !d) return null;
+  const man = Math.round(o.amount / 10000); const fl = o.floor | 0;
+  const fp = o.lawd + "|" + (o.jibun || "") + "|" + o.apt + "|" + area + "|" + d + "|" + man + "|" + fl;
+  return { o, area, d, man, fl, fp };
+};
+const scan = (onRec) => new Promise((res) => {
+  const rl = readline.createInterface({ input: fs.createReadStream(RAW, "utf8"), crlfDelay: Infinity });
+  rl.on("line", onRec); rl.on("close", res);
+});
 
-rl.on("line", (line) => {
-  if (!line) return; let o; try { o = JSON.parse(line); } catch (e) { return; }
+// ── 1차 패스: 해제(거래취소) 지문 수집 ───────────────────────────────────────
+//  국토부는 해제건을 cdealType="O" 행으로 주는데, 과거 '정상'으로 관측된 원본 행이 raw에 함께 남아
+//  (!o.cdeal 만으로는 원본 짝이 통과함). 해제 지문을 모아 2차 패스에서 원본 짝까지 제외한다.
+const canceled = new Set();
+let cancelRows = 0;
+await scan((line) => { const p = parse(line); if (p && p.o.cdeal) { canceled.add(p.fp); cancelRows++; } });
+
+// ── 2차 패스: 분할·집계 (해제 지문은 원본 짝 포함 완전 제외) ─────────────────
+let dropped = 0;
+await scan((line) => {
+  const p = parse(line); if (!p) return;
   total++;
+  const { o, area, d, man, fl, fp } = p;
   const gi = guIdx[o.region]; if (gi == null) { skipRegion++; return; }
-  const area = Math.round(o.area); if (!area) return;
-  const d = +String(o.date).replace(/-/g, ""); if (!d) return;
-  const man = Math.round(o.amount / 10000);
-  const fl = o.floor | 0;
-  // 단지별 최신 실거래(핀 가격용): 취소 제외, 최신일 우선·동일일 최고가
-  if (!o.cdeal && man > 0) {
+  if (o.cdeal || canceled.has(fp)) { dropped++; return; } // 해제 거래 제외(원본 짝 포함)
+  // 단지별 최신 실거래(핀 가격용): 최신일 우선·동일일 최고가 / 전 기간 최고가(신고가 판정)
+  if (man > 0) {
     const lk = gi + "|" + o.umd + "|" + o.apt;
     const ex = latest.get(lk);
     if (!ex || d > ex.d || (d === ex.d && man > ex.man)) latest.set(lk, { d, man });
-    // 전 기간 최고가(취소 제외) — '오늘 신고가(역대 최고가 경신)' 판정
     const hk = o.region + "|" + o.umd + "|" + o.apt + "|" + area;
     const hm = histMax.get(hk); if (hm == null || man > hm) histMax.set(hk, man);
   }
-  // 신고추적 후보(최근 90일·취소건 제외) — 지문으로 신규 등장 감지
-  if (!o.cdeal && d >= CUTOFF90 && man > 0) {
-    const fp = o.lawd + "|" + (o.jibun || "") + "|" + o.apt + "|" + area + "|" + d + "|" + man + "|" + fl;
-    if (!cur.has(fp)) cur.set(fp, { deal: d, man, g: o.region, u: o.umd, n: o.apt, a: area, fl });
-  }
+  // 신고추적 후보(최근 90일) — 지문으로 신규 등장 감지
+  if (d >= CUTOFF90 && man > 0 && !cur.has(fp)) cur.set(fp, { deal: d, man, g: o.region, u: o.umd, n: o.apt, a: area, fl });
   let shard = shards.get(gi); if (!shard) { shard = {}; shards.set(gi, shard); }
   const k = o.umd + "|" + o.apt;
   let sub = shard[k]; if (!sub) { sub = {}; shard[k] = sub; }
@@ -70,7 +85,7 @@ rl.on("line", (line) => {
   if (arr.length > CAP) trim(arr);
 });
 
-rl.on("close", () => {
+{
   const outDir = join(__dir, "deals");
   fs.rmSync(outDir, { recursive: true, force: true });
   fs.mkdirSync(outDir, { recursive: true });
@@ -119,5 +134,6 @@ rl.on("close", () => {
   fs.writeFileSync(join(outDir, "_latest.json"), JSON.stringify(latObj));
   console.log(`  핀 가격 _latest.json: 단지 ${latest.size.toLocaleString()}개`);
   console.log(`✓ 실거래 분할 완료: ${total.toLocaleString()}건 읽음 · 보존 ${kept.toLocaleString()}건 · 구파일 ${files}개 (${(bytes / 1048576).toFixed(1)}MB) · 구밖 스킵 ${skipRegion.toLocaleString()}`);
+  console.log(`  해제(거래취소) 제외: 해제행 ${cancelRows.toLocaleString()} · 원본짝 포함 제외 ${dropped.toLocaleString()}건`);
   console.log(`  오늘의 실거래 _top.json [${out.mode}]: ${note} · 신고추적 지문 ${cur.size.toLocaleString()}개${BOOTSTRAP ? " · 베이스라인 생성" : ""}`);
-});
+}
