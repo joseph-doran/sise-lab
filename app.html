@@ -804,7 +804,7 @@
     renderTopDeals(); }
   // GEO 캐시에 한 건 저장(배치 진행분을 덮지 않도록 최신 캐시에 병합)
   function saveGeo(key,v){ GEO[key]=v; try{ var cache=readGeo(); cache[key]=v; localStorage.setItem(GEO_LS,JSON.stringify(cache)); }catch(e){} }
-  // 단지 한 곳만 즉석 보정(장소검색). 이미 보정됐으면 그대로, 실패 이력(0)이면 null → 호출측이 동중심 폴백.
+  // 단지 한 곳만 즉석 보정(장소검색). 이미 보정됐으면 그대로, 서비스 미로드면 null → 동중심 폴백.
   function geocodeOne(c,cb){
     var g=GEO[c.key];
     if(Array.isArray(g)){ cb(g); return; }           // 이미 보정됨

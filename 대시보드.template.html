@@ -99,6 +99,12 @@
   .topdeals .td-meta{font-size:10px; color:var(--mut); font-weight:600; margin-top:1px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
   .topdeals .td-p{flex:0 0 auto; font-size:12.5px; font-weight:800; color:var(--brand); letter-spacing:-.02em; text-align:right}
   .topdeals .td-empty{padding:13px; font-size:11.5px; color:var(--mut); text-align:center; line-height:1.6}
+  .topdeals .td-h .td-nhc{flex:0 0 auto; font-size:9.5px; font-weight:800; color:#2a1608; background:#FFD45E; border-radius:5px; padding:1px 5px; margin-left:5px; letter-spacing:-.02em; cursor:pointer; white-space:nowrap}
+  .topdeals .td-h .td-nhc:hover{filter:brightness(1.05)}
+  .topdeals .td-h .td-nhc.on{background:#c0392b; color:#fff}
+  .topdeals .td-nh{display:inline-block; font-size:9px; font-weight:800; color:#fff; background:#c0392b; border-radius:4px; padding:0 4px; margin-right:4px; letter-spacing:-.02em}
+  .topdeals .td-nhbar{padding:5px 11px; font-size:10px; font-weight:700; color:#c0392b; background:rgba(192,57,43,.07); border-bottom:1px solid var(--line)}
+  .topdeals .td-nhbar .td-nhclr{color:var(--mut); text-decoration:underline; cursor:pointer}
   @media(max-width:640px){ .topdeals{width:min(200px,46vw); top:104px; right:8px} .topdeals .td-list{max-height:40vh} }
   /* 단지 알약 핀 (임장플러스와 동일 규칙: 카카오 장소검색으로 정확 위치 보정) */
   .imj-cx{display:inline-block; white-space:nowrap; font-size:11.5px; font-weight:800; line-height:1; color:#fff; background:#3E5676; border:1.5px solid #fff; padding:4px 8px; border-radius:999px; box-shadow:0 2px 7px rgba(24,33,46,.34); cursor:pointer; letter-spacing:-.02em; transition:transform .08s}
@@ -730,6 +736,7 @@
   }
   // ===== 오늘의 실거래(우상단 in-box) =====
   var TOPDEALS=null;
+  var TD_NHONLY=false; // '신고가' 칩 토글 — 켜면 신고가 거래만 표시
   function fmtEok(man){ var e=man/10000; return (e>=100?Math.round(e):Math.round(e*10)/10)+"억"; }
   function loadTopDeals(){
     if(TOPDEALS){ renderTopDeals(); return; }
@@ -767,18 +774,22 @@
     var pref=null; try{ pref=localStorage.getItem("sise-topdeals-col"); }catch(e){}
     var collapsed = pref!=null ? pref==="1" : (window.innerWidth<=640);
     var isReg=TOPDEALS.mode==="reg";
+    var nh=isReg?(TOPDEALS.nh||0):0; // 오늘 신고분 중 역대 최고가 경신(신고가) 건수
+    var nhOnly=TD_NHONLY && nh>0; // 신고가만 보기 활성
     var dsub=isReg?('오늘 신고 '+(TOPDEALS.date?fmtD(TOPDEALS.date):"")):('최근 '+(TOPDEALS.days||7)+'일·고가순');
     var head='<div class="td-h" onclick="toggleTopDeals()"><span style="font-size:13px">🔥</span>'+
-      '<span class="td-t">오늘의 실거래<span class="td-sub">'+dsub+'</span></span><span class="td-tg">'+(collapsed?'▾':'▴')+'</span></div>';
+      '<span class="td-t">오늘의 실거래<span class="td-sub">'+dsub+'</span></span>'+
+      (nh?'<span class="td-nhc'+(nhOnly?' on':'')+'" onclick="toggleNhOnly(event)">🔺신고가 '+nh+(nhOnly?' ✕':'')+'</span>':'')+'<span class="td-tg">'+(collapsed?'▾':'▴')+'</span></div>';
     var list;
     if(!rows.length){ list='<div class="td-empty">오늘 신고된 실거래가 아직 없어요.<br>국토부 신고가 들어오면 표시됩니다.</div>'; }
-    else { list=rows.map(function(r,i){ var nm=decodeHtml(r.n);
+    else { var rank=0; list=rows.map(function(r,i){ if(nhOnly && !r.nh) return ""; rank++; var nm=decodeHtml(r.n);
       var dts='계약 '+fmtD(r.deal);
       return '<div class="td-row" onclick="openTopDeal('+i+')">'+
-        '<span class="td-rk'+(i<3?' top3':'')+'">'+(i+1)+'</span>'+
+        '<span class="td-rk'+(rank<=3?' top3':'')+'">'+rank+'</span>'+
         '<span class="td-mid"><span class="td-nm">'+esc(nm)+'</span>'+
-        '<span class="td-meta">'+esc(r.g)+' · '+r.a+'㎡·'+supplyPy(r.a)+'평 · '+dts+'</span></span>'+
-        '<span class="td-p">'+fmtEok(r.man)+'</span></div>'; }).join(""); }
+        '<span class="td-meta">'+(r.nh?'<span class="td-nh">신고가</span>':'')+esc(r.g)+' · '+r.a+'㎡·'+supplyPy(r.a)+'평 · '+dts+'</span></span>'+
+        '<span class="td-p">'+fmtEok(r.man)+'</span></div>'; }).join("");
+      if(nhOnly) list='<div class="td-nhbar">🔺 신고가만 보는 중 · <span class="td-nhclr" onclick="toggleNhOnly(event)">전체 보기</span></div>'+list; }
     box.className='topdeals'+(collapsed?' collapsed':'');
     box.removeAttribute("hidden");
     box.innerHTML=head+'<div class="td-list">'+list+'</div>';
@@ -787,10 +798,35 @@
     var c=!box.classList.contains("collapsed"); box.classList.toggle("collapsed",c);
     try{ localStorage.setItem("sise-topdeals-col",c?"1":"0"); }catch(e){}
     var tg=box.querySelector(".td-tg"); if(tg) tg.textContent=c?'▾':'▴'; }
+  function toggleNhOnly(e){ if(e&&e.stopPropagation) e.stopPropagation(); // 헤더 접힘 토글과 분리
+    TD_NHONLY=!TD_NHONLY;
+    if(TD_NHONLY){ var box=document.getElementById("topDeals"); if(box&&box.classList.contains("collapsed")){ try{ localStorage.setItem("sise-topdeals-col","0"); }catch(_){} } } // 켜면 펼쳐서 보여줌
+    renderTopDeals(); }
+  // GEO 캐시에 한 건 저장(배치 진행분을 덮지 않도록 최신 캐시에 병합)
+  function saveGeo(key,v){ GEO[key]=v; try{ var cache=readGeo(); cache[key]=v; localStorage.setItem(GEO_LS,JSON.stringify(cache)); }catch(e){} }
+  // 단지 한 곳만 즉석 보정(장소검색). 이미 보정됐으면 그대로, 서비스 미로드면 null → 동중심 폴백.
+  function geocodeOne(c,cb){
+    var g=GEO[c.key];
+    if(Array.isArray(g)){ cb(g); return; }           // 이미 보정됨
+    if(!window.kakao || !kakao.maps.services){ cb(null); return; } // 서비스 미로드 → 동중심 폴백(이전 실패 0이어도 클릭 시 재시도)
+    var ps=new kakao.maps.services.Places();
+    function search(q,cb2){ ps.keywordSearch(q,function(res,st){ cb2(st===kakao.maps.services.Status.OK?res:[]); },{ location:new kakao.maps.LatLng(c.lat,c.lng), radius:4000 }); }
+    search(c.u+" "+c.n,function(res){ var coord=pickPlace(res,c.n,c.lat,c.lng);
+      if(coord){ saveGeo(c.key,coord); cb(coord); return; }
+      search(c.g+" "+c.n,function(res2){ var co2=pickPlace(res2,c.n,c.lat,c.lng);
+        if(co2){ saveGeo(c.key,co2); cb(co2); return; }
+        var core=(c.n.split(/[&()\/]|\s/)[0]||"").trim();
+        if(core.length>=4){ search(c.g+" "+core,function(res3){ var co3=pickPlace(res3,core,c.lat,c.lng); saveGeo(c.key,co3||0); cb(co3||null); }); }
+        else { saveGeo(c.key,0); cb(null); }
+      });
+    });
+  }
   function openCxOnMap(c){ showTab("home");
-    var g=GEO[c.key], la=Array.isArray(g)?g[0]:c.lat, ln=Array.isArray(g)?g[1]:c.lng;
-    if(window.KMAP&&la){ KMAP.setLevel(Math.min(KMAP.getLevel(),5)); KMAP.setCenter(new kakao.maps.LatLng(la,ln)); setTimeout(function(){ renderPins(KMAP); openCxPanel(c,CXDIV[c.key]||null); },180); }
-    else openCxPanel(c,null); }
+    geocodeOne(c,function(coord){
+      var la=coord?coord[0]:c.lat, ln=coord?coord[1]:c.lng;
+      if(window.KMAP&&la){ KMAP.setLevel(Math.min(KMAP.getLevel(),5)); KMAP.setCenter(new kakao.maps.LatLng(la,ln)); setTimeout(function(){ renderPins(KMAP); openCxPanel(c,CXDIV[c.key]||null); },180); }
+      else openCxPanel(c,null);
+    }); }
   function openTopDeal(i){ if(!TOPDEALS||!TOPDEALS.rows[i]) return; var r=TOPDEALS.rows[i]; var nm=decodeHtml(r.n);
     var c=CXBYKEY[r.g+"|"+r.u+"|"+nm];
     if(!c && CXLIST){ var tn=cnorm(nm); for(var j=0;j<CXLIST.length;j++){ var x=CXLIST[j]; if(x.g===r.g && (cnorm(x.n)===tn||cnorm(x.n).indexOf(tn)>=0||tn.indexOf(cnorm(x.n))>=0)){ c=x; break; } } }
@@ -802,9 +838,11 @@
     if(!key) return; try{ localStorage.removeItem("sise-pending-cx"); }catch(e){}
     var c=CXBYKEY[key]; if(!c){ cxToReport((key.split("|")[2]||key)); return; }
     showTab("home");
-    var g=GEO[c.key], la=Array.isArray(g)?g[0]:c.lat, ln=Array.isArray(g)?g[1]:c.lng;
-    if(window.KMAP&&la){ KMAP.setLevel(Math.min(KMAP.getLevel(),5)); KMAP.setCenter(new kakao.maps.LatLng(la,ln)); setTimeout(function(){ renderPins(KMAP); openCxPanel(c,CXDIV[c.key]||null); },200); }
-    else openCxPanel(c,null);
+    geocodeOne(c,function(coord){
+      var la=coord?coord[0]:c.lat, ln=coord?coord[1]:c.lng;
+      if(window.KMAP&&la){ KMAP.setLevel(Math.min(KMAP.getLevel(),5)); KMAP.setCenter(new kakao.maps.LatLng(la,ln)); setTimeout(function(){ renderPins(KMAP); openCxPanel(c,CXDIV[c.key]||null); },200); }
+      else openCxPanel(c,null);
+    });
   }
   function renderPins(map){
     if(!CXLIST) return;
