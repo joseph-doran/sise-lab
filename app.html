@@ -802,10 +802,31 @@
     TD_NHONLY=!TD_NHONLY;
     if(TD_NHONLY){ var box=document.getElementById("topDeals"); if(box&&box.classList.contains("collapsed")){ try{ localStorage.setItem("sise-topdeals-col","0"); }catch(_){} } } // 켜면 펼쳐서 보여줌
     renderTopDeals(); }
+  // GEO 캐시에 한 건 저장(배치 진행분을 덮지 않도록 최신 캐시에 병합)
+  function saveGeo(key,v){ GEO[key]=v; try{ var cache=readGeo(); cache[key]=v; localStorage.setItem(GEO_LS,JSON.stringify(cache)); }catch(e){} }
+  // 단지 한 곳만 즉석 보정(장소검색). 이미 보정됐으면 그대로, 실패 이력(0)이면 null → 호출측이 동중심 폴백.
+  function geocodeOne(c,cb){
+    var g=GEO[c.key];
+    if(Array.isArray(g)){ cb(g); return; }           // 이미 보정됨
+    if(!window.kakao || !kakao.maps.services){ cb(null); return; } // 서비스 미로드 → 동중심 폴백(이전 실패 0이어도 클릭 시 재시도)
+    var ps=new kakao.maps.services.Places();
+    function search(q,cb2){ ps.keywordSearch(q,function(res,st){ cb2(st===kakao.maps.services.Status.OK?res:[]); },{ location:new kakao.maps.LatLng(c.lat,c.lng), radius:4000 }); }
+    search(c.u+" "+c.n,function(res){ var coord=pickPlace(res,c.n,c.lat,c.lng);
+      if(coord){ saveGeo(c.key,coord); cb(coord); return; }
+      search(c.g+" "+c.n,function(res2){ var co2=pickPlace(res2,c.n,c.lat,c.lng);
+        if(co2){ saveGeo(c.key,co2); cb(co2); return; }
+        var core=(c.n.split(/[&()\/]|\s/)[0]||"").trim();
+        if(core.length>=4){ search(c.g+" "+core,function(res3){ var co3=pickPlace(res3,core,c.lat,c.lng); saveGeo(c.key,co3||0); cb(co3||null); }); }
+        else { saveGeo(c.key,0); cb(null); }
+      });
+    });
+  }
   function openCxOnMap(c){ showTab("home");
-    var g=GEO[c.key], la=Array.isArray(g)?g[0]:c.lat, ln=Array.isArray(g)?g[1]:c.lng;
-    if(window.KMAP&&la){ KMAP.setLevel(Math.min(KMAP.getLevel(),5)); KMAP.setCenter(new kakao.maps.LatLng(la,ln)); setTimeout(function(){ renderPins(KMAP); openCxPanel(c,CXDIV[c.key]||null); },180); }
-    else openCxPanel(c,null); }
+    geocodeOne(c,function(coord){
+      var la=coord?coord[0]:c.lat, ln=coord?coord[1]:c.lng;
+      if(window.KMAP&&la){ KMAP.setLevel(Math.min(KMAP.getLevel(),5)); KMAP.setCenter(new kakao.maps.LatLng(la,ln)); setTimeout(function(){ renderPins(KMAP); openCxPanel(c,CXDIV[c.key]||null); },180); }
+      else openCxPanel(c,null);
+    }); }
   function openTopDeal(i){ if(!TOPDEALS||!TOPDEALS.rows[i]) return; var r=TOPDEALS.rows[i]; var nm=decodeHtml(r.n);
     var c=CXBYKEY[r.g+"|"+r.u+"|"+nm];
     if(!c && CXLIST){ var tn=cnorm(nm); for(var j=0;j<CXLIST.length;j++){ var x=CXLIST[j]; if(x.g===r.g && (cnorm(x.n)===tn||cnorm(x.n).indexOf(tn)>=0||tn.indexOf(cnorm(x.n))>=0)){ c=x; break; } } }
@@ -817,9 +838,11 @@
     if(!key) return; try{ localStorage.removeItem("sise-pending-cx"); }catch(e){}
     var c=CXBYKEY[key]; if(!c){ cxToReport((key.split("|")[2]||key)); return; }
     showTab("home");
-    var g=GEO[c.key], la=Array.isArray(g)?g[0]:c.lat, ln=Array.isArray(g)?g[1]:c.lng;
-    if(window.KMAP&&la){ KMAP.setLevel(Math.min(KMAP.getLevel(),5)); KMAP.setCenter(new kakao.maps.LatLng(la,ln)); setTimeout(function(){ renderPins(KMAP); openCxPanel(c,CXDIV[c.key]||null); },200); }
-    else openCxPanel(c,null);
+    geocodeOne(c,function(coord){
+      var la=coord?coord[0]:c.lat, ln=coord?coord[1]:c.lng;
+      if(window.KMAP&&la){ KMAP.setLevel(Math.min(KMAP.getLevel(),5)); KMAP.setCenter(new kakao.maps.LatLng(la,ln)); setTimeout(function(){ renderPins(KMAP); openCxPanel(c,CXDIV[c.key]||null); },200); }
+      else openCxPanel(c,null);
+    });
   }
   function renderPins(map){
     if(!CXLIST) return;
