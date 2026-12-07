@@ -37,15 +37,16 @@ tf("경기 성남분당 · 시=수원시 → 제외", regMatch("성남분당구"
 tf("경기 일반시 광주시 · 경기 → 포함", regMatch("광주시",{prov:"경기"}), true);
 tf("인천 연수구 · 시도=인천/구=연수구 → 포함", regMatch("연수구",{prov:"인천",gu:"연수구"}), true);
 
-// 평형(전용㎡) 구간: min 이상 ~ max 미만
-const AB={s:[0,60],m:[60,85],l:[85,115],xl:[115,1e9]};
-function areaMatch(a,k){ if(!k) return true; const b=AB[k]; return a>=b[0] && a<b[1]; }
-tf("평형 전체는 전부 포함", areaMatch(84,""), true);
-tf("59㎡ 소형", areaMatch(59,"s"), true);
-tf("60㎡ 중형(소형 경계 제외)", areaMatch(60,"s"), false);
-tf("84㎡ 중형", areaMatch(84,"m"), true);
-tf("85㎡ 중대형(중형 경계 제외)", areaMatch(85,"m"), false);
-tf("120㎡ 대형", areaMatch(120,"xl"), true);
+// 가격·평형 듀얼 슬라이더(상한이 cap이면 무제한). PMAX=60억, AMAX=220㎡
+const PMAX=60, AMAX=220;
+function priceIn(p,lo,hi){ if(p<lo) return false; if(hi<PMAX && p>hi) return false; return true; }
+function areaIn(a,lo,hi){ if(a<lo) return false; if(hi<AMAX && a>hi) return false; return true; }
+tf("가격 10~20: 15 포함", priceIn(15,10,20), true);
+tf("가격 10~20: 9 제외", priceIn(9,10,20), false);
+tf("가격 상한=cap(60): 290도 포함(무제한)", priceIn(290,30,60), true);
+tf("평형 60~85: 77 포함", areaIn(77,60,85), true);
+tf("평형 60~85: 90 제외", areaIn(90,60,85), false);
+tf("평형 상한=cap(220): 424 포함(무제한)", areaIn(424,100,220), true);
 
 console.log(`\n${pass} pass / ${fail} fail`);
 if(fail) process.exit(1);
