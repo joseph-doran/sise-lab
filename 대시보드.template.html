@@ -209,6 +209,22 @@
   .swmoncard .mrow .up{color:#c0503a;font-weight:700}
   .swmoncard .mrow .dn{color:#3E5676;font-weight:700}
   .swmoncard .mrow .flat{color:var(--mut)}
+  .swevw{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+  .swevw label{display:flex;flex-direction:column;gap:2px;font-size:10.5px;color:var(--mut);flex:1;min-width:58px}
+  .swevw input{width:100%;padding:6px 7px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);font-size:13px;text-align:center}
+  .sweval-card{border:1px solid var(--line);border-radius:12px;padding:11px 13px;margin-bottom:8px;background:var(--card)}
+  .sweval-card .top{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+  .sweval-card .nm{font-weight:800}
+  .sweval-card .npy{font-size:11.5px;color:var(--mut);font-weight:600;margin-left:5px}
+  .sweval-card .score{font-size:20px;font-weight:800;color:var(--brand)}
+  .sweval-card .score small{font-size:11px;color:var(--mut);font-weight:600}
+  .sweval-bars{margin-top:9px;display:flex;flex-direction:column;gap:5px}
+  .sweval-bar{display:flex;align-items:center;gap:8px;font-size:11.5px}
+  .sweval-bar .lb{width:58px;color:var(--mut);flex:none}
+  .sweval-bar .tr{flex:1;height:7px;border-radius:4px;background:var(--bg);overflow:hidden}
+  .sweval-bar .fl{height:100%;background:var(--brand);border-radius:4px}
+  .sweval-bar .vv{width:30px;text-align:right;flex:none;font-weight:700}
+  .sweval-bar.na .vv{color:var(--mut);font-weight:400}
   .swempty{padding:22px 14px;text-align:center;color:var(--mut);font-size:12.5px;line-height:1.7}
   @media(max-width:640px){ .topdeals{width:min(200px,46vw); top:104px; right:8px} .topdeals .td-list{max-height:40vh} }
   /* 단지 알약 핀 (임장플러스와 동일 규칙: 카카오 장소검색으로 정확 위치 보정) */
@@ -475,6 +491,11 @@
         <p class="swgp">목표·보유 단지의 가격이 <b>마지막 확인 이후</b> 어떻게 변했는지(중위가·신고가)를 재방문 시 보여줍니다. 실거래는 매일 07시 국토부 공개분으로 갱신됩니다.</p>
         <div id="swMon"></div>
       </div>
+      <div class="swgsec">
+        <h3 class="swgh">⑦ 종합 평가</h3>
+        <p class="swgp">목표 단지들을 <b>공개 지표의 가중 평균</b>으로 비교·정렬합니다. 가중치는 직접 조정하며, 산식은 아래에 그대로 노출됩니다. <b>투자 권유가 아닙니다.</b></p>
+        <div id="swEval"></div>
+      </div>
     </section>
 
     <!-- 관심 단지 -->
@@ -541,7 +562,7 @@
   function showTab(k){
     document.querySelectorAll(".panel").forEach(function(p){ p.classList.toggle("on", p.dataset.tab===k); });
     tabsEl.querySelectorAll("button").forEach(function(b){ b.classList.toggle("on", b.dataset.k===k); });
-    if(k==="switch"){ renderSwitch(); renderGap(); renderFund(); renderFind(); renderScen(); renderMon(); }
+    if(k==="switch"){ renderSwitch(); renderGap(); renderFund(); renderFind(); renderScen(); renderMon(); renderEval(); }
     if(k==="fav") renderFav();
     if(k==="admin") renderAdmin();
     if(k==="home" && window.KMAP){ setTimeout(function(){ try{ KMAP.relayout(); }catch(e){} },60); }
@@ -657,7 +678,7 @@
   // ===== 🔁 갈아타기 — M01 내 집 자산 진단 (단위=억, 기기 로컬 저장·외부 전송 없음) =====
   var SW_LS="sise.switch.v1";
   var SW=loadSwitch(), swAdding=false;
-  function loadSwitch(){ try{ var v=JSON.parse(localStorage.getItem(SW_LS)||"{}"); var g=v.gap||{}, f=v.fund||{}; return { holdings:Array.isArray(v.holdings)?v.holdings:[], cash:+v.cash||0, reserve:+v.reserve||0, gap:{ base:g.base||null, targets:Array.isArray(g.targets)?g.targets:[] }, fund:{ targetKey:f.targetKey||null, targetArea:f.targetArea||null, buyPrice:+f.buyPrice||0, acqTax:+f.acqTax||0, brokerage:+f.brokerage||0, registry:+f.registry||0, etc:+f.etc||0, newLoan:+f.newLoan||0, rate:(f.rate!=null?+f.rate:4), years:(f.years!=null?+f.years:30) }, find:(function(d){ return { budget:+d.budget||0, region:d.region||"", areaMin:+d.areaMin||0, areaMax:+d.areaMax||0, hhMin:+d.hhMin||0, buildFrom:+d.buildFrom||0, buildTo:+d.buildTo||0, sort:d.sort||"price" }; })(v.find||{}), scenarios:Array.isArray(v.scenarios)?v.scenarios:[], mon:(function(m){ return { baselines:(m&&typeof m.baselines==="object"&&m.baselines)||{}, lastCheck:+(m&&m.lastCheck)||0 }; })(v.mon||{}) }; }catch(e){ return {holdings:[],cash:0,reserve:0,gap:{base:null,targets:[]},fund:{targetKey:null,targetArea:null,buyPrice:0,acqTax:0,brokerage:0,registry:0,etc:0,newLoan:0,rate:4,years:30},find:{budget:0,region:"",areaMin:0,areaMax:0,hhMin:0,buildFrom:0,buildTo:0,sort:"price"},scenarios:[],mon:{baselines:{},lastCheck:0}}; } }
+  function loadSwitch(){ try{ var v=JSON.parse(localStorage.getItem(SW_LS)||"{}"); var g=v.gap||{}, f=v.fund||{}; return { holdings:Array.isArray(v.holdings)?v.holdings:[], cash:+v.cash||0, reserve:+v.reserve||0, gap:{ base:g.base||null, targets:Array.isArray(g.targets)?g.targets:[] }, fund:{ targetKey:f.targetKey||null, targetArea:f.targetArea||null, buyPrice:+f.buyPrice||0, acqTax:+f.acqTax||0, brokerage:+f.brokerage||0, registry:+f.registry||0, etc:+f.etc||0, newLoan:+f.newLoan||0, rate:(f.rate!=null?+f.rate:4), years:(f.years!=null?+f.years:30) }, find:(function(d){ return { budget:+d.budget||0, region:d.region||"", areaMin:+d.areaMin||0, areaMax:+d.areaMax||0, hhMin:+d.hhMin||0, buildFrom:+d.buildFrom||0, buildTo:+d.buildTo||0, sort:d.sort||"price" }; })(v.find||{}), scenarios:Array.isArray(v.scenarios)?v.scenarios:[], mon:(function(m){ return { baselines:(m&&typeof m.baselines==="object"&&m.baselines)||{}, lastCheck:+(m&&m.lastCheck)||0 }; })(v.mon||{}), eval:(function(e){ var w=(e&&e.weights)||{}; return { weights:{ gap:(w.gap!=null?+w.gap:30), recov:(w.recov!=null?+w.recov:20), fund:(w.fund!=null?+w.fund:20), liq:(w.liq!=null?+w.liq:15), hh:(w.hh!=null?+w.hh:15) } }; })(v.eval||{}) }; }catch(e){ return {holdings:[],cash:0,reserve:0,gap:{base:null,targets:[]},fund:{targetKey:null,targetArea:null,buyPrice:0,acqTax:0,brokerage:0,registry:0,etc:0,newLoan:0,rate:4,years:30},find:{budget:0,region:"",areaMin:0,areaMax:0,hhMin:0,buildFrom:0,buildTo:0,sort:"price"},scenarios:[],mon:{baselines:{},lastCheck:0},eval:{weights:{gap:30,recov:20,fund:20,liq:15,hh:15}}}; } }
   function saveSwitch(){ try{ SW.updatedAt=Date.now(); localStorage.setItem(SW_LS, JSON.stringify(SW)); }catch(e){} }
   function swNum(v){ var n=parseFloat(v); return (isNaN(n)||n<0)?0:n; }
   function swE(n){ return Math.round((n||0)*10)/10; }               // 억 표시(소수1)
@@ -957,6 +978,40 @@
     box.innerHTML=html;
   }
   function monCheck(){ var list=monUnion(); for(var i=0;i<list.length;i++){ var c=list[i], r=rowByKeyArea(c.key,c.area); if(!r) continue; SW.mon.baselines[monKey(c.key,c.area)]={c:r.c,m:r.m,ts:Date.now()}; } SW.mon.lastCheck=Date.now(); saveSwitch(); renderMon(); }
+
+  // ===== 🔁 갈아타기 — M07 종합 평가 (투명 가중치 점수·공개 지표만·D8) =====
+  function clampN(x,lo,hi){ return x<lo?lo:(x>hi?hi:x); }
+  function sGap(pct){ return pct==null?null:gapE1(clampN(100-pct,0,100)); }
+  function sRecov(recov){ return gapE1(clampN(100-recov,0,100)); }
+  function sFund(avail,newLoan,refEok){ return refEok>0? gapE1(clampN((avail+newLoan)/refEok*100,0,100)) : null; }
+  function sLiq(d){ return gapE1(clampN((d||0)/5,0,100)); }
+  function sHh(h){ return gapE1(clampN((h||0)/20,0,100)); }
+  function evalComposite(scores,w){ var num=0,den=0; for(var k in w){ if(scores[k]==null) continue; num+=scores[k]*w[k]; den+=w[k]; } return den>0? gapE1(num/den):null; }
+  function evW(k,label,val){ return '<label>'+label+'<input type="number" min="0" step="5" value="'+val+'" onchange="evalSetW(\''+k+'\',this.value)" /></label>'; }
+  function evalSetW(k,v){ var n=parseFloat(v); SW.eval.weights[k]=(isNaN(n)||n<0)?0:n; saveSwitch(); renderEval(); }
+  function renderEval(){
+    var box=document.getElementById("swEval"); if(!box) return;
+    var W=SW.eval.weights, T=SW.gap.targets;
+    var html='<div class="swevw">'+evW("gap","저렴도",W.gap)+evW("recov","회복여력",W.recov)+evW("fund","자금적합",W.fund)+evW("liq","환금성",W.liq)+evW("hh","규모",W.hh)+'</div>';
+    if(!T.length){ html+='<div class="swscempty">② 격차·④ 후보에서 <b>목표 단지</b>를 담으면<br>공개 지표로 종합 평가를 계산합니다.</div>'; box.innerHTML=html; return; }
+    var baseHold=swgFindHold(SW.gap.base), baseRow=baseHold? rowByKeyArea(baseHold.key,baseHold.area):null;
+    var avail=gapE1(switchAvail()), newLoan=SW.fund.newLoan||0, labels={gap:"저렴도",recov:"회복여력",fund:"자금적합",liq:"환금성",hh:"규모"}, cards=[];
+    for(var i=0;i<T.length;i++){ var tg=T[i], r=rowByKeyArea(tg.key,tg.area); if(!r) continue;
+      var pct=null; if(baseRow){ var gs=gapSeriesCalc(baseRow,r); if(gs) pct=gapPct(gapAbs(baseRow.c,r.c), gs.gap); }
+      var sc={ gap:sGap(pct), recov:sRecov(recovPctRow(r)), fund:sFund(avail,newLoan,r.c/100), liq:sLiq(r.d), hh:sHh(r.h) };
+      cards.push({ tg:tg, sc:sc, total:(function(x){ return x==null?-1:x; })(evalComposite(sc,W)) });
+    }
+    cards.sort(function(a,b){ return b.total-a.total; });
+    for(var i=0;i<cards.length;i++){ var c=cards[i];
+      html+='<div class="sweval-card"><div class="top"><div><span class="nm">'+esc(c.tg.n)+'</span><span class="npy">'+c.tg.area+'㎡</span></div><div class="score">'+(c.total>=0?Math.round(c.total):'—')+'<small> 점</small></div></div><div class="sweval-bars">';
+      ["gap","recov","fund","liq","hh"].forEach(function(k){ var v=c.sc[k];
+        html+='<div class="sweval-bar'+(v==null?' na':'')+'"><span class="lb">'+labels[k]+'</span><span class="tr">'+(v==null?'':'<span class="fl" style="width:'+v+'%"></span>')+'</span><span class="vv">'+(v==null?'해당없음':Math.round(v))+'</span></div>';
+      });
+      html+='</div></div>';
+    }
+    html+='<div class="swgwarn">ⓘ 종합 = Σ(점수×가중)/Σ(가중). 저렴도=100−격차백분위 · 회복여력=100−전고점대비 · 자금적합=(가용+대출)÷참고가 · 환금성=누적거래÷5 · 규모=세대÷20 (각 0~100). 공개 지표의 단순 가중 평균이며 <b>투자 권유가 아닙니다</b>. 저렴도는 ② 격차 기준(내 집) 단지가 있어야 계산됩니다.</div>';
+    box.innerHTML=html;
+  }
 
   // ===== 관심 단지 =====
   var FAVK="sise-fav::"+((session&&session.email)||"anon"); // 계정별 분리 저장
