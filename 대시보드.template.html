@@ -139,6 +139,10 @@
   .swrange label input{flex:1;min-width:0;border:none;background:transparent;color:inherit;font-size:15px;font-weight:700;text-align:right;outline:none}
   .swrange label em{font-style:normal;color:var(--mut);font-size:12px}
   .swchosen{margin-top:4px}
+  #swEres .row{cursor:pointer}
+  #swEres .row.has{background:rgba(62,86,118,.10);border-radius:10px;box-shadow:inset 0 0 0 1.5px #3E5676}
+  #swEres .row.has .val{color:#c0503a;font-weight:700}
+  #swEres .chk{color:#3E5676;font-weight:800;font-size:11px;margin-left:4px}
   .swgsec{margin-top:26px;padding-top:20px;border-top:1px dashed var(--line)}
   .swgh{font-size:16px;font-weight:800;margin:0 0 4px}
   .swgp{font-size:12px;color:var(--mut);line-height:1.6;margin:0 0 12px}
@@ -752,14 +756,14 @@
   // ===== 🔁 갈아타기 — M01 내 집 자산 진단 (단위=억, 기기 로컬 저장·외부 전송 없음) =====
   var SW_LS="sise.switch.v1";
   var SW=loadSwitch(), swAdding=false;
-  function loadSwitch(){ try{ var v=JSON.parse(localStorage.getItem(SW_LS)||"{}"); var g=v.gap||{}, f=v.fund||{}; return { holdings:Array.isArray(v.holdings)?v.holdings:[], cash:+v.cash||0, loanAvail:+v.loanAvail||0, reserve:+v.reserve||0, entryMin:+v.entryMin||0, entryMax:+v.entryMax||0, regProv:v.regProv||"", regCity:v.regCity||"", regGu:v.regGu||"", gap:{ base:g.base||null, targets:Array.isArray(g.targets)?g.targets:[] }, fund:{ ownFund:+f.ownFund||0, targetKey:f.targetKey||null, targetArea:f.targetArea||null, buyPrice:+f.buyPrice||0, acqTax:+f.acqTax||0, brokerage:+f.brokerage||0, registry:+f.registry||0, etc:+f.etc||0, newLoan:+f.newLoan||0, rate:(f.rate!=null?+f.rate:4), years:(f.years!=null?+f.years:30) }, find:(function(d){ return { budget:+d.budget||0, region:d.region||"", areaMin:+d.areaMin||0, areaMax:+d.areaMax||0, hhMin:+d.hhMin||0, buildFrom:+d.buildFrom||0, buildTo:+d.buildTo||0, sort:d.sort||"price" }; })(v.find||{}), scenarios:Array.isArray(v.scenarios)?v.scenarios:[], mon:(function(m){ return { baselines:(m&&typeof m.baselines==="object"&&m.baselines)||{}, lastCheck:+(m&&m.lastCheck)||0 }; })(v.mon||{}), eval:(function(e){ var w=(e&&e.weights)||{}; return { weights:{ gap:(w.gap!=null?+w.gap:30), recov:(w.recov!=null?+w.recov:20), fund:(w.fund!=null?+w.fund:20), liq:(w.liq!=null?+w.liq:15), hh:(w.hh!=null?+w.hh:15) } }; })(v.eval||{}), plan:(function(p){ if(p && Array.isArray(p.steps)) return { steps:p.steps, sellDate:p.sellDate||"", buyDate:p.buyDate||"" }; return { steps:planDefaults(), sellDate:"", buyDate:"" }; })(v.plan) }; }catch(e){ return {holdings:[],cash:0,loanAvail:0,reserve:0,entryMin:0,entryMax:0,regProv:"",regCity:"",regGu:"",gap:{base:null,targets:[]},fund:{ownFund:0,targetKey:null,targetArea:null,buyPrice:0,acqTax:0,brokerage:0,registry:0,etc:0,newLoan:0,rate:4,years:30},find:{budget:0,region:"",areaMin:0,areaMax:0,hhMin:0,buildFrom:0,buildTo:0,sort:"price"},scenarios:[],mon:{baselines:{},lastCheck:0},eval:{weights:{gap:30,recov:20,fund:20,liq:15,hh:15}},plan:{steps:planDefaults(),sellDate:"",buyDate:""}}; } }
+  function loadSwitch(){ try{ var v=JSON.parse(localStorage.getItem(SW_LS)||"{}"); var g=v.gap||{}, f=v.fund||{}; return { holdings:Array.isArray(v.holdings)?v.holdings:[], cash:+v.cash||0, loanAvail:+v.loanAvail||0, reserve:+v.reserve||0, entryMin:+v.entryMin||0, entryMax:+v.entryMax||0, regProv:v.regProv||"", regCity:v.regCity||"", regGu:v.regGu||"", area:v.area||"", gap:{ base:g.base||null, targets:Array.isArray(g.targets)?g.targets:[] }, fund:{ ownFund:+f.ownFund||0, targetKey:f.targetKey||null, targetArea:f.targetArea||null, buyPrice:+f.buyPrice||0, acqTax:+f.acqTax||0, brokerage:+f.brokerage||0, registry:+f.registry||0, etc:+f.etc||0, newLoan:+f.newLoan||0, rate:(f.rate!=null?+f.rate:4), years:(f.years!=null?+f.years:30) }, find:(function(d){ return { budget:+d.budget||0, region:d.region||"", areaMin:+d.areaMin||0, areaMax:+d.areaMax||0, hhMin:+d.hhMin||0, buildFrom:+d.buildFrom||0, buildTo:+d.buildTo||0, sort:d.sort||"price" }; })(v.find||{}), scenarios:Array.isArray(v.scenarios)?v.scenarios:[], mon:(function(m){ return { baselines:(m&&typeof m.baselines==="object"&&m.baselines)||{}, lastCheck:+(m&&m.lastCheck)||0 }; })(v.mon||{}), eval:(function(e){ var w=(e&&e.weights)||{}; return { weights:{ gap:(w.gap!=null?+w.gap:30), recov:(w.recov!=null?+w.recov:20), fund:(w.fund!=null?+w.fund:20), liq:(w.liq!=null?+w.liq:15), hh:(w.hh!=null?+w.hh:15) } }; })(v.eval||{}), plan:(function(p){ if(p && Array.isArray(p.steps)) return { steps:p.steps, sellDate:p.sellDate||"", buyDate:p.buyDate||"" }; return { steps:planDefaults(), sellDate:"", buyDate:"" }; })(v.plan) }; }catch(e){ return {holdings:[],cash:0,loanAvail:0,reserve:0,entryMin:0,entryMax:0,regProv:"",regCity:"",regGu:"",area:"",gap:{base:null,targets:[]},fund:{ownFund:0,targetKey:null,targetArea:null,buyPrice:0,acqTax:0,brokerage:0,registry:0,etc:0,newLoan:0,rate:4,years:30},find:{budget:0,region:"",areaMin:0,areaMax:0,hhMin:0,buildFrom:0,buildTo:0,sort:"price"},scenarios:[],mon:{baselines:{},lastCheck:0},eval:{weights:{gap:30,recov:20,fund:20,liq:15,hh:15}},plan:{steps:planDefaults(),sellDate:"",buyDate:""}}; } }
   function planDefaults(){ return [["내 집 매물 등록"],["내 집 매도 계약"],["목표 단지 매수 계약"],["대출 실행 준비"],["잔금·소유권 이전"],["이사·전입신고"]].map(function(x,i){ return { id:"p"+(i+1), label:x[0], done:false, date:"", note:"" }; }); }
   function saveSwitch(){ try{ SW.updatedAt=Date.now(); localStorage.setItem(SW_LS, JSON.stringify(SW)); }catch(e){} }
   function swNum(v){ var n=parseFloat(v); return (isNaN(n)||n<0)?0:n; }
   function swE(n){ return Math.round((n||0)*10)/10; }               // 억 표시(소수1)
   function holdingNet(h){ return (h.expectSale||0)-(h.loan||0)-(h.deposit||0)-(h.sellCost||0); } // 예상 매도 후 순자금(구 모델·미사용)
   function switchAvail(){ return ((SW.fund&&SW.fund.ownFund)||0)+(SW.cash||0)+(SW.loanAvail||0)-(SW.reserve||0); } // 가용자산(자기자본은 ③에서 선택 입력)
-  var swEntryMode="name";
+  var swEntryMode="name", swEntryQ="";
   // 지역 계층: r(구/시) → {p:시도, c:시(경기), g:구(대도시/서울·인천은 생략)} — 국토부 73개 지역
   var REGION_MAP=(function(){
     var m={}, i;
@@ -789,6 +793,11 @@
     if(SW.regGu){ var leaf=m.g||rkey; if(leaf!==SW.regGu) return false; }
     return true; }
   function swRegSet(level,val){ if(level==="prov"){ SW.regProv=val; SW.regCity=""; SW.regGu=""; } else if(level==="city"){ SW.regCity=val; SW.regGu=""; } else SW.regGu=val; saveSwitch(); renderSwitch(); }
+  // 평형(전용면적㎡) 구간
+  var AREA_BUCKETS=[{k:"s",label:"소형(60㎡ 미만)",min:0,max:60},{k:"m",label:"중형(60~85㎡)",min:60,max:85},{k:"l",label:"중대형(85~115㎡)",min:85,max:115},{k:"xl",label:"대형(115㎡ 이상)",min:115,max:1e9}];
+  function areaMatch(a){ if(!SW.area) return true; for(var i=0;i<AREA_BUCKETS.length;i++){ var b=AREA_BUCKETS[i]; if(b.k===SW.area) return a>=b.min && a<b.max; } return true; }
+  function areaSelectHtml(){ return '<select onchange="swAreaSet(this.value)"><option value="">평형 전체</option>'+AREA_BUCKETS.map(function(b){ return '<option value="'+b.k+'"'+(SW.area===b.k?' selected':'')+'>'+b.label+'</option>'; }).join('')+'</select>'; }
+  function swAreaSet(v){ SW.area=v; saveSwitch(); renderSwitch(); }
   function regSelectHtml(){
     var h='<div class="swreg"><select onchange="swRegSet(\'prov\',this.value)"><option value="">시도 전체</option>'+
       ["서울","인천","경기"].map(function(p){ return '<option'+(SW.regProv===p?' selected':'')+'>'+p+'</option>'; }).join('')+'</select>';
@@ -797,26 +806,29 @@
     if(SW.regProv==="서울"||SW.regProv==="인천"){ showGu=true; gus=regGus(SW.regProv,null); }
     else if(SW.regProv==="경기" && SW.regCity && GG_CITY_HAS_GU[SW.regCity]){ showGu=true; gus=regGus("경기",SW.regCity); }
     if(showGu) h+='<select onchange="swRegSet(\'gu\',this.value)"><option value="">구 전체</option>'+gus.map(function(g){ return '<option'+(SW.regGu===g?' selected':'')+'>'+g+'</option>'; }).join('')+'</select>';
-    return h+'</div>';
+    return h+areaSelectHtml()+'</div>';
   }
   function needEok(r){ return gapE1(r.c/100); }                       // 필요 금액 ≈ 현재 중위 실거래(취득비용 별도)
   function swTargetHas(key,area){ for(var i=0;i<SW.gap.targets.length;i++){ var t=SW.gap.targets[i]; if(t.key===key&&t.area===area) return true; } return false; }
   function swEntrySet(m){ swEntryMode=m; renderSwitch(); if(m==="name"){ var q=document.getElementById("swEq"); if(q) q.focus(); } }
-  function swEntryAdd(i){ var r=ROWS[i]; if(!r) return; var key=r.r+"|"+r.u+"|"+r.n; if(swTargetHas(key,r.a)) return;
-    SW.gap.targets.push({ key:key, n:r.n, r:r.r, u:r.u, area:r.a }); saveSwitch(); renderSwitch(); renderGap(); renderFund(); renderBt(); renderDash(); }
+  function swEntryToggle(i){ var r=ROWS[i]; if(!r) return; var key=r.r+"|"+r.u+"|"+r.n, idx=-1;
+    for(var j=0;j<SW.gap.targets.length;j++){ var t=SW.gap.targets[j]; if(t.key===key&&t.area===r.a){ idx=j; break; } }
+    if(idx>=0){ if(gapChartKey===(key+"|"+r.a)) gapChartKey=null; SW.gap.targets.splice(idx,1); }
+    else SW.gap.targets.push({ key:key, n:r.n, r:r.r, u:r.u, area:r.a });
+    saveSwitch(); renderSwitch(); renderGap(); renderFund(); renderBt(); renderDash(); }
   function swEntryDel(i){ var t=SW.gap.targets[i]; if(t && gapChartKey===(t.key+"|"+t.area)) gapChartKey=null; SW.gap.targets.splice(i,1); saveSwitch(); renderSwitch(); renderGap(); renderFund(); renderBt(); renderDash(); }
-  function swEntrySearch(){ var el=document.getElementById("swEq"); if(!el) return; var q=(el.value||"").trim().toLowerCase(); var box=document.getElementById("swEres"); if(!box) return; if(!q){ box.innerHTML=""; return; } var html="", n=0;
-    for(var i=0;i<ROWS.length && n<40;i++){ var r=ROWS[i]; if(r.n.toLowerCase().indexOf(q)<0) continue; if(!regMatch(r.r)) continue; n++; var has=swTargetHas(r.r+"|"+r.u+"|"+r.n, r.a);
-      html+='<div class="row" onclick="swEntryAdd('+i+')"><div><div class="nm">'+esc(r.n)+'</div><div class="meta">'+esc(r.r)+' '+esc(r.u)+' · '+r.a+'㎡</div></div><div class="right"><div class="val">'+(has?'담김 ✓':'필요 '+needEok(r)+'억')+'</div><div class="sub">현재 중위 '+won(eok(r.c))+'</div></div></div>'; }
+  function swEntrySearch(){ var el=document.getElementById("swEq"); if(!el) return; swEntryQ=el.value||""; var q=swEntryQ.trim().toLowerCase(); var box=document.getElementById("swEres"); if(!box) return; if(!q){ box.innerHTML=""; return; } var html="", n=0;
+    for(var i=0;i<ROWS.length && n<40;i++){ var r=ROWS[i]; if(r.n.toLowerCase().indexOf(q)<0) continue; if(!regMatch(r.r)) continue; if(!areaMatch(r.a)) continue; n++; var has=swTargetHas(r.r+"|"+r.u+"|"+r.n, r.a);
+      html+='<div class="row'+(has?' has':'')+'" onclick="swEntryToggle('+i+')"><div><div class="nm">'+esc(r.n)+(has?' <span class="chk">✓ 담김</span>':'')+'</div><div class="meta">'+esc(r.r)+' '+esc(r.u)+' · '+r.a+'㎡</div></div><div class="right"><div class="val">'+(has?'취소':'필요 '+needEok(r)+'억')+'</div><div class="sub">현재 중위 '+won(eok(r.c))+'</div></div></div>'; }
     box.innerHTML = n? html : '<div class="empty">검색 결과가 없습니다.</div>';
   }
   function swEntryRange(){ var mn=document.getElementById("swEmin"), mx=document.getElementById("swEmax"); SW.entryMin=swNum(mn?mn.value:0); SW.entryMax=swNum(mx?mx.value:0); saveSwitch(); swEntryList(); }
   function swEntryList(){ var box=document.getElementById("swEres"); if(!box) return; var mn=SW.entryMin||0, mx=SW.entryMax||0;
     if(!mn && !mx && !SW.regProv){ box.innerHTML='<div class="empty">금액대(최소~최대)를 입력하거나 위에서 지역을 고르면<br>해당 범위·지역의 단지를 실거래가로 보여드려요.</div>'; return; }
-    var arr=[]; for(var i=0;i<ROWS.length;i++){ var r=ROWS[i], p=r.c/100; if(mn && p<mn) continue; if(mx && p>mx) continue; if(!regMatch(r.r)) continue; arr.push({i:i,p:p}); }
+    var arr=[]; for(var i=0;i<ROWS.length;i++){ var r=ROWS[i], p=r.c/100; if(mn && p<mn) continue; if(mx && p>mx) continue; if(!regMatch(r.r)) continue; if(!areaMatch(r.a)) continue; arr.push({i:i,p:p}); }
     arr.sort(function(a,b){ return b.p-a.p; });                       // 예산 상단(비싼)부터
     var html="", n=0; for(var k=0;k<arr.length && n<60;k++){ var r=ROWS[arr[k].i], has=swTargetHas(r.r+"|"+r.u+"|"+r.n, r.a); n++;
-      html+='<div class="row" onclick="swEntryAdd('+arr[k].i+')"><div><div class="nm">'+esc(r.n)+'</div><div class="meta">'+esc(r.r)+' '+esc(r.u)+' · '+r.a+'㎡</div></div><div class="right"><div class="val">'+(has?'담김 ✓':'필요 '+needEok(r)+'억')+'</div><div class="sub">현재 중위 '+won(eok(r.c))+'</div></div></div>'; }
+      html+='<div class="row'+(has?' has':'')+'" onclick="swEntryToggle('+arr[k].i+')"><div><div class="nm">'+esc(r.n)+(has?' <span class="chk">✓ 담김</span>':'')+'</div><div class="meta">'+esc(r.r)+' '+esc(r.u)+' · '+r.a+'㎡</div></div><div class="right"><div class="val">'+(has?'취소':'필요 '+needEok(r)+'억')+'</div><div class="sub">현재 중위 '+won(eok(r.c))+'</div></div></div>'; }
     box.innerHTML = n? ('<div class="swgp" style="margin:2px 0 6px">범위 내 '+arr.length+'곳 · 상위 '+Math.min(n,60)+'곳 표시(가격순)</div>'+html) : '<div class="empty">해당 금액대의 단지가 없습니다.</div>';
   }
   function renderSwitch(){
@@ -827,7 +839,7 @@
         '<button type="button" class="swet'+(swEntryMode==="budget"?" on":"")+'" onclick="swEntrySet(\'budget\')">💰 금액대로 찾기</button>'+
       '</div>';
     if(swEntryMode==="name"){
-      html+='<div class="search"><input id="swEq" placeholder="갈아타고 싶은 단지명 검색" oninput="swEntrySearch()" /></div><div id="swEres" class="list"></div>';
+      html+='<div class="search"><input id="swEq" placeholder="갈아타고 싶은 단지명 검색" value="'+esc(swEntryQ||"")+'" oninput="swEntrySearch()" /></div><div id="swEres" class="list"></div>';
     } else {
       html+='<div class="swrange"><label><span>최소</span><input id="swEmin" type="number" inputmode="decimal" min="0" step="0.5" value="'+(SW.entryMin||"")+'" oninput="swEntryRange()" placeholder="제한없음"/><em>억</em></label>'+
         '<label><span>최대</span><input id="swEmax" type="number" inputmode="decimal" min="0" step="0.5" value="'+(SW.entryMax||"")+'" oninput="swEntryRange()" placeholder="제한없음"/><em>억</em></label></div>'+
@@ -847,6 +859,7 @@
     html+='<div class="swnote">ⓘ 필요 금액은 국토부 공개 실거래(연도별 중위)이며 취득세·중개비 등은 별도입니다(③ 자금에서 추정). 얼마 가졌는지는 묻지 않으며, 미래 가격을 예측하지 않습니다.</div>';
     box.innerHTML=html;
     if(swEntryMode==="budget") swEntryList();
+    else if(swEntryQ && swEntryQ.trim()) swEntrySearch();
   }
   function swField(i,k,label,val){ return '<label class="swf"><span>'+label+'</span><span class="swin"><input type="number" inputmode="decimal" step="0.1" min="0" value="'+(val?val:"")+'" onchange="swSetHolding('+i+',\''+k+'\',this.value)" /><em>억</em></span></label>'; }
   function swGlob(k,label,val){ return '<label class="swf"><span>'+label+'</span><span class="swin"><input type="number" inputmode="decimal" step="0.1" min="0" value="'+(val?val:"")+'" onchange="swSetGlobal(\''+k+'\',this.value)" /><em>억</em></span></label>'; }

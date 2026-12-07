@@ -37,5 +37,15 @@ tf("경기 성남분당 · 시=수원시 → 제외", regMatch("성남분당구"
 tf("경기 일반시 광주시 · 경기 → 포함", regMatch("광주시",{prov:"경기"}), true);
 tf("인천 연수구 · 시도=인천/구=연수구 → 포함", regMatch("연수구",{prov:"인천",gu:"연수구"}), true);
 
+// 평형(전용㎡) 구간: min 이상 ~ max 미만
+const AB={s:[0,60],m:[60,85],l:[85,115],xl:[115,1e9]};
+function areaMatch(a,k){ if(!k) return true; const b=AB[k]; return a>=b[0] && a<b[1]; }
+tf("평형 전체는 전부 포함", areaMatch(84,""), true);
+tf("59㎡ 소형", areaMatch(59,"s"), true);
+tf("60㎡ 중형(소형 경계 제외)", areaMatch(60,"s"), false);
+tf("84㎡ 중형", areaMatch(84,"m"), true);
+tf("85㎡ 중대형(중형 경계 제외)", areaMatch(85,"m"), false);
+tf("120㎡ 대형", areaMatch(120,"xl"), true);
+
 console.log(`\n${pass} pass / ${fail} fail`);
 if(fail) process.exit(1);
