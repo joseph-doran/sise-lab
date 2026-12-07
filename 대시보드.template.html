@@ -550,6 +550,11 @@
         <p class="swgp">갈아타기 여정(①~⑧)을 모아 <b>인쇄/PDF용 한 장 요약</b>으로 만듭니다. AI 생성이 아니라 입력·계산 결과를 그대로 조판하며, 이 기기 데이터만 사용합니다.</p>
         <div id="swReport"></div>
       </div>
+      <div class="swgsec">
+        <h3 class="swgh">⑪ 갈아타기 백테스트 (사후 회고)</h3>
+        <p class="swgp"><b>과거에 갈아탔다면</b> 지금 상대적으로 유불리했을지, 내 집과 목표 단지의 <b>연도별 중위 실거래 추이</b>를 대조해 되돌아봅니다. 투자 수익률·미래 예측이 아니라 <b>사후 회고</b>입니다.</p>
+        <div id="swBt"></div>
+      </div>
     </section>
 
     <!-- 관심 단지 -->
@@ -616,7 +621,7 @@
   function showTab(k){
     document.querySelectorAll(".panel").forEach(function(p){ p.classList.toggle("on", p.dataset.tab===k); });
     tabsEl.querySelectorAll("button").forEach(function(b){ b.classList.toggle("on", b.dataset.k===k); });
-    if(k==="switch"){ renderSwitch(); renderGap(); renderFund(); renderFind(); renderScen(); renderMon(); renderEval(); renderPlan(); renderLink(); renderReport(); }
+    if(k==="switch"){ renderSwitch(); renderGap(); renderFund(); renderFind(); renderScen(); renderMon(); renderEval(); renderPlan(); renderLink(); renderReport(); renderBt(); }
     if(k==="fav") renderFav();
     if(k==="admin") renderAdmin();
     if(k==="home" && window.KMAP){ setTimeout(function(){ try{ KMAP.relayout(); }catch(e){} },60); }
@@ -1182,6 +1187,51 @@
     var box=document.getElementById("swReport"); if(!box) return;
     if(!(SW.holdings.length || SW.gap.targets.length)){ box.innerHTML='<div class="swscempty">① 자산·② 목표를 입력하면 요약 리포트를 만들 수 있어요.</div>'; return; }
     box.innerHTML='<button class="swlinkbtn" onclick="openReport()">📄 갈아타기 요약 리포트 열기 (인쇄/PDF)</button><div class="swrep-prev">'+reportInnerHtml(reportModel())+'</div>';
+  }
+
+  // ===== ⑪ 갈아타기 백테스트(사후 회고) — 공개 중위 실거래 추이 대조만, ① 비공개 전략/급지/스코어 미사용 =====
+  var BTSEL=0;
+  function btRows(gs){ var n=gs.years.length, bNow=gs.base[n-1], tNow=gs.tgt[n-1], out=[];
+    for(var i=0;i<n-1;i++){ out.push({ year:gs.years[i], baseUp:gapE1(bNow-gs.base[i]), tgtUp:gapE1(tNow-gs.tgt[i]), edge:gapE1((tNow-gs.tgt[i])-(bNow-gs.base[i])) }); }
+    return out;
+  }
+  window.btSet=function(i){ BTSEL=+i||0; renderBt(); };
+  function renderBt(){
+    var box=document.getElementById("swBt"); if(!box) return;
+    var H=SW.holdings;
+    if(!H.length){ box.innerHTML='<div class="swscempty">먼저 <b>보유 주택</b>과 <b>목표 단지</b>를 추가하면 과거 갈아타기를 되돌아볼 수 있어요.</div>'; return; }
+    var T=SW.gap.targets;
+    if(!T.length){ box.innerHTML='<div class="swscempty">② 격차 트래커에서 <b>목표 단지</b>를 추가하면 백테스트가 표시됩니다.</div>'; return; }
+    if(!swgFindHold(SW.gap.base)) SW.gap.base={key:H[0].key, area:H[0].area};
+    var baseHold=swgFindHold(SW.gap.base), baseRow=baseHold? rowByKeyArea(baseHold.key, baseHold.area):null;
+    if(!baseRow){ box.innerHTML='<div class="swgwarn">기준(내 집) 단지의 추이 데이터를 찾지 못했습니다.</div>'; return; }
+    if(BTSEL>=T.length) BTSEL=0;
+    var tg=T[BTSEL], tr=rowByKeyArea(tg.key, tg.area);
+    var html='<div class="swgbase"><span>기준(내 집)</span> <b>'+esc(baseHold.n)+' '+baseHold.area+'㎡</b></div>';
+    html+='<div class="swgbase"><span>목표</span><select onchange="btSet(this.value)">'+
+      T.map(function(t,i){ return '<option value="'+i+'"'+(i===BTSEL?' selected':'')+'>'+esc(t.n)+' '+t.area+'㎡</option>'; }).join('')+'</select></div>';
+    var gs=tr? gapSeriesCalc(baseRow,tr):null;
+    if(!gs || gs.years.length<2){ box.innerHTML=html+'<div class="swgwarn">두 단지가 함께 거래된 연도가 2개 미만이라 추이를 대조할 수 없습니다.</div>'; return; }
+    var rows=btRows(gs), now=gs.years[gs.years.length-1];
+    var th='padding:7px 8px;text-align:right;font-weight:600;border-bottom:1px solid var(--line,#e5e7eb);font-size:13px;color:var(--muted,#6b7280)';
+    var td='padding:7px 8px;text-align:right;font-size:14px;border-bottom:1px solid var(--line,#f0f1f3)';
+    html+='<div style="overflow-x:auto;margin-top:8px"><table style="border-collapse:collapse;width:100%;min-width:360px">'+
+      '<thead><tr><th style="'+th.replace("text-align:right","text-align:left")+'">갈아탄 시점</th><th style="'+th+'">내집 상승</th><th style="'+th+'">목표 상승</th><th style="'+th+'">상대 이득</th></tr></thead><tbody>';
+    var best=null;
+    rows.forEach(function(r){
+      if(best===null || r.edge>best.edge) best=r;
+      var col=r.edge>0?'var(--up,#dc2626)':(r.edge<0?'var(--dn,#2563eb)':'inherit');
+      var mark=r.edge>0?' ▲':(r.edge<0?' ▼':'');
+      html+='<tr><td style="'+td.replace("text-align:right","text-align:left")+'">'+r.year+'년</td>'+
+        '<td style="'+td+'">'+(r.baseUp>=0?'+':'')+r.baseUp+'억</td>'+
+        '<td style="'+td+'">'+(r.tgtUp>=0?'+':'')+r.tgtUp+'억</td>'+
+        '<td style="'+td+';color:'+col+';font-weight:600">'+(r.edge>=0?'+':'')+r.edge+'억'+mark+'</td></tr>';
+    });
+    html+='</tbody></table></div>';
+    if(best){ var verdict=best.edge>0?('사후적으로 <b style="color:var(--up,#dc2626)">+'+best.edge+'억 유리</b>했던 것으로 보입니다'):(best.edge<0?('사후적으로 <b style="color:var(--dn,#2563eb)">'+best.edge+'억 불리</b>했던 것으로 보입니다'):'내 집 보유와 큰 차이가 없었습니다');
+      html+='<div class="swgp" style="margin-top:8px"><b>'+best.year+'년</b>에 '+esc(tg.n)+'(으)로 갈아탔다면 '+now+'년 기준 '+verdict+'.</div>'; }
+    html+='<div class="swgnote" style="margin-top:6px;font-size:12px;color:var(--muted,#6b7280)">ⓘ 연도별 중위 실거래 추이 대조(사후 회고)이며, 투자 수익률·미래 예측이 아닙니다. ①의 비공개 전략·급지·저평가 스코어는 사용하지 않습니다.</div>';
+    box.innerHTML=html;
   }
 
   // ===== 관심 단지 =====
