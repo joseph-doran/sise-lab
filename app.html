@@ -231,6 +231,27 @@
   .swdt .k{font-size:11.5px;color:var(--mut);margin-top:3px;font-weight:600}
   .swdt .s{font-size:10px;color:var(--mut);margin-top:1px}
   .swdash-start{background:var(--card);border:1px dashed var(--line);border-radius:12px;padding:14px;font-size:12.5px;color:var(--mut);line-height:1.7;margin-bottom:8px}
+  .swpl-prog{font-size:13px;font-weight:700;margin-bottom:6px}
+  .swpl-bar{height:8px;border-radius:5px;background:var(--bg);overflow:hidden;margin-bottom:12px}
+  .swpl-bar .fl{height:100%;background:var(--brand);border-radius:5px}
+  .swpl-key{display:flex;gap:8px;flex-wrap:wrap;align-items:center;font-size:12px;color:var(--mut);background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:12px}
+  .swpl-key input{padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);font-size:12.5px}
+  .swpl-key .gap{font-weight:700;color:var(--ink)}
+  .swplcard{display:flex;align-items:flex-start;gap:9px;border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:7px;background:var(--card)}
+  .swplcard.done{opacity:.62}
+  .swplcard .ck{flex:none;width:20px;height:20px;margin-top:1px;cursor:pointer}
+  .swplcard .bd{flex:1;min-width:0}
+  .swplcard .lbin{font-weight:700;font-size:13.5px;border:none;background:none;color:var(--ink);width:100%;padding:2px 0}
+  .swplcard.done .lbin{text-decoration:line-through}
+  .swplcard .fields{display:flex;gap:7px;flex-wrap:wrap;margin-top:6px}
+  .swplcard .fields input{padding:5px 8px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);font-size:12px}
+  .swplcard .fields input.note{flex:1;min-width:120px}
+  .swplcard .dd{flex:none;font-size:11.5px;font-weight:700;color:var(--mut);text-align:right;min-width:46px}
+  .swplcard .dd.soon{color:#c0503a}
+  .swplcard .dd.over{color:#c0503a}
+  .swplcard .dd.ok{color:#2f7d45}
+  .swplcard .xb{flex:none;border:none;background:none;color:var(--mut);cursor:pointer;font-size:13px}
+  .swpladd{width:100%;padding:10px;border:1px dashed var(--line);border-radius:12px;background:transparent;color:var(--brand);font-weight:700;cursor:pointer;margin-top:2px}
   .swempty{padding:22px 14px;text-align:center;color:var(--mut);font-size:12.5px;line-height:1.7}
   @media(max-width:640px){ .topdeals{width:min(200px,46vw); top:104px; right:8px} .topdeals .td-list{max-height:40vh} }
   /* 단지 알약 핀 (임장플러스와 동일 규칙: 카카오 장소검색으로 정확 위치 보정) */
@@ -503,6 +524,11 @@
         <p class="swgp">목표 단지들을 <b>공개 지표의 가중 평균</b>으로 비교·정렬합니다. 가중치는 직접 조정하며, 산식은 아래에 그대로 노출됩니다. <b>투자 권유가 아닙니다.</b></p>
         <div id="swEval"></div>
       </div>
+      <div class="swgsec">
+        <h3 class="swgh">⑧ 실행 관리</h3>
+        <p class="swgp">갈아타기 <b>실행 단계를 체크리스트·일정</b>으로 관리합니다(매물 등록 → 매도/매수 계약 → 대출 → 잔금/이전 → 이사). 날짜·메모는 직접 입력하는 메모이며 세금·날짜를 자동 계산하지 않습니다.</p>
+        <div id="swPlan"></div>
+      </div>
     </section>
 
     <!-- 관심 단지 -->
@@ -569,7 +595,7 @@
   function showTab(k){
     document.querySelectorAll(".panel").forEach(function(p){ p.classList.toggle("on", p.dataset.tab===k); });
     tabsEl.querySelectorAll("button").forEach(function(b){ b.classList.toggle("on", b.dataset.k===k); });
-    if(k==="switch"){ renderSwitch(); renderGap(); renderFund(); renderFind(); renderScen(); renderMon(); renderEval(); }
+    if(k==="switch"){ renderSwitch(); renderGap(); renderFund(); renderFind(); renderScen(); renderMon(); renderEval(); renderPlan(); }
     if(k==="fav") renderFav();
     if(k==="admin") renderAdmin();
     if(k==="home" && window.KMAP){ setTimeout(function(){ try{ KMAP.relayout(); }catch(e){} },60); }
@@ -685,7 +711,8 @@
   // ===== 🔁 갈아타기 — M01 내 집 자산 진단 (단위=억, 기기 로컬 저장·외부 전송 없음) =====
   var SW_LS="sise.switch.v1";
   var SW=loadSwitch(), swAdding=false;
-  function loadSwitch(){ try{ var v=JSON.parse(localStorage.getItem(SW_LS)||"{}"); var g=v.gap||{}, f=v.fund||{}; return { holdings:Array.isArray(v.holdings)?v.holdings:[], cash:+v.cash||0, reserve:+v.reserve||0, gap:{ base:g.base||null, targets:Array.isArray(g.targets)?g.targets:[] }, fund:{ targetKey:f.targetKey||null, targetArea:f.targetArea||null, buyPrice:+f.buyPrice||0, acqTax:+f.acqTax||0, brokerage:+f.brokerage||0, registry:+f.registry||0, etc:+f.etc||0, newLoan:+f.newLoan||0, rate:(f.rate!=null?+f.rate:4), years:(f.years!=null?+f.years:30) }, find:(function(d){ return { budget:+d.budget||0, region:d.region||"", areaMin:+d.areaMin||0, areaMax:+d.areaMax||0, hhMin:+d.hhMin||0, buildFrom:+d.buildFrom||0, buildTo:+d.buildTo||0, sort:d.sort||"price" }; })(v.find||{}), scenarios:Array.isArray(v.scenarios)?v.scenarios:[], mon:(function(m){ return { baselines:(m&&typeof m.baselines==="object"&&m.baselines)||{}, lastCheck:+(m&&m.lastCheck)||0 }; })(v.mon||{}), eval:(function(e){ var w=(e&&e.weights)||{}; return { weights:{ gap:(w.gap!=null?+w.gap:30), recov:(w.recov!=null?+w.recov:20), fund:(w.fund!=null?+w.fund:20), liq:(w.liq!=null?+w.liq:15), hh:(w.hh!=null?+w.hh:15) } }; })(v.eval||{}) }; }catch(e){ return {holdings:[],cash:0,reserve:0,gap:{base:null,targets:[]},fund:{targetKey:null,targetArea:null,buyPrice:0,acqTax:0,brokerage:0,registry:0,etc:0,newLoan:0,rate:4,years:30},find:{budget:0,region:"",areaMin:0,areaMax:0,hhMin:0,buildFrom:0,buildTo:0,sort:"price"},scenarios:[],mon:{baselines:{},lastCheck:0},eval:{weights:{gap:30,recov:20,fund:20,liq:15,hh:15}}}; } }
+  function loadSwitch(){ try{ var v=JSON.parse(localStorage.getItem(SW_LS)||"{}"); var g=v.gap||{}, f=v.fund||{}; return { holdings:Array.isArray(v.holdings)?v.holdings:[], cash:+v.cash||0, reserve:+v.reserve||0, gap:{ base:g.base||null, targets:Array.isArray(g.targets)?g.targets:[] }, fund:{ targetKey:f.targetKey||null, targetArea:f.targetArea||null, buyPrice:+f.buyPrice||0, acqTax:+f.acqTax||0, brokerage:+f.brokerage||0, registry:+f.registry||0, etc:+f.etc||0, newLoan:+f.newLoan||0, rate:(f.rate!=null?+f.rate:4), years:(f.years!=null?+f.years:30) }, find:(function(d){ return { budget:+d.budget||0, region:d.region||"", areaMin:+d.areaMin||0, areaMax:+d.areaMax||0, hhMin:+d.hhMin||0, buildFrom:+d.buildFrom||0, buildTo:+d.buildTo||0, sort:d.sort||"price" }; })(v.find||{}), scenarios:Array.isArray(v.scenarios)?v.scenarios:[], mon:(function(m){ return { baselines:(m&&typeof m.baselines==="object"&&m.baselines)||{}, lastCheck:+(m&&m.lastCheck)||0 }; })(v.mon||{}), eval:(function(e){ var w=(e&&e.weights)||{}; return { weights:{ gap:(w.gap!=null?+w.gap:30), recov:(w.recov!=null?+w.recov:20), fund:(w.fund!=null?+w.fund:20), liq:(w.liq!=null?+w.liq:15), hh:(w.hh!=null?+w.hh:15) } }; })(v.eval||{}), plan:(function(p){ if(p && Array.isArray(p.steps)) return { steps:p.steps, sellDate:p.sellDate||"", buyDate:p.buyDate||"" }; return { steps:planDefaults(), sellDate:"", buyDate:"" }; })(v.plan) }; }catch(e){ return {holdings:[],cash:0,reserve:0,gap:{base:null,targets:[]},fund:{targetKey:null,targetArea:null,buyPrice:0,acqTax:0,brokerage:0,registry:0,etc:0,newLoan:0,rate:4,years:30},find:{budget:0,region:"",areaMin:0,areaMax:0,hhMin:0,buildFrom:0,buildTo:0,sort:"price"},scenarios:[],mon:{baselines:{},lastCheck:0},eval:{weights:{gap:30,recov:20,fund:20,liq:15,hh:15}},plan:{steps:planDefaults(),sellDate:"",buyDate:""}}; } }
+  function planDefaults(){ return [["내 집 매물 등록"],["내 집 매도 계약"],["목표 단지 매수 계약"],["대출 실행 준비"],["잔금·소유권 이전"],["이사·전입신고"]].map(function(x,i){ return { id:"p"+(i+1), label:x[0], done:false, date:"", note:"" }; }); }
   function saveSwitch(){ try{ SW.updatedAt=Date.now(); localStorage.setItem(SW_LS, JSON.stringify(SW)); }catch(e){} }
   function swNum(v){ var n=parseFloat(v); return (isNaN(n)||n<0)?0:n; }
   function swE(n){ return Math.round((n||0)*10)/10; }               // 억 표시(소수1)
@@ -1049,6 +1076,32 @@
       '</div><div class="swgwarn">ⓘ 아래 ①~⑦ 단계의 요약입니다. 이 기기 기준·입력 기반 추정이며 투자 권유가 아닙니다.</div>';
     box.innerHTML=html;
   }
+
+  // ===== 🔁 갈아타기 — M11 실행 관리 (체크리스트·일정·기기 로컬·자동 생성 없음) =====
+  function planParseD(s){ if(!s||!/^\d{4}-\d{2}-\d{2}$/.test(s)) return null; var p=s.split("-"); return Date.UTC(+p[0],+p[1]-1,+p[2],12,0,0); }
+  function planDiff(a,b){ var da=planParseD(a), db=planParseD(b); if(da==null||db==null) return null; return Math.round((db-da)/86400000); }
+  function planTodayStr(){ var d=new Date(); return d.getFullYear()+"-"+("0"+(d.getMonth()+1)).slice(-2)+"-"+("0"+d.getDate()).slice(-2); }
+  function renderPlan(){
+    var box=document.getElementById("swPlan"); if(!box) return;
+    var P=SW.plan, steps=P.steps, done=0;
+    for(var i=0;i<steps.length;i++) if(steps[i].done) done++;
+    var pct=steps.length? Math.round(done/steps.length*100):0, today=planTodayStr();
+    var html='<div class="swpl-prog">진행률 '+done+'/'+steps.length+' ('+pct+'%)</div><div class="swpl-bar"><span class="fl" style="width:'+pct+'%"></span></div>';
+    var gap=planDiff(P.sellDate,P.buyDate);
+    html+='<div class="swpl-key"><span>핵심 타이밍</span> 매도 잔금 <input type="date" value="'+(P.sellDate||"")+'" onchange="planSetKey(\'sellDate\',this.value)" /> 매수 잔금 <input type="date" value="'+(P.buyDate||"")+'" onchange="planSetKey(\'buyDate\',this.value)" />'+(gap!=null?' <span class="gap">→ 간격 '+Math.abs(gap)+'일'+(gap<0?' (매도가 나중)':'')+'</span>':'')+'</div>';
+    for(var i=0;i<steps.length;i++){ var s=steps[i], dd=planDiff(today,s.date), ddtxt='—', ddcls='';
+      if(s.done){ ddtxt='완료'; ddcls='ok'; }
+      else if(dd!=null){ if(dd<0){ ddtxt='D+'+(-dd); ddcls='over'; } else if(dd===0){ ddtxt='D-day'; ddcls='soon'; } else { ddtxt='D-'+dd; ddcls=(dd<=3?'soon':''); } }
+      html+='<div class="swplcard'+(s.done?' done':'')+'"><input type="checkbox" class="ck" '+(s.done?'checked':'')+' onchange="planToggle('+i+')" /><div class="bd"><input class="lbin" value="'+esc(s.label)+'" onchange="planSet('+i+',\'label\',this.value)" /><div class="fields"><input type="date" value="'+(s.date||"")+'" onchange="planSet('+i+',\'date\',this.value)" /><input class="note" placeholder="메모" value="'+esc(s.note||"")+'" onchange="planSet('+i+',\'note\',this.value)" /></div></div><span class="dd '+ddcls+'">'+ddtxt+'</span><button class="xb" onclick="planDel('+i+')" aria-label="삭제">✕</button></div>';
+    }
+    html+='<button class="swpladd" onclick="planAdd()">+ 단계 추가</button><div class="swgwarn">ⓘ 직접 관리하는 체크리스트·일정 메모입니다. 세금·날짜를 자동 계산하지 않으며 미래를 단정하지 않습니다. 이 기기에만 저장됩니다.</div>';
+    box.innerHTML=html;
+  }
+  function planToggle(i){ if(SW.plan.steps[i]){ SW.plan.steps[i].done=!SW.plan.steps[i].done; saveSwitch(); renderPlan(); } }
+  function planSet(i,k,v){ if(SW.plan.steps[i]){ SW.plan.steps[i][k]=(k==="label"?((v||"").trim()||SW.plan.steps[i].label):v); saveSwitch(); renderPlan(); } }
+  function planSetKey(k,v){ SW.plan[k]=v; saveSwitch(); renderPlan(); }
+  function planDel(i){ SW.plan.steps.splice(i,1); saveSwitch(); renderPlan(); }
+  function planAdd(){ SW.plan.steps.push({ id:"p"+Date.now(), label:"새 단계", done:false, date:"", note:"" }); saveSwitch(); renderPlan(); }
 
   // ===== 관심 단지 =====
   var FAVK="sise-fav::"+((session&&session.email)||"anon"); // 계정별 분리 저장
