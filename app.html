@@ -200,6 +200,15 @@
   .swsctbl td.best{background:rgba(79,143,95,.14);font-weight:800;border-radius:6px}
   .swsctbl td.okmark{color:#2f7d45;font-weight:700}
   .swscempty{text-align:center;color:var(--mut);font-size:12.5px;padding:16px 8px;line-height:1.7}
+  .swmonbar{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;font-size:12.5px;color:var(--mut);margin-bottom:10px}
+  .swmonbar button{font-size:12px;padding:7px 12px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);cursor:pointer}
+  .swmoncard{border:1px solid var(--line);border-radius:12px;padding:11px 13px;margin-bottom:8px;background:var(--card)}
+  .swmoncard .mn{font-weight:800;margin-bottom:5px}
+  .swmoncard .mpy{font-size:11.5px;color:var(--mut);font-weight:600}
+  .swmoncard .mrow{font-size:13px;margin-top:3px;display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+  .swmoncard .mrow .up{color:#c0503a;font-weight:700}
+  .swmoncard .mrow .dn{color:#3E5676;font-weight:700}
+  .swmoncard .mrow .flat{color:var(--mut)}
   .swempty{padding:22px 14px;text-align:center;color:var(--mut);font-size:12.5px;line-height:1.7}
   @media(max-width:640px){ .topdeals{width:min(200px,46vw); top:104px; right:8px} .topdeals .td-list{max-height:40vh} }
   /* 단지 알약 핀 (임장플러스와 동일 규칙: 카카오 장소검색으로 정확 위치 보정) */
@@ -461,6 +470,11 @@
         <p class="swgp">"이 집으로 갈아타면?"을 <b>여러 안으로 저장해 나란히 비교</b>합니다. 자금 시뮬레이터(③) 설정을 시나리오로 저장하면 총취득·필요대출·부족액·월상환을 한 표에서 봅니다.</p>
         <div id="swScen"></div>
       </div>
+      <div class="swgsec">
+        <h3 class="swgh">⑥ 가격 모니터링</h3>
+        <p class="swgp">목표·보유 단지의 가격이 <b>마지막 확인 이후</b> 어떻게 변했는지(중위가·신고가)를 재방문 시 보여줍니다. 실거래는 매일 07시 국토부 공개분으로 갱신됩니다.</p>
+        <div id="swMon"></div>
+      </div>
     </section>
 
     <!-- 관심 단지 -->
@@ -527,7 +541,7 @@
   function showTab(k){
     document.querySelectorAll(".panel").forEach(function(p){ p.classList.toggle("on", p.dataset.tab===k); });
     tabsEl.querySelectorAll("button").forEach(function(b){ b.classList.toggle("on", b.dataset.k===k); });
-    if(k==="switch"){ renderSwitch(); renderGap(); renderFund(); renderFind(); renderScen(); }
+    if(k==="switch"){ renderSwitch(); renderGap(); renderFund(); renderFind(); renderScen(); renderMon(); }
     if(k==="fav") renderFav();
     if(k==="admin") renderAdmin();
     if(k==="home" && window.KMAP){ setTimeout(function(){ try{ KMAP.relayout(); }catch(e){} },60); }
@@ -643,7 +657,7 @@
   // ===== 🔁 갈아타기 — M01 내 집 자산 진단 (단위=억, 기기 로컬 저장·외부 전송 없음) =====
   var SW_LS="sise.switch.v1";
   var SW=loadSwitch(), swAdding=false;
-  function loadSwitch(){ try{ var v=JSON.parse(localStorage.getItem(SW_LS)||"{}"); var g=v.gap||{}, f=v.fund||{}; return { holdings:Array.isArray(v.holdings)?v.holdings:[], cash:+v.cash||0, reserve:+v.reserve||0, gap:{ base:g.base||null, targets:Array.isArray(g.targets)?g.targets:[] }, fund:{ targetKey:f.targetKey||null, targetArea:f.targetArea||null, buyPrice:+f.buyPrice||0, acqTax:+f.acqTax||0, brokerage:+f.brokerage||0, registry:+f.registry||0, etc:+f.etc||0, newLoan:+f.newLoan||0, rate:(f.rate!=null?+f.rate:4), years:(f.years!=null?+f.years:30) }, find:(function(d){ return { budget:+d.budget||0, region:d.region||"", areaMin:+d.areaMin||0, areaMax:+d.areaMax||0, hhMin:+d.hhMin||0, buildFrom:+d.buildFrom||0, buildTo:+d.buildTo||0, sort:d.sort||"price" }; })(v.find||{}), scenarios:Array.isArray(v.scenarios)?v.scenarios:[] }; }catch(e){ return {holdings:[],cash:0,reserve:0,gap:{base:null,targets:[]},fund:{targetKey:null,targetArea:null,buyPrice:0,acqTax:0,brokerage:0,registry:0,etc:0,newLoan:0,rate:4,years:30},find:{budget:0,region:"",areaMin:0,areaMax:0,hhMin:0,buildFrom:0,buildTo:0,sort:"price"},scenarios:[]}; } }
+  function loadSwitch(){ try{ var v=JSON.parse(localStorage.getItem(SW_LS)||"{}"); var g=v.gap||{}, f=v.fund||{}; return { holdings:Array.isArray(v.holdings)?v.holdings:[], cash:+v.cash||0, reserve:+v.reserve||0, gap:{ base:g.base||null, targets:Array.isArray(g.targets)?g.targets:[] }, fund:{ targetKey:f.targetKey||null, targetArea:f.targetArea||null, buyPrice:+f.buyPrice||0, acqTax:+f.acqTax||0, brokerage:+f.brokerage||0, registry:+f.registry||0, etc:+f.etc||0, newLoan:+f.newLoan||0, rate:(f.rate!=null?+f.rate:4), years:(f.years!=null?+f.years:30) }, find:(function(d){ return { budget:+d.budget||0, region:d.region||"", areaMin:+d.areaMin||0, areaMax:+d.areaMax||0, hhMin:+d.hhMin||0, buildFrom:+d.buildFrom||0, buildTo:+d.buildTo||0, sort:d.sort||"price" }; })(v.find||{}), scenarios:Array.isArray(v.scenarios)?v.scenarios:[], mon:(function(m){ return { baselines:(m&&typeof m.baselines==="object"&&m.baselines)||{}, lastCheck:+(m&&m.lastCheck)||0 }; })(v.mon||{}) }; }catch(e){ return {holdings:[],cash:0,reserve:0,gap:{base:null,targets:[]},fund:{targetKey:null,targetArea:null,buyPrice:0,acqTax:0,brokerage:0,registry:0,etc:0,newLoan:0,rate:4,years:30},find:{budget:0,region:"",areaMin:0,areaMax:0,hhMin:0,buildFrom:0,buildTo:0,sort:"price"},scenarios:[],mon:{baselines:{},lastCheck:0}}; } }
   function saveSwitch(){ try{ SW.updatedAt=Date.now(); localStorage.setItem(SW_LS, JSON.stringify(SW)); }catch(e){} }
   function swNum(v){ var n=parseFloat(v); return (isNaN(n)||n<0)?0:n; }
   function swE(n){ return Math.round((n||0)*10)/10; }               // 억 표시(소수1)
@@ -914,6 +928,35 @@
   }
   function scenDel(i){ SW.scenarios.splice(i,1); saveSwitch(); renderScen(); }
   function scenRename(i,v){ if(SW.scenarios[i]){ SW.scenarios[i].name=(v||"").trim()||SW.scenarios[i].name; saveSwitch(); renderScen(); } }
+
+  // ===== 🔁 갈아타기 — M06 가격 모니터링 (로컬 기준선 재방문 변동·외부 전송 없음) =====
+  function monKey(k,a){ return k+"|"+a; }
+  function monUnion(){ var seen={}, out=[];
+    function add(k,a,n){ var id=monKey(k,a); if(seen[id]) return; seen[id]=1; out.push({key:k,area:a,n:n}); }
+    for(var i=0;i<SW.holdings.length;i++){ var h=SW.holdings[i]; add(h.key,h.area,h.n); }
+    for(var j=0;j<SW.gap.targets.length;j++){ var t=SW.gap.targets[j]; add(t.key,t.area,t.n); }
+    return out;
+  }
+  function monDelta(base, cur){ if(!base) return null; return { dc:gapE1((cur.c-base.c)/100), dm:gapE1((cur.m-base.m)/100), newHigh: cur.m>base.m }; }
+  function monFmtDate(ts){ if(!ts) return "기준선 설정됨"; var d=new Date(ts); return d.getFullYear()+"-"+("0"+(d.getMonth()+1)).slice(-2)+"-"+("0"+d.getDate()).slice(-2); }
+  function renderMon(){
+    var box=document.getElementById("swMon"); if(!box) return;
+    var list=monUnion(), M=SW.mon, changed=false;
+    for(var i=0;i<list.length;i++){ var c=list[i], r=rowByKeyArea(c.key,c.area); if(!r) continue; var id=monKey(c.key,c.area); if(!M.baselines[id]){ M.baselines[id]={c:r.c,m:r.m,ts:Date.now()}; changed=true; } }
+    if(changed) saveSwitch();
+    if(!list.length){ box.innerHTML='<div class="swscempty">② 격차·④ 후보에서 <b>목표 단지</b>를 담거나 ① 자산진단에서 <b>보유 주택</b>을 추가하면<br>가격 변동을 모니터링합니다.</div>'; return; }
+    var html='<div class="swmonbar"><span>마지막 확인 <b>'+monFmtDate(M.lastCheck)+'</b></span><button onclick="monCheck()">지금 확인함(기준선 갱신)</button></div>';
+    for(var i=0;i<list.length;i++){ var c=list[i], r=rowByKeyArea(c.key,c.area), id=monKey(c.key,c.area), base=M.baselines[id];
+      html+='<div class="swmoncard"><div class="mn">'+esc(c.n)+' <span class="mpy">'+c.area+'㎡</span></div>';
+      if(!r){ html+='<div class="swgwarn">현재 데이터를 찾지 못했습니다.</div></div>'; continue; }
+      var d=monDelta(base,{c:r.c,m:r.m});
+      html+='<div class="mrow">현재중위 <b>'+gapE1(r.c/100)+'억</b> '+(d? (d.dc>0?'<span class="up">▲ +'+d.dc+'억</span>':(d.dc<0?'<span class="dn">▼ '+d.dc+'억</span>':'<span class="flat">변동 없음</span>')) : '')+'</div>';
+      html+='<div class="mrow">전고점 '+gapE1(r.m/100)+'억'+(d && d.newHigh?' <span class="up">🔺 신고가 갱신 +'+d.dm+'억</span>':'')+'</div></div>';
+    }
+    html+='<div class="swgwarn">ⓘ \'마지막 확인\' 대비 변동입니다. 실거래 데이터는 매일 07시 국토부 공개분으로 갱신되며, 모든 기준은 이 기기에만 저장됩니다.</div>';
+    box.innerHTML=html;
+  }
+  function monCheck(){ var list=monUnion(); for(var i=0;i<list.length;i++){ var c=list[i], r=rowByKeyArea(c.key,c.area); if(!r) continue; SW.mon.baselines[monKey(c.key,c.area)]={c:r.c,m:r.m,ts:Date.now()}; } SW.mon.lastCheck=Date.now(); saveSwitch(); renderMon(); }
 
   // ===== 관심 단지 =====
   var FAVK="sise-fav::"+((session&&session.email)||"anon"); // 계정별 분리 저장
