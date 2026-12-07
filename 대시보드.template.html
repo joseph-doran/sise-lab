@@ -152,6 +152,24 @@
   .swgwarn{font-size:11.5px;color:var(--mut);margin-top:6px}
   .swgaddbtn{width:100%;padding:11px;border:1px dashed var(--line);border-radius:12px;background:transparent;color:var(--brand);font-weight:700;cursor:pointer;margin-top:4px}
   .swgempty{text-align:center;color:var(--mut);font-size:12.5px;padding:16px 8px;line-height:1.7}
+  .swfsel{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:13px;margin-bottom:10px}
+  .swfsel select{padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);font-size:13px;max-width:100%}
+  .swfref{font-size:11.5px;color:var(--mut);margin:-4px 0 10px}
+  .swfrow{display:flex;justify-content:space-between;align-items:center;padding:8px 2px;font-size:13.5px;border-bottom:1px solid var(--line)}
+  .swfrow.calc{font-weight:800}
+  .swfrow.calc b{font-size:16px}
+  .swfrow .auto{font-size:11px;color:var(--mut);font-weight:600;margin-left:6px}
+  .swfshort{display:flex;justify-content:space-between;align-items:center;padding:13px 16px;border-radius:14px;margin:12px 0;font-weight:800;background:linear-gradient(135deg,#18212E,#3E5676 78%);color:#fff}
+  .swfshort b{font-size:20px}
+  .swfshort.ok{background:linear-gradient(135deg,#2f5d3a,#4f8f5f 78%)}
+  .swfpmt{border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-top:4px;background:var(--card)}
+  .swfpmt .h{font-size:12.5px;color:var(--mut);margin-bottom:8px}
+  .swfpmt .big{font-size:22px;font-weight:800}
+  .swfsens{display:flex;gap:10px;margin-top:10px;flex-wrap:wrap}
+  .swfsens div{flex:1;min-width:70px;text-align:center;background:var(--bg);border-radius:10px;padding:8px 4px}
+  .swfsens .r{font-size:11px;color:var(--mut)}
+  .swfsens .p{font-size:14px;font-weight:700;margin-top:2px}
+  .swfsens .p.cur{color:var(--brand)}
   .swempty{padding:22px 14px;text-align:center;color:var(--mut);font-size:12.5px;line-height:1.7}
   @media(max-width:640px){ .topdeals{width:min(200px,46vw); top:104px; right:8px} .topdeals .td-list{max-height:40vh} }
   /* 단지 알약 핀 (임장플러스와 동일 규칙: 카카오 장소검색으로 정확 위치 보정) */
@@ -398,6 +416,11 @@
         <p class="swgp">내 집과 <b>갈아탈 목표 단지</b>의 가격 격차가 지금 어느 수준인지, 역사적으로 벌어졌는지 좁혀졌는지 실거래로 봅니다. <b>가격 격차 ≠ 실제 자금 부족액</b>(부족액은 이후 자금 시뮬레이터에서 계산).</p>
         <div id="swGap"></div>
       </div>
+      <div class="swgsec">
+        <h3 class="swgh">③ 자금 시뮬레이터</h3>
+        <p class="swgp">목표 단지로 갈아탈 때 <b>총취득비용·필요 대출·자금 부족액·월 상환액</b>을 계산합니다. 세금·대출은 <b>직접 입력</b>이며(요율 자동계산 없음), 실제 승인·고지와 다를 수 있습니다.</p>
+        <div id="swFund"></div>
+      </div>
     </section>
 
     <!-- 관심 단지 -->
@@ -464,7 +487,7 @@
   function showTab(k){
     document.querySelectorAll(".panel").forEach(function(p){ p.classList.toggle("on", p.dataset.tab===k); });
     tabsEl.querySelectorAll("button").forEach(function(b){ b.classList.toggle("on", b.dataset.k===k); });
-    if(k==="switch"){ renderSwitch(); renderGap(); }
+    if(k==="switch"){ renderSwitch(); renderGap(); renderFund(); }
     if(k==="fav") renderFav();
     if(k==="admin") renderAdmin();
     if(k==="home" && window.KMAP){ setTimeout(function(){ try{ KMAP.relayout(); }catch(e){} },60); }
@@ -580,7 +603,7 @@
   // ===== 🔁 갈아타기 — M01 내 집 자산 진단 (단위=억, 기기 로컬 저장·외부 전송 없음) =====
   var SW_LS="sise.switch.v1";
   var SW=loadSwitch(), swAdding=false;
-  function loadSwitch(){ try{ var v=JSON.parse(localStorage.getItem(SW_LS)||"{}"); var g=v.gap||{}; return { holdings:Array.isArray(v.holdings)?v.holdings:[], cash:+v.cash||0, reserve:+v.reserve||0, gap:{ base:g.base||null, targets:Array.isArray(g.targets)?g.targets:[] } }; }catch(e){ return {holdings:[],cash:0,reserve:0,gap:{base:null,targets:[]}}; } }
+  function loadSwitch(){ try{ var v=JSON.parse(localStorage.getItem(SW_LS)||"{}"); var g=v.gap||{}, f=v.fund||{}; return { holdings:Array.isArray(v.holdings)?v.holdings:[], cash:+v.cash||0, reserve:+v.reserve||0, gap:{ base:g.base||null, targets:Array.isArray(g.targets)?g.targets:[] }, fund:{ targetKey:f.targetKey||null, targetArea:f.targetArea||null, buyPrice:+f.buyPrice||0, acqTax:+f.acqTax||0, brokerage:+f.brokerage||0, registry:+f.registry||0, etc:+f.etc||0, newLoan:+f.newLoan||0, rate:(f.rate!=null?+f.rate:4), years:(f.years!=null?+f.years:30) } }; }catch(e){ return {holdings:[],cash:0,reserve:0,gap:{base:null,targets:[]},fund:{targetKey:null,targetArea:null,buyPrice:0,acqTax:0,brokerage:0,registry:0,etc:0,newLoan:0,rate:4,years:30}}; } }
   function saveSwitch(){ try{ SW.updatedAt=Date.now(); localStorage.setItem(SW_LS, JSON.stringify(SW)); }catch(e){} }
   function swNum(v){ var n=parseFloat(v); return (isNaN(n)||n<0)?0:n; }
   function swE(n){ return Math.round((n||0)*10)/10; }               // 억 표시(소수1)
@@ -614,9 +637,9 @@
   }
   function swField(i,k,label,val){ return '<label class="swf"><span>'+label+'</span><span class="swin"><input type="number" inputmode="decimal" step="0.1" min="0" value="'+(val?val:"")+'" onchange="swSetHolding('+i+',\''+k+'\',this.value)" /><em>억</em></span></label>'; }
   function swGlob(k,label,val){ return '<label class="swf"><span>'+label+'</span><span class="swin"><input type="number" inputmode="decimal" step="0.1" min="0" value="'+(val?val:"")+'" onchange="swSetGlobal(\''+k+'\',this.value)" /><em>억</em></span></label>'; }
-  function swSetHolding(i,k,v){ if(!SW.holdings[i])return; SW.holdings[i][k]=swNum(v); saveSwitch(); renderSwitch(); }
-  function swSetGlobal(k,v){ SW[k]=swNum(v); saveSwitch(); renderSwitch(); }
-  function swDelHolding(i){ SW.holdings.splice(i,1); saveSwitch(); renderSwitch(); renderGap(); }
+  function swSetHolding(i,k,v){ if(!SW.holdings[i])return; SW.holdings[i][k]=swNum(v); saveSwitch(); renderSwitch(); renderFund(); }
+  function swSetGlobal(k,v){ SW[k]=swNum(v); saveSwitch(); renderSwitch(); renderFund(); }
+  function swDelHolding(i){ SW.holdings.splice(i,1); saveSwitch(); renderSwitch(); renderGap(); renderFund(); }
   function swStartAdd(){ swAdding=true; renderSwitch(); }
   function swCancelAdd(){ swAdding=false; renderSwitch(); }
   function swSearch(){
@@ -632,7 +655,7 @@
   function swPick(i){ var r=ROWS[i]; if(!r) return;
     var ref=r.c? r.c/100 : 0; // 백만원 → 억
     SW.holdings.push({ key:r.r+"|"+r.u+"|"+r.n, n:r.n, r:r.r, u:r.u, area:r.a, refEok:ref, refLabel:(SVC.generated||"")+" 기준", expectSale:swE(ref), loan:0, deposit:0, sellCost:0, acquirePrice:0 });
-    swAdding=false; saveSwitch(); renderSwitch(); renderGap();
+    swAdding=false; saveSwitch(); renderSwitch(); renderGap(); renderFund();
   }
 
   // ===== 🔁 갈아타기 — M02 가격 격차 트래커 (스펙 §12, 연도별 중위 실거래·보간 없음) =====
@@ -715,7 +738,47 @@
     var key=r.r+"|"+r.u+"|"+r.n;
     for(var j=0;j<SW.gap.targets.length;j++){ var t=SW.gap.targets[j]; if(t.key===key && t.area===r.a){ swgAdding=false; renderGap(); return; } }
     SW.gap.targets.push({ key:key, n:r.n, r:r.r, u:r.u, area:r.a });
-    swgAdding=false; saveSwitch(); renderGap();
+    swgAdding=false; saveSwitch(); renderGap(); renderFund();
+  }
+
+  // ===== 🔁 갈아타기 — M03 자금 시뮬레이터 (스펙 §13, 사용자 입력 우선·세금/대출 자동계산 없음) =====
+  function totalCost(buy,acq,brk,reg,etc){ return Math.round(((buy||0)+(acq||0)+(brk||0)+(reg||0)+(etc||0))*100)/100; }
+  function newLoanNeed(total,avail){ return Math.round(Math.max(0,(total||0)-(avail||0))*100)/100; }
+  function shortfall(total,avail,loan){ return Math.round(Math.max(0,(total||0)-(avail||0)-(loan||0))*100)/100; }
+  function pmtMan(principalEok,annualPct,years){ var P=(principalEok||0)*1e8, r=(annualPct||0)/100/12, n=(years||0)*12;
+    if(n<=0||P<=0) return 0; var won=r>0? P*r*Math.pow(1+r,n)/(Math.pow(1+r,n)-1) : P/n; return Math.round(won/1e4*10)/10; }
+  function pmtFmt(man){ if(man<=0) return "0원"; if(man>=10000){ var e=Math.floor(man/10000), rm=Math.round(man%10000); return e+"억"+(rm?" "+rm.toLocaleString()+"만원":""); } return man.toLocaleString()+"만원"; }
+  function swfField(k,label,val,unit){ return '<label class="swf"><span>'+label+'</span><span class="swin"><input type="number" inputmode="decimal" step="0.1" min="0" value="'+(val?val:"")+'" onchange="swSetFund(\''+k+'\',this.value)" /><em>'+unit+'</em></span></label>'; }
+  function swSetFund(k,v){ SW.fund[k]=swNum(v); saveSwitch(); renderFund(); }
+  function swfSelTarget(idx){ idx=+idx; if(idx<0){ SW.fund.targetKey=null; SW.fund.targetArea=null; } else { var t=SW.gap.targets[idx]; if(t){ SW.fund.targetKey=t.key; SW.fund.targetArea=t.area; var tr=rowByKeyArea(t.key,t.area); if(tr && !SW.fund.buyPrice) SW.fund.buyPrice=gapE1(tr.c/100); } } saveSwitch(); renderFund(); }
+  function swfSens(rate,man,cur){ return '<div><div class="r">'+(Math.round(rate*10)/10)+'%</div><div class="p'+(cur?' cur':'')+'">'+pmtFmt(man)+'</div></div>'; }
+  function renderFund(){
+    var box=document.getElementById("swFund"); if(!box) return;
+    var F=SW.fund, T=SW.gap.targets, selIdx=-1;
+    for(var i=0;i<T.length;i++){ if(T[i].key===F.targetKey && T[i].area===F.targetArea){ selIdx=i; break; } }
+    var html="";
+    if(T.length){
+      html+='<div class="swfsel"><span>대상(목표)</span><select onchange="swfSelTarget(this.value)"><option value="-1"'+(selIdx<0?' selected':'')+'>직접 입력</option>'+
+        T.map(function(t,i){ return '<option value="'+i+'"'+(i===selIdx?' selected':'')+'>'+esc(t.n)+' '+t.area+'㎡</option>'; }).join('')+'</select></div>';
+      if(selIdx>=0){ var tr0=rowByKeyArea(T[selIdx].key,T[selIdx].area); if(tr0) html+='<div class="swfref">참고가 '+gapE1(tr0.c/100)+'억 (연도별 중위) · 매수가는 직접 입력</div>'; }
+    } else html+='<div class="swfref">※ M02에서 목표 단지를 추가하면 참고가가 자동 채워집니다. 지금은 직접 입력.</div>';
+    html+= swfField("buyPrice","매수가",F.buyPrice,"억")+swfField("acqTax","취득세",F.acqTax,"억")+swfField("brokerage","중개보수",F.brokerage,"억")+swfField("registry","등기·기타",F.registry,"억")+swfField("etc","기타 비용",F.etc,"억");
+    var total=totalCost(F.buyPrice,F.acqTax,F.brokerage,F.registry,F.etc), avail=gapE1(switchAvail()), need=newLoanNeed(total,avail);
+    html+='<div class="swfrow calc"><span>총취득비용</span><b>'+gapE1(total)+'억</b></div>'+
+      '<div class="swfrow"><span>갈아타기 가용자금<span class="auto">M01 연동</span></span><b>'+avail+'억</b></div>'+
+      swfField("newLoan","조달 가능 신규대출",F.newLoan,"억")+
+      '<div class="swfrow"><span>필요 신규대출</span><b>'+need+'억</b></div>';
+    var short=shortfall(total,avail,F.newLoan);
+    if(short>0) html+='<div class="swfshort"><span>👉 자금 부족액</span><b>'+short+'억</b></div>';
+    else html+='<div class="swfshort ok"><span>👉 자금 충족</span><b>여유 '+gapE1(avail+F.newLoan-total)+'억</b></div>';
+    var borrow=Math.min(F.newLoan, need); if(borrow<0) borrow=0;
+    var pm=pmtMan(borrow,F.rate,F.years), r0=Math.max(0,F.rate-1);
+    html+='<div class="swfpmt"><div class="h">월 상환 추정 · 실 대출 '+gapE1(borrow)+'억 · 원리금균등</div>'+
+      swfField("rate","금리",F.rate,"%")+swfField("years","기간",F.years,"년")+
+      '<div class="big">약 '+pmtFmt(pm)+' / 월</div>'+
+      '<div class="swfsens">'+swfSens(r0,pmtMan(borrow,r0,F.years),false)+swfSens(F.rate,pm,true)+swfSens(F.rate+1,pmtMan(borrow,F.rate+1,F.years),false)+'</div></div>';
+    html+='<div class="swgwarn">ⓘ 취득세·중개보수·대출·상환액은 모두 <b>입력 기반 추정</b>입니다. 요율은 직접 확인하세요. 금융기관 실제 대출 승인과 다를 수 있으며, 미래 가격·금리를 예측하지 않습니다.</div>';
+    box.innerHTML=html;
   }
 
   // ===== 관심 단지 =====
