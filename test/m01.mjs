@@ -22,5 +22,20 @@ tf("상한만(≤14)", inRange(13, 0, 14), true);
 tf("하한만(≥10)", inRange(8, 10, 0), false);
 tf("무제한(0,0)은 전부 포함", inRange(99, 0, 0), true);
 
+// 지역 계층 필터(시도→시(경기)→구). REGION_MAP 축약본으로 regMatch 검증
+const RM={ "강남구":{p:"서울"}, "연수구":{p:"인천"},
+  "수원영통구":{p:"경기",c:"수원시",g:"영통구"}, "성남분당구":{p:"경기",c:"성남시",g:"분당구"},
+  "광주시":{p:"경기",c:"광주시"} };
+function regMatch(rkey, sel){ const m=RM[rkey]; if(!m) return !sel.prov;
+  if(sel.prov && m.p!==sel.prov) return false;
+  if(sel.prov==="경기" && sel.city && m.c!==sel.city) return false;
+  if(sel.gu){ const leaf=m.g||rkey; if(leaf!==sel.gu) return false; } return true; }
+tf("전체(필터없음) 포함", regMatch("강남구",{}), true);
+tf("서울 강남구 · 시도=경기 → 제외", regMatch("강남구",{prov:"경기"}), false);
+tf("경기 수원영통 · 경기/수원시/영통구 → 포함", regMatch("수원영통구",{prov:"경기",city:"수원시",gu:"영통구"}), true);
+tf("경기 성남분당 · 시=수원시 → 제외", regMatch("성남분당구",{prov:"경기",city:"수원시"}), false);
+tf("경기 일반시 광주시 · 경기 → 포함", regMatch("광주시",{prov:"경기"}), true);
+tf("인천 연수구 · 시도=인천/구=연수구 → 포함", regMatch("연수구",{prov:"인천",gu:"연수구"}), true);
+
 console.log(`\n${pass} pass / ${fail} fail`);
 if(fail) process.exit(1);
