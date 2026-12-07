@@ -105,6 +105,30 @@
   .topdeals .td-nh{display:inline-block; font-size:9px; font-weight:800; color:#fff; background:#c0392b; border-radius:4px; padding:0 4px; margin-right:4px; letter-spacing:-.02em}
   .topdeals .td-nhbar{padding:5px 11px; font-size:10px; font-weight:700; color:#c0392b; background:rgba(192,57,43,.07); border-bottom:1px solid var(--line)}
   .topdeals .td-nhbar .td-nhclr{color:var(--mut); text-decoration:underline; cursor:pointer}
+  /* 🔁 갈아타기 — M01 내 집 자산 진단 */
+  .swcard{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:13px 14px;margin-bottom:12px}
+  .swtop{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+  .swtop .swpy{font-size:11px;color:var(--mut);font-weight:700;margin-left:4px}
+  .swaddr{font-size:11.5px;color:var(--mut);margin-top:2px}
+  .swx{background:none;border:0;color:var(--mut);font-size:15px;cursor:pointer;padding:2px 6px;line-height:1}
+  .swref{margin:9px 0 4px;font-size:12px;color:var(--mut)}
+  .swref b{color:var(--ink)}
+  .swrefl{font-size:10.5px;color:var(--mut)}
+  .swf{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:5px 0;font-size:12.5px}
+  .swf>span{color:var(--mut)}
+  .swin{display:inline-flex;align-items:center;gap:4px}
+  .swin input{width:94px;text-align:right;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:var(--bg2);color:var(--ink);font-size:13px;font-weight:700}
+  .swin em{font-style:normal;color:var(--mut);font-size:11.5px}
+  .swout{margin-top:9px;padding-top:9px;border-top:1px solid var(--line);font-size:12.5px;color:var(--mut)}
+  .swout b{color:var(--ink);font-size:14px}
+  .swaddbtn{width:100%;padding:11px;border:1px dashed var(--line);border-radius:12px;background:none;color:var(--brand);font-weight:800;cursor:pointer;margin-bottom:12px}
+  .swadd{margin-bottom:12px}
+  .swglob{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:4px 14px;margin:4px 0 12px}
+  .swavail{display:flex;justify-content:space-between;align-items:center;padding:14px 16px;border-radius:14px;background:linear-gradient(135deg,#18212E,#3E5676 78%);color:#fff;font-weight:800}
+  .swavail b{font-size:20px}
+  .swavail.neg b{color:#ffd0c4}
+  .swnote{font-size:11px;color:var(--mut);line-height:1.6;margin-top:10px}
+  .swempty{padding:22px 14px;text-align:center;color:var(--mut);font-size:12.5px;line-height:1.7}
   @media(max-width:640px){ .topdeals{width:min(200px,46vw); top:104px; right:8px} .topdeals .td-list{max-height:40vh} }
   /* 단지 알약 핀 (임장플러스와 동일 규칙: 카카오 장소검색으로 정확 위치 보정) */
   .imj-cx{display:inline-block; white-space:nowrap; font-size:11.5px; font-weight:800; line-height:1; color:#fff; background:#3E5676; border:1.5px solid #fff; padding:4px 8px; border-radius:999px; box-shadow:0 2px 7px rgba(24,33,46,.34); cursor:pointer; letter-spacing:-.02em; transition:transform .08s}
@@ -340,6 +364,13 @@
       <div id="ladderList" class="list"></div>
     </section>
 
+    <!-- 갈아타기 (M01 내 집 자산 진단) -->
+    <section class="panel" data-tab="switch">
+      <h2 class="phead">🔁 갈아타기</h2>
+      <p class="psub">내 집 자산을 진단해 갈아타기에 쓸 수 있는 <b>가용자금</b>을 계산합니다. 모든 값은 <b>이 기기에만</b> 저장돼요(서버 전송 없음).</p>
+      <div id="swAsset"></div>
+    </section>
+
     <!-- 관심 단지 -->
     <section class="panel" data-tab="fav">
       <h2 class="phead">⭐ 관심 단지</h2>
@@ -396,6 +427,7 @@
   var TABS=[
     {k:"home",label:"🗺️ 지도"},{k:"report",label:"🔎 단지 리포트"},{k:"band",label:"📈 가격대별 추이"},
     {k:"highs",label:"🔥 이달의 신고가"},{k:"ladder",label:"🧗 급지 사다리"},
+    {k:"switch",label:"🔁 갈아타기"},
     {k:"fav",label:"⭐ 관심 단지"},{k:"admin",label:"🛠️ 데이터 관리",admin:true}
   ];
   var tabsEl=document.getElementById("tabs");
@@ -403,6 +435,7 @@
   function showTab(k){
     document.querySelectorAll(".panel").forEach(function(p){ p.classList.toggle("on", p.dataset.tab===k); });
     tabsEl.querySelectorAll("button").forEach(function(b){ b.classList.toggle("on", b.dataset.k===k); });
+    if(k==="switch") renderSwitch();
     if(k==="fav") renderFav();
     if(k==="admin") renderAdmin();
     if(k==="home" && window.KMAP){ setTimeout(function(){ try{ KMAP.relayout(); }catch(e){} },60); }
@@ -514,6 +547,64 @@
         scales:{x:{grid:{color:grid},ticks:{color:tick}},y:{grid:{color:grid},ticks:{color:tick,callback:function(v){return v+"억";}}}}}});
   }
   function selPy(i){ CUR.sel=i; renderDetail(); }
+
+  // ===== 🔁 갈아타기 — M01 내 집 자산 진단 (단위=억, 기기 로컬 저장·외부 전송 없음) =====
+  var SW_LS="sise.switch.v1";
+  var SW=loadSwitch(), swAdding=false;
+  function loadSwitch(){ try{ var v=JSON.parse(localStorage.getItem(SW_LS)||"{}"); return { holdings:Array.isArray(v.holdings)?v.holdings:[], cash:+v.cash||0, reserve:+v.reserve||0 }; }catch(e){ return {holdings:[],cash:0,reserve:0}; } }
+  function saveSwitch(){ try{ SW.updatedAt=Date.now(); localStorage.setItem(SW_LS, JSON.stringify(SW)); }catch(e){} }
+  function swNum(v){ var n=parseFloat(v); return (isNaN(n)||n<0)?0:n; }
+  function swE(n){ return Math.round((n||0)*10)/10; }               // 억 표시(소수1)
+  function holdingNet(h){ return (h.expectSale||0)-(h.loan||0)-(h.deposit||0)-(h.sellCost||0); } // 예상 매도 후 순자금
+  function switchAvail(){ var s=0; for(var i=0;i<SW.holdings.length;i++) s+=holdingNet(SW.holdings[i]); return s+(SW.cash||0)-(SW.reserve||0); } // 가용자금
+  function renderSwitch(){
+    var box=document.getElementById("swAsset"); if(!box) return;
+    var H=SW.holdings, html="";
+    for(var i=0;i<H.length;i++){ var h=H[i], net=holdingNet(h);
+      html+='<div class="swcard"><div class="swtop"><div><b>'+esc(h.n)+'</b><span class="swpy">'+h.area+'㎡</span>'+
+          '<div class="swaddr">'+esc(h.r)+' '+esc(h.u)+'</div></div>'+
+          '<button class="swx" onclick="swDelHolding('+i+')" aria-label="삭제">✕</button></div>'+
+        '<div class="swref">참고가(최근 실거래 중위) <b>'+(h.refEok?swE(h.refEok)+'억':'없음')+'</b>'+(h.refLabel?' <span class="swrefl">'+esc(h.refLabel)+'</span>':'')+'</div>'+
+        swField(i,"expectSale","예상 매도가",h.expectSale)+
+        swField(i,"loan","대출잔액",h.loan)+
+        swField(i,"deposit","임차보증금 반환",h.deposit)+
+        swField(i,"sellCost","매도 세금·비용",h.sellCost)+
+        swField(i,"acquirePrice","취득가격(선택)",h.acquirePrice)+
+        '<div class="swout">예상 매도 후 순자금 <b>'+swE(net)+'억</b>'+
+          (h.acquirePrice?' · 평가손익 <b>'+((h.expectSale-h.acquirePrice)>=0?'+':'')+swE(h.expectSale-h.acquirePrice)+'억</b>':'')+'</div></div>';
+    }
+    if(!H.length && !swAdding) html+='<div class="swempty">보유 중인 집을 추가하면<br>갈아타기 가용자금을 계산해 드려요.</div>';
+    if(swAdding) html+='<div class="swadd"><div class="search"><input id="swq" placeholder="보유 단지명 검색" oninput="swSearch()" onkeydown="if(event.key===\'Escape\')swCancelAdd()" /><button onclick="swCancelAdd()">취소</button></div><div id="swResults" class="list"></div></div>';
+    else html+='<button class="swaddbtn" onclick="swStartAdd()">+ 보유 주택 추가</button>';
+    html+='<div class="swglob">'+swGlob("cash","보유 현금·금융자산",SW.cash)+swGlob("reserve","예비자금(남겨둘 돈)",SW.reserve)+'</div>';
+    var av=switchAvail();
+    html+='<div class="swavail'+(av<0?' neg':'')+'"><span>👉 갈아타기 가용자금</span><b>'+swE(av)+'억</b></div>'+
+      '<div class="swnote">ⓘ 참고가는 국토부 공개 실거래(중위)이며, 예상 매도가는 직접 입력한 가정값입니다. 세금·대출은 추정이며 금융기관 실제 승인과 다를 수 있습니다. 미래 가격을 예측하지 않습니다. 모든 값은 이 기기에만 저장됩니다.</div>';
+    box.innerHTML=html;
+    if(swAdding){ var q=document.getElementById("swq"); if(q) q.focus(); }
+  }
+  function swField(i,k,label,val){ return '<label class="swf"><span>'+label+'</span><span class="swin"><input type="number" inputmode="decimal" step="0.1" min="0" value="'+(val?val:"")+'" onchange="swSetHolding('+i+',\''+k+'\',this.value)" /><em>억</em></span></label>'; }
+  function swGlob(k,label,val){ return '<label class="swf"><span>'+label+'</span><span class="swin"><input type="number" inputmode="decimal" step="0.1" min="0" value="'+(val?val:"")+'" onchange="swSetGlobal(\''+k+'\',this.value)" /><em>억</em></span></label>'; }
+  function swSetHolding(i,k,v){ if(!SW.holdings[i])return; SW.holdings[i][k]=swNum(v); saveSwitch(); renderSwitch(); }
+  function swSetGlobal(k,v){ SW[k]=swNum(v); saveSwitch(); renderSwitch(); }
+  function swDelHolding(i){ SW.holdings.splice(i,1); saveSwitch(); renderSwitch(); }
+  function swStartAdd(){ swAdding=true; renderSwitch(); }
+  function swCancelAdd(){ swAdding=false; renderSwitch(); }
+  function swSearch(){
+    var q=(document.getElementById("swq").value||"").trim().toLowerCase();
+    var box=document.getElementById("swResults"); if(!box) return;
+    if(!q){ box.innerHTML=""; return; }
+    var html="", n=0;
+    for(var i=0;i<ROWS.length && n<40;i++){ var r=ROWS[i]; if(r.n.toLowerCase().indexOf(q)<0) continue; n++;
+      html+='<div class="row" onclick="swPick('+i+')"><div><div class="nm">'+esc(r.n)+'</div><div class="meta">'+esc(r.r)+' '+esc(r.u)+' · '+r.a+'㎡</div></div><div class="right"><div class="val">'+won(eok(r.c))+'</div><div class="sub">현재 중위</div></div></div>';
+    }
+    box.innerHTML = n? html : '<div class="empty">검색 결과가 없습니다.</div>';
+  }
+  function swPick(i){ var r=ROWS[i]; if(!r) return;
+    var ref=r.c? r.c/100 : 0; // 백만원 → 억
+    SW.holdings.push({ key:r.r+"|"+r.u+"|"+r.n, n:r.n, r:r.r, u:r.u, area:r.a, refEok:ref, refLabel:(SVC.generated||"")+" 기준", expectSale:swE(ref), loan:0, deposit:0, sellCost:0, acquirePrice:0 });
+    swAdding=false; saveSwitch(); renderSwitch();
+  }
 
   // ===== 관심 단지 =====
   var FAVK="sise-fav::"+((session&&session.email)||"anon"); // 계정별 분리 저장
