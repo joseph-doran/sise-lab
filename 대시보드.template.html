@@ -252,6 +252,9 @@
   .swplcard .dd.ok{color:#2f7d45}
   .swplcard .xb{flex:none;border:none;background:none;color:var(--mut);cursor:pointer;font-size:13px}
   .swpladd{width:100%;padding:10px;border:1px dashed var(--line);border-radius:12px;background:transparent;color:var(--brand);font-weight:700;cursor:pointer;margin-top:2px}
+  .swlinkbtn{width:100%;padding:13px;border:none;border-radius:12px;background:var(--brand);color:#fff;font-weight:800;font-size:14px;cursor:pointer}
+  .swlinklist{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+  .swlinkchip{font-size:11.5px;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:4px 10px;color:var(--ink)}
   .swempty{padding:22px 14px;text-align:center;color:var(--mut);font-size:12.5px;line-height:1.7}
   @media(max-width:640px){ .topdeals{width:min(200px,46vw); top:104px; right:8px} .topdeals .td-list{max-height:40vh} }
   /* 단지 알약 핀 (임장플러스와 동일 규칙: 카카오 장소검색으로 정확 위치 보정) */
@@ -529,6 +532,11 @@
         <p class="swgp">갈아타기 <b>실행 단계를 체크리스트·일정</b>으로 관리합니다(매물 등록 → 매도/매수 계약 → 대출 → 잔금/이전 → 이사). 날짜·메모는 직접 입력하는 메모이며 세금·날짜를 자동 계산하지 않습니다.</p>
         <div id="swPlan"></div>
       </div>
+      <div class="swgsec">
+        <h3 class="swgh">⑨ 현장 임장 연계</h3>
+        <p class="swgp">담은 목표 단지를 모바일 <b>임장플러스</b>의 '가볼 단지'로 보내 현장 임장으로 잇습니다. 전달되는 건 <b>국토부 단지 식별자(구·동·단지명)뿐</b>이며 가용자금·대출 등 개인 정보는 전송하지 않습니다.</p>
+        <div id="swLink"></div>
+      </div>
     </section>
 
     <!-- 관심 단지 -->
@@ -595,7 +603,7 @@
   function showTab(k){
     document.querySelectorAll(".panel").forEach(function(p){ p.classList.toggle("on", p.dataset.tab===k); });
     tabsEl.querySelectorAll("button").forEach(function(b){ b.classList.toggle("on", b.dataset.k===k); });
-    if(k==="switch"){ renderSwitch(); renderGap(); renderFund(); renderFind(); renderScen(); renderMon(); renderEval(); renderPlan(); }
+    if(k==="switch"){ renderSwitch(); renderGap(); renderFund(); renderFind(); renderScen(); renderMon(); renderEval(); renderPlan(); renderLink(); }
     if(k==="fav") renderFav();
     if(k==="admin") renderAdmin();
     if(k==="home" && window.KMAP){ setTimeout(function(){ try{ KMAP.relayout(); }catch(e){} },60); }
@@ -1102,6 +1110,20 @@
   function planSetKey(k,v){ SW.plan[k]=v; saveSwitch(); renderPlan(); }
   function planDel(i){ SW.plan.steps.splice(i,1); saveSwitch(); renderPlan(); }
   function planAdd(){ SW.plan.steps.push({ id:"p"+Date.now(), label:"새 단계", done:false, date:"", note:"" }); saveSwitch(); renderPlan(); }
+
+  // ===== 🔁 갈아타기 — M09 ②→③ 임장플러스 연계 (URL 딥링크·국토부 식별자만 전달) =====
+  var IMJANG_URL="https://joseph-doran.github.io/imjangplus/";
+  function buildImportLink(targets){ var arr=targets.map(function(t){ return { k:t.key, n:t.n, g:t.r, u:t.u }; }); return IMJANG_URL+"?imp="+encodeURIComponent(JSON.stringify(arr)); }
+  function renderLink(){
+    var box=document.getElementById("swLink"); if(!box) return;
+    var T=SW.gap.targets;
+    if(!T.length){ box.innerHTML='<div class="swscempty">② 격차·④ 후보에서 <b>목표 단지</b>를 담으면<br>임장플러스로 보낼 수 있어요.</div>'; return; }
+    var html='<button class="swlinkbtn" onclick="sendToImjang()">🔖 목표 단지 '+T.length+'곳 임장플러스로 보내기</button>'+
+      '<div class="swlinklist">'+T.map(function(t){ return '<span class="swlinkchip">'+esc(t.n)+'</span>'; }).join('')+'</div>'+
+      '<div class="swgwarn">ⓘ 새 탭에서 임장플러스가 열리고 \'가볼 단지\'에 담깁니다(로그인 시 기기 간 동기화). 국토부 단지 식별자만 전달하며 개인 금융/자산 정보는 보내지 않습니다.</div>';
+    box.innerHTML=html;
+  }
+  function sendToImjang(){ var T=SW.gap.targets; if(!T.length) return; window.open(buildImportLink(T),"_blank","noopener"); }
 
   // ===== 관심 단지 =====
   var FAVK="sise-fav::"+((session&&session.email)||"anon"); // 계정별 분리 저장
