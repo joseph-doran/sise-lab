@@ -187,6 +187,19 @@
   .swfdbtns button.pri{background:var(--brand);color:#fff;border-color:var(--brand)}
   .swfdbtns button:disabled{opacity:.5;cursor:default}
   .swfdempty{text-align:center;color:var(--mut);font-size:12.5px;padding:16px 8px}
+  .swscbtn{width:100%;padding:11px;border:1px dashed var(--line);border-radius:12px;background:transparent;color:var(--brand);font-weight:700;cursor:pointer;margin-bottom:10px}
+  .swscnote{font-size:11.5px;color:var(--mut);margin-bottom:10px}
+  .swsctbl-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+  .swsctbl{border-collapse:collapse;width:100%;font-size:12.5px;min-width:520px}
+  .swsctbl th,.swsctbl td{padding:8px 9px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}
+  .swsctbl th{color:var(--mut);font-weight:700;font-size:11px;background:var(--bg)}
+  .swsctbl td.l,.swsctbl th.l{text-align:left}
+  .swsctbl .nmcell{display:flex;align-items:center;gap:6px}
+  .swsctbl .nmcell input{border:1px solid var(--line);border-radius:7px;padding:4px 7px;font-size:12.5px;background:var(--card);color:var(--ink);width:88px}
+  .swsctbl .xb{border:none;background:none;color:var(--mut);cursor:pointer;font-size:13px}
+  .swsctbl td.best{background:rgba(79,143,95,.14);font-weight:800;border-radius:6px}
+  .swsctbl td.okmark{color:#2f7d45;font-weight:700}
+  .swscempty{text-align:center;color:var(--mut);font-size:12.5px;padding:16px 8px;line-height:1.7}
   .swempty{padding:22px 14px;text-align:center;color:var(--mut);font-size:12.5px;line-height:1.7}
   @media(max-width:640px){ .topdeals{width:min(200px,46vw); top:104px; right:8px} .topdeals .td-list{max-height:40vh} }
   /* 단지 알약 핀 (임장플러스와 동일 규칙: 카카오 장소검색으로 정확 위치 보정) */
@@ -443,6 +456,11 @@
         <p class="swgp">갈아탈 <b>목표 후보</b>를 보유 데이터 조건(예산·지역·전용·세대·준공)으로 찾습니다. 역세권·학군 등 입지 정보는 <b>미반영</b>(데이터 미보유), 급지 분류는 비공개입니다.</p>
         <div id="swFind"></div>
       </div>
+      <div class="swgsec">
+        <h3 class="swgh">⑤ 시나리오 비교</h3>
+        <p class="swgp">"이 집으로 갈아타면?"을 <b>여러 안으로 저장해 나란히 비교</b>합니다. 자금 시뮬레이터(③) 설정을 시나리오로 저장하면 총취득·필요대출·부족액·월상환을 한 표에서 봅니다.</p>
+        <div id="swScen"></div>
+      </div>
     </section>
 
     <!-- 관심 단지 -->
@@ -509,7 +527,7 @@
   function showTab(k){
     document.querySelectorAll(".panel").forEach(function(p){ p.classList.toggle("on", p.dataset.tab===k); });
     tabsEl.querySelectorAll("button").forEach(function(b){ b.classList.toggle("on", b.dataset.k===k); });
-    if(k==="switch"){ renderSwitch(); renderGap(); renderFund(); renderFind(); }
+    if(k==="switch"){ renderSwitch(); renderGap(); renderFund(); renderFind(); renderScen(); }
     if(k==="fav") renderFav();
     if(k==="admin") renderAdmin();
     if(k==="home" && window.KMAP){ setTimeout(function(){ try{ KMAP.relayout(); }catch(e){} },60); }
@@ -625,7 +643,7 @@
   // ===== 🔁 갈아타기 — M01 내 집 자산 진단 (단위=억, 기기 로컬 저장·외부 전송 없음) =====
   var SW_LS="sise.switch.v1";
   var SW=loadSwitch(), swAdding=false;
-  function loadSwitch(){ try{ var v=JSON.parse(localStorage.getItem(SW_LS)||"{}"); var g=v.gap||{}, f=v.fund||{}; return { holdings:Array.isArray(v.holdings)?v.holdings:[], cash:+v.cash||0, reserve:+v.reserve||0, gap:{ base:g.base||null, targets:Array.isArray(g.targets)?g.targets:[] }, fund:{ targetKey:f.targetKey||null, targetArea:f.targetArea||null, buyPrice:+f.buyPrice||0, acqTax:+f.acqTax||0, brokerage:+f.brokerage||0, registry:+f.registry||0, etc:+f.etc||0, newLoan:+f.newLoan||0, rate:(f.rate!=null?+f.rate:4), years:(f.years!=null?+f.years:30) }, find:(function(d){ return { budget:+d.budget||0, region:d.region||"", areaMin:+d.areaMin||0, areaMax:+d.areaMax||0, hhMin:+d.hhMin||0, buildFrom:+d.buildFrom||0, buildTo:+d.buildTo||0, sort:d.sort||"price" }; })(v.find||{}) }; }catch(e){ return {holdings:[],cash:0,reserve:0,gap:{base:null,targets:[]},fund:{targetKey:null,targetArea:null,buyPrice:0,acqTax:0,brokerage:0,registry:0,etc:0,newLoan:0,rate:4,years:30},find:{budget:0,region:"",areaMin:0,areaMax:0,hhMin:0,buildFrom:0,buildTo:0,sort:"price"}}; } }
+  function loadSwitch(){ try{ var v=JSON.parse(localStorage.getItem(SW_LS)||"{}"); var g=v.gap||{}, f=v.fund||{}; return { holdings:Array.isArray(v.holdings)?v.holdings:[], cash:+v.cash||0, reserve:+v.reserve||0, gap:{ base:g.base||null, targets:Array.isArray(g.targets)?g.targets:[] }, fund:{ targetKey:f.targetKey||null, targetArea:f.targetArea||null, buyPrice:+f.buyPrice||0, acqTax:+f.acqTax||0, brokerage:+f.brokerage||0, registry:+f.registry||0, etc:+f.etc||0, newLoan:+f.newLoan||0, rate:(f.rate!=null?+f.rate:4), years:(f.years!=null?+f.years:30) }, find:(function(d){ return { budget:+d.budget||0, region:d.region||"", areaMin:+d.areaMin||0, areaMax:+d.areaMax||0, hhMin:+d.hhMin||0, buildFrom:+d.buildFrom||0, buildTo:+d.buildTo||0, sort:d.sort||"price" }; })(v.find||{}), scenarios:Array.isArray(v.scenarios)?v.scenarios:[] }; }catch(e){ return {holdings:[],cash:0,reserve:0,gap:{base:null,targets:[]},fund:{targetKey:null,targetArea:null,buyPrice:0,acqTax:0,brokerage:0,registry:0,etc:0,newLoan:0,rate:4,years:30},find:{budget:0,region:"",areaMin:0,areaMax:0,hhMin:0,buildFrom:0,buildTo:0,sort:"price"},scenarios:[]}; } }
   function saveSwitch(){ try{ SW.updatedAt=Date.now(); localStorage.setItem(SW_LS, JSON.stringify(SW)); }catch(e){} }
   function swNum(v){ var n=parseFloat(v); return (isNaN(n)||n<0)?0:n; }
   function swE(n){ return Math.round((n||0)*10)/10; }               // 억 표시(소수1)
@@ -855,6 +873,47 @@
     SW.gap.targets.push({key:key,n:r.n,r:r.r,u:r.u,area:r.a}); saveSwitch(); renderFind(); renderGap(); renderFund();
   }
   function swfindReport(i){ var r=ROWS[i]; if(r) cxToReport(r.n); }
+
+  // ===== 🔁 갈아타기 — M05 시나리오 비교 (M03 자금 산식 재사용·기기 로컬) =====
+  function scenSummary(sc, avail){
+    var total=totalCost(sc.buyPrice,sc.acqTax,sc.brokerage,sc.registry,sc.etc);
+    var need=newLoanNeed(total,avail);
+    var short=shortfall(total,avail,sc.newLoan);
+    var borrow=Math.min(sc.newLoan,need); if(borrow<0) borrow=0;
+    return { total:total, need:need, short:short, borrow:gapE1(borrow), pmt:pmtMan(borrow,sc.rate,sc.years) };
+  }
+  function scenBest(list, avail){ var best=-1, bs=null; for(var i=0;i<list.length;i++){ var s=scenSummary(list[i],avail); if(best<0||s.short<bs.short||(s.short===bs.short&&s.pmt<bs.pmt)){ best=i; bs=s; } } return best; }
+  function scenPmtBest(list, avail){ var best=-1, bp=Infinity; for(var i=0;i<list.length;i++){ var s=scenSummary(list[i],avail); if(s.pmt>0 && s.pmt<bp){ bp=s.pmt; best=i; } } return best; }
+  function renderScen(){
+    var box=document.getElementById("swScen"); if(!box) return;
+    var S=SW.scenarios, avail=gapE1(switchAvail());
+    var html='<button class="swscbtn" onclick="scenSave()">+ 현재 자금 시뮬 설정을 시나리오로 저장</button>';
+    if(SW._noscen) html+='<div class="swgwarn" style="color:#c0503a">③ 자금 시뮬레이터에서 매수가를 입력한 뒤 저장하세요.</div>';
+    if(!S.length){ html+='<div class="swscempty">먼저 ③ 자금 시뮬레이터에서 목표·매수가·대출을 설정한 뒤<br>여기서 시나리오로 저장해 비교하세요.</div>'; box.innerHTML=html; return; }
+    html+='<div class="swscnote">가용자금 <b>'+avail+'억</b>(M01) 기준 공통 · 입력 기반 추정</div>';
+    var bestShort=scenBest(S,avail), bestPmt=scenPmtBest(S,avail);
+    html+='<div class="swsctbl-wrap"><table class="swsctbl"><thead><tr><th class="l">시나리오</th><th class="l">목표</th><th>매수가</th><th>총취득</th><th>필요대출</th><th>부족액</th><th>월상환</th></tr></thead><tbody>';
+    for(var i=0;i<S.length;i++){ var sc=S[i], sm=scenSummary(sc,avail);
+      html+='<tr><td class="l"><div class="nmcell"><input value="'+esc(sc.name)+'" onchange="scenRename('+i+',this.value)" /><button class="xb" onclick="scenDel('+i+')" aria-label="삭제">✕</button></div></td>'+
+        '<td class="l">'+(sc.target&&sc.target.n?esc(sc.target.n)+' '+sc.target.area+'㎡':'직접입력')+'</td>'+
+        '<td>'+gapE1(sc.buyPrice)+'억</td><td>'+sm.total+'억</td><td>'+sm.need+'억</td>'+
+        '<td class="'+(i===bestShort?'best ':'')+(sm.short<=0?'okmark':'')+'">'+(sm.short>0?sm.short+'억':'충족')+'</td>'+
+        '<td class="'+(i===bestPmt?'best':'')+'">'+(sm.pmt>0?Math.round(sm.pmt).toLocaleString()+'만':'-')+'</td></tr>';
+    }
+    html+='</tbody></table></div><div class="swgwarn">ⓘ 최저 부족액·최저 월상환 셀을 강조했습니다. 모든 수치는 ③과 동일한 입력 기반 추정이며, 가용자금은 전 시나리오 공통(내 자산)입니다. 수치를 바꾸려면 ③에서 조정 후 다시 저장하세요.</div>';
+    box.innerHTML=html;
+  }
+  function scenSave(){
+    var f=SW.fund;
+    if(!(f.buyPrice>0)){ SW._noscen=true; renderScen(); return; }
+    var tn=null; if(f.targetKey){ for(var i=0;i<SW.gap.targets.length;i++){ var t=SW.gap.targets[i]; if(t.key===f.targetKey && t.area===f.targetArea){ tn=t.n; break; } } }
+    SW.scenarios.push({ id:"s"+Date.now(), name:(tn||("시나리오 "+(SW.scenarios.length+1))),
+      target:f.targetKey?{key:f.targetKey,area:f.targetArea,n:tn}:null,
+      buyPrice:f.buyPrice,acqTax:f.acqTax,brokerage:f.brokerage,registry:f.registry,etc:f.etc,newLoan:f.newLoan,rate:f.rate,years:f.years });
+    SW._noscen=false; saveSwitch(); renderScen();
+  }
+  function scenDel(i){ SW.scenarios.splice(i,1); saveSwitch(); renderScen(); }
+  function scenRename(i,v){ if(SW.scenarios[i]){ SW.scenarios[i].name=(v||"").trim()||SW.scenarios[i].name; saveSwitch(); renderScen(); } }
 
   // ===== 관심 단지 =====
   var FAVK="sise-fav::"+((session&&session.email)||"anon"); // 계정별 분리 저장
