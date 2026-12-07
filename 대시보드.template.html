@@ -128,6 +128,30 @@
   .swavail b{font-size:20px}
   .swavail.neg b{color:#ffd0c4}
   .swnote{font-size:11px;color:var(--mut);line-height:1.6;margin-top:10px}
+  .swgsec{margin-top:26px;padding-top:20px;border-top:1px dashed var(--line)}
+  .swgh{font-size:16px;font-weight:800;margin:0 0 4px}
+  .swgp{font-size:12px;color:var(--mut);line-height:1.6;margin:0 0 12px}
+  .swgbase{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:13px;margin-bottom:12px}
+  .swgbase select{padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);font-size:13px;max-width:100%}
+  .swgcard{border:1px solid var(--line);border-radius:14px;padding:13px 14px;margin-bottom:10px;background:var(--card)}
+  .swgcard .gt{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+  .swgcard .gn{font-weight:800}
+  .swgcard .gpy{font-size:11.5px;color:var(--mut);margin-left:6px;font-weight:600}
+  .swgcard .gaddr{font-size:11.5px;color:var(--mut);margin-top:2px}
+  .swgcard .gx{border:none;background:none;color:var(--mut);cursor:pointer;font-size:14px}
+  .swgrow{display:flex;gap:14px;flex-wrap:wrap;margin-top:10px}
+  .swgm{min-width:92px}
+  .swgm .v{font-size:17px;font-weight:800}
+  .swgm .v.up{color:#c0503a}.swgm .v.dn{color:#3E5676}
+  .swgm .k{font-size:11px;color:var(--mut);margin-top:1px}
+  .swghist{font-size:12px;color:var(--mut);margin-top:9px;line-height:1.6}
+  .swgbtns{margin-top:10px;display:flex;gap:8px}
+  .swgbtns button{font-size:12px;padding:7px 12px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);cursor:pointer}
+  .swgbtns button.on{background:var(--brand);color:#fff;border-color:var(--brand)}
+  .swgchart{margin-top:12px;height:230px}
+  .swgwarn{font-size:11.5px;color:var(--mut);margin-top:6px}
+  .swgaddbtn{width:100%;padding:11px;border:1px dashed var(--line);border-radius:12px;background:transparent;color:var(--brand);font-weight:700;cursor:pointer;margin-top:4px}
+  .swgempty{text-align:center;color:var(--mut);font-size:12.5px;padding:16px 8px;line-height:1.7}
   .swempty{padding:22px 14px;text-align:center;color:var(--mut);font-size:12.5px;line-height:1.7}
   @media(max-width:640px){ .topdeals{width:min(200px,46vw); top:104px; right:8px} .topdeals .td-list{max-height:40vh} }
   /* 단지 알약 핀 (임장플러스와 동일 규칙: 카카오 장소검색으로 정확 위치 보정) */
@@ -369,6 +393,11 @@
       <h2 class="phead">🔁 갈아타기</h2>
       <p class="psub">내 집 자산을 진단해 갈아타기에 쓸 수 있는 <b>가용자금</b>을 계산합니다. 모든 값은 <b>이 기기에만</b> 저장돼요(서버 전송 없음).</p>
       <div id="swAsset"></div>
+      <div class="swgsec">
+        <h3 class="swgh">② 가격 격차 트래커</h3>
+        <p class="swgp">내 집과 <b>갈아탈 목표 단지</b>의 가격 격차가 지금 어느 수준인지, 역사적으로 벌어졌는지 좁혀졌는지 실거래로 봅니다. <b>가격 격차 ≠ 실제 자금 부족액</b>(부족액은 이후 자금 시뮬레이터에서 계산).</p>
+        <div id="swGap"></div>
+      </div>
     </section>
 
     <!-- 관심 단지 -->
@@ -435,7 +464,7 @@
   function showTab(k){
     document.querySelectorAll(".panel").forEach(function(p){ p.classList.toggle("on", p.dataset.tab===k); });
     tabsEl.querySelectorAll("button").forEach(function(b){ b.classList.toggle("on", b.dataset.k===k); });
-    if(k==="switch") renderSwitch();
+    if(k==="switch"){ renderSwitch(); renderGap(); }
     if(k==="fav") renderFav();
     if(k==="admin") renderAdmin();
     if(k==="home" && window.KMAP){ setTimeout(function(){ try{ KMAP.relayout(); }catch(e){} },60); }
@@ -551,7 +580,7 @@
   // ===== 🔁 갈아타기 — M01 내 집 자산 진단 (단위=억, 기기 로컬 저장·외부 전송 없음) =====
   var SW_LS="sise.switch.v1";
   var SW=loadSwitch(), swAdding=false;
-  function loadSwitch(){ try{ var v=JSON.parse(localStorage.getItem(SW_LS)||"{}"); return { holdings:Array.isArray(v.holdings)?v.holdings:[], cash:+v.cash||0, reserve:+v.reserve||0 }; }catch(e){ return {holdings:[],cash:0,reserve:0}; } }
+  function loadSwitch(){ try{ var v=JSON.parse(localStorage.getItem(SW_LS)||"{}"); var g=v.gap||{}; return { holdings:Array.isArray(v.holdings)?v.holdings:[], cash:+v.cash||0, reserve:+v.reserve||0, gap:{ base:g.base||null, targets:Array.isArray(g.targets)?g.targets:[] } }; }catch(e){ return {holdings:[],cash:0,reserve:0,gap:{base:null,targets:[]}}; } }
   function saveSwitch(){ try{ SW.updatedAt=Date.now(); localStorage.setItem(SW_LS, JSON.stringify(SW)); }catch(e){} }
   function swNum(v){ var n=parseFloat(v); return (isNaN(n)||n<0)?0:n; }
   function swE(n){ return Math.round((n||0)*10)/10; }               // 억 표시(소수1)
@@ -587,7 +616,7 @@
   function swGlob(k,label,val){ return '<label class="swf"><span>'+label+'</span><span class="swin"><input type="number" inputmode="decimal" step="0.1" min="0" value="'+(val?val:"")+'" onchange="swSetGlobal(\''+k+'\',this.value)" /><em>억</em></span></label>'; }
   function swSetHolding(i,k,v){ if(!SW.holdings[i])return; SW.holdings[i][k]=swNum(v); saveSwitch(); renderSwitch(); }
   function swSetGlobal(k,v){ SW[k]=swNum(v); saveSwitch(); renderSwitch(); }
-  function swDelHolding(i){ SW.holdings.splice(i,1); saveSwitch(); renderSwitch(); }
+  function swDelHolding(i){ SW.holdings.splice(i,1); saveSwitch(); renderSwitch(); renderGap(); }
   function swStartAdd(){ swAdding=true; renderSwitch(); }
   function swCancelAdd(){ swAdding=false; renderSwitch(); }
   function swSearch(){
@@ -603,7 +632,90 @@
   function swPick(i){ var r=ROWS[i]; if(!r) return;
     var ref=r.c? r.c/100 : 0; // 백만원 → 억
     SW.holdings.push({ key:r.r+"|"+r.u+"|"+r.n, n:r.n, r:r.r, u:r.u, area:r.a, refEok:ref, refLabel:(SVC.generated||"")+" 기준", expectSale:swE(ref), loan:0, deposit:0, sellCost:0, acquirePrice:0 });
-    swAdding=false; saveSwitch(); renderSwitch();
+    swAdding=false; saveSwitch(); renderSwitch(); renderGap();
+  }
+
+  // ===== 🔁 갈아타기 — M02 가격 격차 트래커 (스펙 §12, 연도별 중위 실거래·보간 없음) =====
+  var swgAdding=false, gapChart=null, gapChartKey=null;
+  function rowByKeyArea(key,area){ for(var i=0;i<ROWS.length;i++){ var r=ROWS[i]; if((r.r+"|"+r.u+"|"+r.n)===key && r.a===area) return r; } return null; }
+  function gapE1(n){ return Math.round(n*10)/10; }
+  function gapAbs(baseC,tgtC){ return gapE1(tgtC/100 - baseC/100); }          // 현재 절대격차(억)
+  function gapRatio(baseC,tgtC){ return baseC? Math.round(tgtC/baseC*100)/100 : null; }
+  function gapSeriesCalc(br,tr){                                              // 겹치는 연도만, 보간 없음
+    var s=Math.max(br.y0,tr.y0), e=Math.min(br.y0+br.s.length-1, tr.y0+tr.s.length-1);
+    var years=[], gap=[], base=[], tgt=[];
+    for(var y=s;y<=e;y++){ var b=br.s[y-br.y0], t=tr.s[y-tr.y0]; if(b==null||t==null||b<=0||t<=0) continue;
+      years.push(y); base.push(b/100); tgt.push(t/100); gap.push(gapE1(t/100-b/100)); }
+    return years.length? {years:years,gap:gap,base:base,tgt:tgt} : null;
+  }
+  function gapPct(val,arr){ if(!arr.length) return null; var c=0; for(var i=0;i<arr.length;i++) if(arr[i]<=val) c++; return Math.round(c/arr.length*100); }
+  function swgFindHold(b){ if(!b) return null; for(var i=0;i<SW.holdings.length;i++){ var h=SW.holdings[i]; if(h.key===b.key && h.area===b.area) return h; } return null; }
+  function renderGap(){
+    var box=document.getElementById("swGap"); if(!box) return;
+    var H=SW.holdings;
+    if(!H.length){ box.innerHTML='<div class="swgempty">먼저 위에서 <b>보유 주택</b>을 추가하면<br>목표 단지와의 가격 격차를 비교할 수 있어요.</div>'; return; }
+    if(!swgFindHold(SW.gap.base)) SW.gap.base={key:H[0].key, area:H[0].area};
+    var baseHold=swgFindHold(SW.gap.base), baseRow=baseHold? rowByKeyArea(baseHold.key, baseHold.area):null;
+    var html='<div class="swgbase"><span>기준(내 집)</span><select onchange="swgSetBase(this.value)">'+
+      H.map(function(h,i){ var sel=(h.key===SW.gap.base.key && h.area===SW.gap.base.area)?' selected':''; return '<option value="'+i+'"'+sel+'>'+esc(h.n)+' '+h.area+'㎡</option>'; }).join('')+'</select></div>';
+    if(!baseRow) html+='<div class="swgwarn">기준 단지의 추이 데이터를 찾지 못했습니다.</div>';
+    var T=SW.gap.targets;
+    for(var i=0;i<T.length;i++){ var tg=T[i], tr=rowByKeyArea(tg.key,tg.area);
+      html+='<div class="swgcard"><div class="gt"><div><span class="gn">'+esc(tg.n)+'</span><span class="gpy">'+tg.area+'㎡</span><div class="gaddr">'+esc(tg.r)+' '+esc(tg.u)+'</div></div><button class="gx" onclick="swgDel('+i+')" aria-label="삭제">✕</button></div>';
+      if(baseRow && tr){
+        var ab=gapAbs(baseRow.c,tr.c), rt=gapRatio(baseRow.c,tr.c), gs=gapSeriesCalc(baseRow,tr), ck=tg.key+"|"+tg.area;
+        html+='<div class="swgrow"><div class="swgm"><div class="v '+(ab>=0?'up':'dn')+'">'+(ab>=0?'+':'')+ab+'억</div><div class="k">현재 격차(목표−내집)</div></div>'+
+          '<div class="swgm"><div class="v">'+(rt!=null?rt+'배':'-')+'</div><div class="k">상대 비율</div></div></div>';
+        if(gs){ var mn=Math.min.apply(null,gs.gap), mx=Math.max.apply(null,gs.gap), pc=gapPct(ab,gs.gap);
+          html+='<div class="swghist">역사적 격차 '+(mn>=0?'+':'')+mn+' ~ '+(mx>=0?'+':'')+mx+'억 · 현재 위치 <b>'+pc+'백분위</b> '+(pc>=66?'(지금 비싼 편)':(pc<=33?'(지금 싼 편)':'(중간)'))+'<br>겹치는 연도 '+gs.years.length+'개 · 연도별 중위 실거래(보간 없음)</div>'+
+            '<div class="swgbtns"><button class="'+(gapChartKey===ck?'on':'')+'" onclick="swgChart(\''+tg.key.replace(/'/g,"\\'")+'\','+tg.area+')">'+(gapChartKey===ck?'차트 닫기':'추이 차트')+'</button></div>';
+          if(gapChartKey===ck) html+='<div class="swgchart"><canvas id="swgCanvas"></canvas></div>';
+        } else html+='<div class="swgwarn">두 단지가 겹치는 거래 연도가 없어 추이 비교가 어렵습니다.</div>';
+      } else html+='<div class="swgwarn">이 전용면적의 추이 데이터를 찾지 못했습니다.</div>';
+      html+='</div>';
+    }
+    if(!T.length && !swgAdding) html+='<div class="swgempty" style="padding:10px 8px">갈아탈 <b>목표 단지</b>를 추가해 내 집과 비교해 보세요.</div>';
+    if(swgAdding) html+='<div class="swadd"><div class="search"><input id="swgq" placeholder="목표(갈아탈) 단지명 검색" oninput="swgSearch()" onkeydown="if(event.key===\'Escape\')swgCancelAdd()" /><button onclick="swgCancelAdd()">취소</button></div><div id="swgResults" class="list"></div></div>';
+    else html+='<button class="swgaddbtn" onclick="swgStartAdd()">+ 목표 단지 추가</button>';
+    html+='<div class="swgwarn">ⓘ 가격 격차는 추이 비교용이며 <b>실제 자금 부족액이 아닙니다</b>(부족액은 자금 시뮬레이터에서). 미래 가격을 예측하지 않습니다.</div>';
+    box.innerHTML=html;
+    if(swgAdding){ var q=document.getElementById("swgq"); if(q) q.focus(); }
+    drawGapChart(baseRow);
+  }
+  function drawGapChart(baseRow){
+    if(!gapChartKey || !window.Chart) return;
+    var ctx=document.getElementById("swgCanvas"); if(!ctx || !baseRow) return;
+    var kp=gapChartKey.split("|"), area=+kp.pop(), key=kp.join("|"), tr=rowByKeyArea(key,area);
+    var gs=tr? gapSeriesCalc(baseRow,tr):null; if(!gs) return;
+    if(gapChart) gapChart.destroy();
+    var dark=document.documentElement.getAttribute("data-theme")==="dark" || (window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches && document.documentElement.getAttribute("data-theme")!=="light");
+    var grid=dark?"rgba(255,255,255,.08)":"rgba(56,48,36,.08)", tick=dark?"#c7cdd6":"#6f6456";
+    gapChart=new Chart(ctx,{type:"line",data:{labels:gs.years,datasets:[
+      {label:"내 집 "+baseRow.n, data:gs.base, borderColor:"#3E5676", backgroundColor:"rgba(62,86,118,.10)", borderWidth:2.4, pointRadius:2.5, tension:.25, fill:false},
+      {label:"목표 "+tr.n, data:gs.tgt, borderColor:"#c0503a", backgroundColor:"rgba(192,80,58,.10)", borderWidth:2.4, pointRadius:2.5, tension:.25, fill:false}
+    ]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:true,labels:{color:tick,boxWidth:12,font:{size:11}}},tooltip:{callbacks:{label:function(c){return c.dataset.label+": "+c.parsed.y.toFixed(1)+"억";}}}},
+      scales:{x:{grid:{color:grid},ticks:{color:tick}},y:{grid:{color:grid},ticks:{color:tick,callback:function(v){return v+"억";}}}}}});
+  }
+  function swgSetBase(idx){ var h=SW.holdings[+idx]; if(!h) return; SW.gap.base={key:h.key,area:h.area}; gapChartKey=null; saveSwitch(); renderGap(); }
+  function swgDel(i){ var tg=SW.gap.targets[i]; if(tg && gapChartKey===(tg.key+"|"+tg.area)) gapChartKey=null; SW.gap.targets.splice(i,1); saveSwitch(); renderGap(); }
+  function swgStartAdd(){ swgAdding=true; renderGap(); }
+  function swgCancelAdd(){ swgAdding=false; renderGap(); }
+  function swgChart(key,area){ var ck=key+"|"+area; gapChartKey=(gapChartKey===ck)?null:ck; renderGap(); }
+  function swgSearch(){
+    var q=(document.getElementById("swgq").value||"").trim().toLowerCase();
+    var box=document.getElementById("swgResults"); if(!box) return;
+    if(!q){ box.innerHTML=""; return; }
+    var html="", n=0;
+    for(var i=0;i<ROWS.length && n<40;i++){ var r=ROWS[i]; if(r.n.toLowerCase().indexOf(q)<0) continue; n++;
+      html+='<div class="row" onclick="swgPick('+i+')"><div><div class="nm">'+esc(r.n)+'</div><div class="meta">'+esc(r.r)+' '+esc(r.u)+' · '+r.a+'㎡</div></div><div class="right"><div class="val">'+won(eok(r.c))+'</div><div class="sub">현재 중위</div></div></div>';
+    }
+    box.innerHTML = n? html : '<div class="empty">검색 결과가 없습니다.</div>';
+  }
+  function swgPick(i){ var r=ROWS[i]; if(!r) return;
+    var key=r.r+"|"+r.u+"|"+r.n;
+    for(var j=0;j<SW.gap.targets.length;j++){ var t=SW.gap.targets[j]; if(t.key===key && t.area===r.a){ swgAdding=false; renderGap(); return; } }
+    SW.gap.targets.push({ key:key, n:r.n, r:r.r, u:r.u, area:r.a });
+    swgAdding=false; saveSwitch(); renderGap();
   }
 
   // ===== 관심 단지 =====
