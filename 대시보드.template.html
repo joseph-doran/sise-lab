@@ -225,6 +225,12 @@
   .sweval-bar .fl{height:100%;background:var(--brand);border-radius:4px}
   .sweval-bar .vv{width:30px;text-align:right;flex:none;font-weight:700}
   .sweval-bar.na .vv{color:var(--mut);font-weight:400}
+  .swdash{display:grid;grid-template-columns:repeat(auto-fit,minmax(88px,1fr));gap:8px;margin-bottom:8px}
+  .swdt{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:11px 10px;text-align:center}
+  .swdt .v{font-size:17px;font-weight:800;color:var(--ink);line-height:1.2;word-break:keep-all}
+  .swdt .k{font-size:11.5px;color:var(--mut);margin-top:3px;font-weight:600}
+  .swdt .s{font-size:10px;color:var(--mut);margin-top:1px}
+  .swdash-start{background:var(--card);border:1px dashed var(--line);border-radius:12px;padding:14px;font-size:12.5px;color:var(--mut);line-height:1.7;margin-bottom:8px}
   .swempty{padding:22px 14px;text-align:center;color:var(--mut);font-size:12.5px;line-height:1.7}
   @media(max-width:640px){ .topdeals{width:min(200px,46vw); top:104px; right:8px} .topdeals .td-list{max-height:40vh} }
   /* 단지 알약 핀 (임장플러스와 동일 규칙: 카카오 장소검색으로 정확 위치 보정) */
@@ -465,6 +471,7 @@
     <section class="panel" data-tab="switch">
       <h2 class="phead">🔁 갈아타기</h2>
       <p class="psub">내 집 자산을 진단해 갈아타기에 쓸 수 있는 <b>가용자금</b>을 계산합니다. 모든 값은 <b>이 기기에만</b> 저장돼요(서버 전송 없음).</p>
+      <div id="swDash"></div>
       <div id="swAsset"></div>
       <div class="swgsec">
         <h3 class="swgh">② 가격 격차 트래커</h3>
@@ -685,6 +692,7 @@
   function holdingNet(h){ return (h.expectSale||0)-(h.loan||0)-(h.deposit||0)-(h.sellCost||0); } // 예상 매도 후 순자금
   function switchAvail(){ var s=0; for(var i=0;i<SW.holdings.length;i++) s+=holdingNet(SW.holdings[i]); return s+(SW.cash||0)-(SW.reserve||0); } // 가용자금
   function renderSwitch(){
+    renderDash();
     var box=document.getElementById("swAsset"); if(!box) return;
     var H=SW.holdings, html="";
     for(var i=0;i<H.length;i++){ var h=H[i], net=holdingNet(h);
@@ -749,6 +757,7 @@
   function gapPct(val,arr){ if(!arr.length) return null; var c=0; for(var i=0;i<arr.length;i++) if(arr[i]<=val) c++; return Math.round(c/arr.length*100); }
   function swgFindHold(b){ if(!b) return null; for(var i=0;i<SW.holdings.length;i++){ var h=SW.holdings[i]; if(h.key===b.key && h.area===b.area) return h; } return null; }
   function renderGap(){
+    renderDash();
     var box=document.getElementById("swGap"); if(!box) return;
     var H=SW.holdings;
     if(!H.length){ box.innerHTML='<div class="swgempty">먼저 위에서 <b>보유 주택</b>을 추가하면<br>목표 단지와의 가격 격차를 비교할 수 있어요.</div>'; return; }
@@ -828,6 +837,7 @@
   function swfSelTarget(idx){ idx=+idx; if(idx<0){ SW.fund.targetKey=null; SW.fund.targetArea=null; } else { var t=SW.gap.targets[idx]; if(t){ SW.fund.targetKey=t.key; SW.fund.targetArea=t.area; var tr=rowByKeyArea(t.key,t.area); if(tr && !SW.fund.buyPrice) SW.fund.buyPrice=gapE1(tr.c/100); } } saveSwitch(); renderFund(); }
   function swfSens(rate,man,cur){ return '<div><div class="r">'+(Math.round(rate*10)/10)+'%</div><div class="p'+(cur?' cur':'')+'">'+pmtFmt(man)+'</div></div>'; }
   function renderFund(){
+    renderDash();
     var box=document.getElementById("swFund"); if(!box) return;
     var F=SW.fund, T=SW.gap.targets, selIdx=-1;
     for(var i=0;i<T.length;i++){ if(T[i].key===F.targetKey && T[i].area===F.targetArea){ selIdx=i; break; } }
@@ -961,6 +971,7 @@
   function monDelta(base, cur){ if(!base) return null; return { dc:gapE1((cur.c-base.c)/100), dm:gapE1((cur.m-base.m)/100), newHigh: cur.m>base.m }; }
   function monFmtDate(ts){ if(!ts) return "기준선 설정됨"; var d=new Date(ts); return d.getFullYear()+"-"+("0"+(d.getMonth()+1)).slice(-2)+"-"+("0"+d.getDate()).slice(-2); }
   function renderMon(){
+    renderDash();
     var box=document.getElementById("swMon"); if(!box) return;
     var list=monUnion(), M=SW.mon, changed=false;
     for(var i=0;i<list.length;i++){ var c=list[i], r=rowByKeyArea(c.key,c.area); if(!r) continue; var id=monKey(c.key,c.area); if(!M.baselines[id]){ M.baselines[id]={c:r.c,m:r.m,ts:Date.now()}; changed=true; } }
@@ -989,19 +1000,25 @@
   function evalComposite(scores,w){ var num=0,den=0; for(var k in w){ if(scores[k]==null) continue; num+=scores[k]*w[k]; den+=w[k]; } return den>0? gapE1(num/den):null; }
   function evW(k,label,val){ return '<label>'+label+'<input type="number" min="0" step="5" value="'+val+'" onchange="evalSetW(\''+k+'\',this.value)" /></label>'; }
   function evalSetW(k,v){ var n=parseFloat(v); SW.eval.weights[k]=(isNaN(n)||n<0)?0:n; saveSwitch(); renderEval(); }
-  function renderEval(){
-    var box=document.getElementById("swEval"); if(!box) return;
+  function evalCards(){
     var W=SW.eval.weights, T=SW.gap.targets;
-    var html='<div class="swevw">'+evW("gap","저렴도",W.gap)+evW("recov","회복여력",W.recov)+evW("fund","자금적합",W.fund)+evW("liq","환금성",W.liq)+evW("hh","규모",W.hh)+'</div>';
-    if(!T.length){ html+='<div class="swscempty">② 격차·④ 후보에서 <b>목표 단지</b>를 담으면<br>공개 지표로 종합 평가를 계산합니다.</div>'; box.innerHTML=html; return; }
     var baseHold=swgFindHold(SW.gap.base), baseRow=baseHold? rowByKeyArea(baseHold.key,baseHold.area):null;
-    var avail=gapE1(switchAvail()), newLoan=SW.fund.newLoan||0, labels={gap:"저렴도",recov:"회복여력",fund:"자금적합",liq:"환금성",hh:"규모"}, cards=[];
+    var avail=gapE1(switchAvail()), newLoan=SW.fund.newLoan||0, cards=[];
     for(var i=0;i<T.length;i++){ var tg=T[i], r=rowByKeyArea(tg.key,tg.area); if(!r) continue;
       var pct=null; if(baseRow){ var gs=gapSeriesCalc(baseRow,r); if(gs) pct=gapPct(gapAbs(baseRow.c,r.c), gs.gap); }
       var sc={ gap:sGap(pct), recov:sRecov(recovPctRow(r)), fund:sFund(avail,newLoan,r.c/100), liq:sLiq(r.d), hh:sHh(r.h) };
       cards.push({ tg:tg, sc:sc, total:(function(x){ return x==null?-1:x; })(evalComposite(sc,W)) });
     }
     cards.sort(function(a,b){ return b.total-a.total; });
+    return cards;
+  }
+  function renderEval(){
+    renderDash();
+    var box=document.getElementById("swEval"); if(!box) return;
+    var W=SW.eval.weights, T=SW.gap.targets;
+    var html='<div class="swevw">'+evW("gap","저렴도",W.gap)+evW("recov","회복여력",W.recov)+evW("fund","자금적합",W.fund)+evW("liq","환금성",W.liq)+evW("hh","규모",W.hh)+'</div>';
+    if(!T.length){ html+='<div class="swscempty">② 격차·④ 후보에서 <b>목표 단지</b>를 담으면<br>공개 지표로 종합 평가를 계산합니다.</div>'; box.innerHTML=html; return; }
+    var labels={gap:"저렴도",recov:"회복여력",fund:"자금적합",liq:"환금성",hh:"규모"}, cards=evalCards();
     for(var i=0;i<cards.length;i++){ var c=cards[i];
       html+='<div class="sweval-card"><div class="top"><div><span class="nm">'+esc(c.tg.n)+'</span><span class="npy">'+c.tg.area+'㎡</span></div><div class="score">'+(c.total>=0?Math.round(c.total):'—')+'<small> 점</small></div></div><div class="sweval-bars">';
       ["gap","recov","fund","liq","hh"].forEach(function(k){ var v=c.sc[k];
@@ -1010,6 +1027,26 @@
       html+='</div></div>';
     }
     html+='<div class="swgwarn">ⓘ 종합 = Σ(점수×가중)/Σ(가중). 저렴도=100−격차백분위 · 회복여력=100−전고점대비 · 자금적합=(가용+대출)÷참고가 · 환금성=누적거래÷5 · 규모=세대÷20 (각 0~100). 공개 지표의 단순 가중 평균이며 <b>투자 권유가 아닙니다</b>. 저렴도는 ② 격차 기준(내 집) 단지가 있어야 계산됩니다.</div>';
+    box.innerHTML=html;
+  }
+
+  // ===== 🔁 갈아타기 — M08 통합 대시보드 (M01~M07 읽기전용 요약·신규 저장 없음) =====
+  function dashMonCounts(){ var list=monUnion(), up=0, dn=0; for(var i=0;i<list.length;i++){ var c=list[i], r=rowByKeyArea(c.key,c.area); if(!r) continue; var d=monDelta(SW.mon.baselines[monKey(c.key,c.area)],{c:r.c,m:r.m}); if(d){ if(d.dc>0) up++; else if(d.dc<0) dn++; } } return {up:up,dn:dn}; }
+  function dashTile(k,v,sub){ return '<div class="swdt"><div class="v">'+v+'</div><div class="k">'+k+'</div><div class="s">'+sub+'</div></div>'; }
+  function renderDash(){
+    var box=document.getElementById("swDash"); if(!box) return;
+    if(!(SW.holdings.length || SW.gap.targets.length)){ box.innerHTML='<div class="swdash-start">① 아래에서 <b>보유 주택</b>을 추가하면 갈아타기 가용자금부터 계산됩니다. 이어서 목표 단지를 담아 격차·자금·종합순위를 한눈에 보세요.</div>'; return; }
+    var avail=gapE1(switchAvail()), nT=SW.gap.targets.length, f=SW.fund;
+    var cards=evalCards(), top=(cards.length && cards[0].total>=0)? cards[0]:null;
+    var mc=dashMonCounts(), fundLine="";
+    if(f.buyPrice>0){ var total=totalCost(f.buyPrice,f.acqTax,f.brokerage,f.registry,f.etc); var sh=shortfall(total,avail,f.newLoan); fundLine = sh>0? ("부족 "+sh+"억") : "충족"; }
+    var html='<div class="swdash">'+
+      dashTile("가용자금", avail+"억", "M01")+
+      dashTile("목표 단지", nT+"곳", "M02")+
+      (fundLine? dashTile("자금 상태", fundLine, "M03") : "")+
+      (top? dashTile("종합 1위", esc(top.tg.n), Math.round(top.total)+"점 · M07") : "")+
+      dashTile("가격 변동", "▲"+mc.up+" ▼"+mc.dn, "확인 후")+
+      '</div><div class="swgwarn">ⓘ 아래 ①~⑦ 단계의 요약입니다. 이 기기 기준·입력 기반 추정이며 투자 권유가 아닙니다.</div>';
     box.innerHTML=html;
   }
 
