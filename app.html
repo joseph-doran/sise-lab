@@ -620,7 +620,7 @@
   // ===== 로그인 게이트 =====
   // 임장플러스 등에서 들어온 단지 딥링크(?cx=구|동|단지명) 보관 — 로그인 리다이렉트 뒤에도 유지
   try{ var _cx=new URLSearchParams(location.search).get("cx"); if(_cx) localStorage.setItem("sise-pending-cx",_cx); }catch(e){}
-  var session=null; try{ session=JSON.parse(localStorage.getItem("sise-session")||"null"); }catch(e){}
+  var session=null; try{ session=JSON.parse(localStorage.getItem("sise-session")||sessionStorage.getItem("sise-session")||"null"); }catch(e){}
   if(!session || !session.email){ window.location.replace("login.html"); }
   var isAdmin = session && session.role==="admin";
 
@@ -1440,7 +1440,13 @@
   function refreshAllPinStars(){ if(window.KMAP) renderPins(window.KMAP); }
 
   // ===== 계정 동기화(Supabase) — 자격정보 있으면 관심단지를 서버에 저장/동기화, 없으면 기기 저장 =====
-  var SB=null; try{ if(window.SB_URL && window.SB_ANON && window.supabase){ SB=window.supabase.createClient(window.SB_URL, window.SB_ANON); } }catch(e){}
+  function rememberOn(){ try{ return localStorage.getItem("sise-remember")!=="0"; }catch(e){ return true; } }
+  var hybridStorage={
+    getItem:function(k){ try{ var v=window.localStorage.getItem(k); return v!=null? v : window.sessionStorage.getItem(k); }catch(e){ return null; } },
+    setItem:function(k,val){ try{ if(rememberOn()){ window.localStorage.setItem(k,val); window.sessionStorage.removeItem(k); } else { window.sessionStorage.setItem(k,val); window.localStorage.removeItem(k); } }catch(e){} },
+    removeItem:function(k){ try{ window.localStorage.removeItem(k); window.sessionStorage.removeItem(k); }catch(e){} }
+  };
+  var SB=null; try{ if(window.SB_URL && window.SB_ANON && window.supabase){ SB=window.supabase.createClient(window.SB_URL, window.SB_ANON, { auth:{ storage:hybridStorage, persistSession:true, autoRefreshToken:true } }); } }catch(e){}
   var FavSync={ uid:null,
     init:function(){ if(!SB) return;
       SB.auth.getSession().then(function(r){ var u=r&&r.data&&r.data.session&&r.data.session.user; if(!u) return; FavSync.uid=u.id;
@@ -1540,7 +1546,7 @@
   // ===== 관리자 =====
   // (관리자 통계는 DB 기반 renderAdmin에서 처리)
 
-  function logout(){ try{ localStorage.removeItem("sise-session"); }catch(e){}
+  function logout(){ try{ localStorage.removeItem("sise-session"); sessionStorage.removeItem("sise-session"); }catch(e){}
     var go=function(){ window.location.replace("login.html?logout=1"); };
     if(SB){ try{ SB.auth.signOut().then(go, go); }catch(e){ go(); } } else go(); }
 
