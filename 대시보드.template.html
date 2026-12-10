@@ -105,6 +105,28 @@
   .topdeals .td-nh{display:inline-block; font-size:9px; font-weight:800; color:#fff; background:#c0392b; border-radius:4px; padding:0 4px; margin-right:4px; letter-spacing:-.02em}
   .topdeals .td-nhbar{padding:5px 11px; font-size:10px; font-weight:700; color:#c0392b; background:rgba(192,57,43,.07); border-bottom:1px solid var(--line)}
   .topdeals .td-nhbar .td-nhclr{color:var(--mut); text-decoration:underline; cursor:pointer}
+  /* 📜 정책 브리핑 */
+  .polfilter{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
+  .polchip{border:1px solid var(--line);background:var(--panel);color:var(--sub);font-size:13px;font-weight:700;padding:8px 13px;border-radius:999px;cursor:pointer;font-family:inherit;display:inline-flex;align-items:center;gap:6px}
+  .polchip:hover{color:var(--ink)}
+  .polchip.on{background:var(--brand);color:#fff;border-color:var(--brand)}
+  .polchip .pcn{font-size:11px;font-weight:800;opacity:.8}
+  .pollist{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px}
+  .polcard{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px 17px;box-shadow:var(--card-shadow);display:flex;flex-direction:column}
+  .polhd{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:9px}
+  .polcat{font-size:12px;font-weight:800;color:var(--brand);letter-spacing:-.01em}
+  .polst{font-size:10.5px;font-weight:800;padding:3px 9px;border-radius:999px}
+  .polst.fixed{background:rgba(62,86,118,.12);color:var(--brand)}
+  .polst.draft{background:rgba(143,123,91,.16);color:var(--warm)}
+  .poltitle{margin:0 0 9px;font-size:16px;font-weight:800;line-height:1.4;letter-spacing:-.02em}
+  .polmeta{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:11px}
+  .polmeta span{font-size:11.5px;font-weight:700;color:var(--sub);background:var(--bg2);border:1px solid var(--line);padding:4px 9px;border-radius:8px}
+  .polsum{margin:0 0 12px;padding-left:18px;display:flex;flex-direction:column;gap:5px}
+  .polsum li{font-size:13.5px;color:var(--ink);line-height:1.55}
+  .polsrc{margin-top:auto;font-size:11.5px;color:var(--mut);font-weight:600;border-top:1px solid var(--line);padding-top:10px}
+  .polsrc a{color:var(--brand2);font-weight:700;text-decoration:none;margin-left:5px}
+  .polsrc a:hover{text-decoration:underline}
+  .polnote{margin-top:18px;font-size:12px;color:var(--mut);line-height:1.6}
   /* 🔁 갈아타기 — M01 내 집 자산 진단 */
   .swcard{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:13px 14px;margin-bottom:12px}
   .swtop{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
@@ -587,6 +609,15 @@
       </div>
     </section>
 
+    <!-- 정책 브리핑 -->
+    <section class="panel" data-tab="policy">
+      <h2 class="phead">📜 부동산 정책</h2>
+      <p class="psub">대출·세제·청약·규제지역 핵심 정책을 요약했습니다. 출처 원문 링크를 함께 제공합니다.</p>
+      <div class="polfilter" id="polFilter"></div>
+      <div id="polList" class="pollist"></div>
+      <p class="polnote" id="polNote"></p>
+    </section>
+
     <!-- 관심 단지 -->
     <section class="panel" data-tab="fav">
       <h2 class="phead">⭐ 관심 단지</h2>
@@ -614,6 +645,20 @@
   </footer>
 
 <script id="svc-data" type="application/json">__SVC_DATA__</script>
+<!-- 📜 정책 데이터 — 갱신 시 아래 JSON 배열만 편집 후 node build.mjs. 기준일(asof)은 polNote에 표시됩니다.
+     cat: zone(규제지역)·loan(대출)·tax(세제)·subscr(청약) / status: 확정|발표안 -->
+<script id="policy-data" type="application/json">{"asof":"2026-12-11","items":[
+{"cat":"zone","status":"확정","title":"화성 동탄·용인 기흥·구리, 투기과열지구·조정대상지역 지정","eff":"2026-07-01 효력","target":"해당 3개 지역 주택 매수자","summary":["국토부가 화성 동탄·용인 기흥·구리를 투기과열지구+조정대상지역으로 신규 지정","규제지역 누적: 서울 25개 구 + 경기 15개 지역","직전 3개월 집값 상승률이 물가상승률의 1.5배를 넘으면 지정 검토 대상"],"sources":[{"name":"아시아투데이","url":"https://www.asiatoday.co.kr/kn/view.php?key=20260630010010382"},{"name":"머니투데이","url":"https://www.mt.co.kr/society/2026/06/30/2026063013201942427"}]},
+{"cat":"zone","status":"확정","title":"동탄·기흥·구리 토지거래허가구역 지정(경기도)","eff":"2026-07-05 ~ 2027-12-31","target":"허가구역 내 일정 면적 이상 거래","summary":["경기도가 동일 3개 지역을 토지거래허가구역으로도 지정","적용 기간 2026-07-05 ~ 2027-12-31","허가구역 내 거래는 실거주 목적 등 사전 허가 필요"],"sources":[{"name":"아시아투데이","url":"https://www.asiatoday.co.kr/kn/view.php?key=20260630010010382"}]},
+{"cat":"subscr","status":"확정","title":"민영주택에도 신생아 특별공급 신설","eff":"2026-06-15 시행","target":"2세 미만 자녀(태아·입양 포함) 무주택 가구","summary":["'주택공급에 관한 규칙' 개정으로 민영주택에 신생아 특공 신설","소득 수준에 따라 우선·일반·추첨 3단계로 공급","혼인신고 요건에 막혔던 미혼모 등도 신청 가능"],"sources":[{"name":"머니투데이","url":"https://www.mt.co.kr/estate/2026/06/14/2026061215441370541"},{"name":"한국경제","url":"https://www.hankyung.com/article/202606144875i"}]},
+{"cat":"subscr","status":"확정","title":"기관추천 특별공급, 지방 기업유치에 활용 가능","eff":"2026-06-15 시행","target":"지방 이전·유치 기업 임직원","summary":["기관추천 특공을 지방정부가 기업 유치 수단으로 활용하도록 개편","민영주택 공급규칙 개정과 함께 시행"],"sources":[{"name":"한국경제","url":"https://www.hankyung.com/article/202606144875i"}]},
+{"cat":"tax","status":"발표안","title":"종부세 과세기준, 주택 수 → 주택가액으로 전환","eff":"2028년 시행 예정(발표안)","target":"다주택자·초고가 1주택자","summary":["2026-08-03 세법개정안: 종부세 기준을 주택 수에서 주택가액(과세표준)으로 전환","2028년부터 주택 수와 무관하게 세율 0.5~5.0% 통일","시가 33억원 초과 초고가 1주택자 부담 증가 전망","국회 통과 전 발표안 — 최종 확정 시 내용 변동 가능"],"sources":[{"name":"KB think","url":"https://kbthink.com/goldenlifex/tax-and-law/housing-tax-reform-2026.html"}]},
+{"cat":"tax","status":"발표안","title":"다주택 양도세 중과 한시 완화","eff":"2027~2028 한시(발표안)","target":"2주택 이상 보유자","summary":["현행 2주택 +20%p·3주택↑ +30%p 중과를, 2주택 +5%p·3주택↑ +10%p로 한시 완화안","2027~2028년 한시 적용, 2029년 현행 수준 복귀 예정","적용 기준일(취득·양도 시점)은 자료마다 달라 원문 확인 필요"],"sources":[{"name":"더포커스뉴스","url":"https://www.thefocusnews.co.kr/article/view/fcs202608040043"}]},
+{"cat":"tax","status":"발표안","title":"장기보유특별공제 → '장기거주 소득공제' 개편","eff":"2028년 이후 단계 시행(발표안)","target":"장기 보유·거주 1주택자","summary":["장기보유특별공제를 '장기거주 소득공제'로 전환하는 개편안","1년 유예 후 2028년 중간단계, 2029년 본격 시행","2029년부터 공제 한도 10억원 설정 예정"],"sources":[{"name":"KB think","url":"https://kbthink.com/goldenlifex/tax-and-law/housing-tax-reform-2026.html"}]},
+{"cat":"loan","status":"확정","title":"DSR 40%·스트레스 DSR 3단계 적용","eff":"2026년 적용 중","target":"주택담보대출 신청자","summary":["은행권 DSR 40%, 2금융권 50% 기준","스트레스 DSR 3단계: 수도권·규제지역 가산금리 3.0%, 지방 비규제 0.75%","실제 한도는 LTV보다 DSR·스트레스 금리에서 더 줄어드는 경우가 많음","세부 수치는 취급 금융기관·금융위 발표로 교차 확인 권장"],"sources":[{"name":"econo-life","url":"https://econo-life.com/2026-second-half-mortgage-loan-regulations/"}]},
+{"cat":"loan","status":"확정","title":"LTV 규제 40%/70% · 주택가격별 주담대 한도","eff":"2026년 적용 중","target":"주택 구입 대출자","summary":["규제지역 LTV 40%, 비규제 70%(생애최초는 규제지역도 70%)","주담대 한도: 15억↓ 최대 6억 / 15~25억 최대 4억 / 25억↑ 최대 2억","조정대상지역 LTV 수치는 자료마다 달라 취급 은행 확인 필요"],"sources":[{"name":"bank-mall","url":"https://www.bank-mall.co.kr/plus/blog/12545"}]},
+{"cat":"loan","status":"확정","title":"다주택자 추가 주택구입 주담대 제한","eff":"2026년 적용 중","target":"2주택 이상·갈아타기 1주택자","summary":["2주택 이상 보유자의 추가 주택구입 주담대는 사실상 제한","1주택자는 기존 주택 처분 조건을 충족해야 추가 주담대 가능","갈아타기 시 '선매도-후매수' 자금계획이 중요"],"sources":[{"name":"한국AI부동산신문","url":"https://www.kairnews.com/news/507300"}]}
+]}</script>
 <script>
   try{ var t=localStorage.getItem("aptland-theme"); if(t) document.documentElement.setAttribute("data-theme", t); }catch(e){}
 
@@ -643,7 +688,7 @@
   var TABS=[
     {k:"home",label:"🗺️ 지도"},{k:"report",label:"🔎 단지 리포트"},{k:"band",label:"📈 가격대별 추이"},
     {k:"highs",label:"🔥 이달의 신고가"},{k:"ladder",label:"🧗 급지 사다리"},
-    {k:"switch",label:"🔁 갈아타기"},
+    {k:"switch",label:"🔁 갈아타기"},{k:"policy",label:"📜 정책"},
     {k:"fav",label:"⭐ 관심 단지"},{k:"admin",label:"🛠️ 데이터 관리",admin:true}
   ];
   var tabsEl=document.getElementById("tabs");
@@ -652,6 +697,7 @@
     document.querySelectorAll(".panel").forEach(function(p){ p.classList.toggle("on", p.dataset.tab===k); });
     tabsEl.querySelectorAll("button").forEach(function(b){ b.classList.toggle("on", b.dataset.k===k); });
     if(k==="switch"){ swStepRender(); swWizInit(); }
+    if(k==="policy") renderPolicy();
     if(k==="fav") renderFav();
     if(k==="admin") renderAdmin();
     if(k==="home" && window.KMAP){ setTimeout(function(){ try{ KMAP.relayout(); }catch(e){} },60); }
@@ -681,6 +727,43 @@
   })();
   function provOf(region){ return /구$/.test(region)&&!/시/.test(region)?"서울·인천":"경기"; }
   function stat(n,l){ return '<div class="stat"><div class="n">'+n+'</div><div class="l">'+l+'</div></div>'; }
+
+  // ===== 📜 정책 브리핑 (국토부·언론 공개 자료 요약 · 외부 전송 없음 · 데이터는 #policy-data) =====
+  var POLICY = { asof:"", items:[] };
+  try{ POLICY = JSON.parse(document.getElementById("policy-data").textContent)||POLICY; }catch(e){}
+  var POL_CAT = { zone:{icon:"📍",label:"규제지역"}, loan:{icon:"🏦",label:"대출"}, tax:{icon:"💰",label:"세제"}, subscr:{icon:"🎟️",label:"청약"} };
+  var polSel = "all";
+  function renderPolicy(){
+    var items = POLICY.items||[];
+    var fEl = document.getElementById("polFilter"), lEl = document.getElementById("polList"), nEl = document.getElementById("polNote");
+    if(!lEl) return;
+    // 필터 칩 (전체 + 분류별, 건수 표기)
+    var cats = ["all"].concat(Object.keys(POL_CAT).filter(function(c){ return items.some(function(it){return it.cat===c;}); }));
+    fEl.innerHTML = cats.map(function(c){
+      var n = c==="all" ? items.length : items.filter(function(it){return it.cat===c;}).length;
+      var lab = c==="all" ? "전체" : (POL_CAT[c].icon+" "+POL_CAT[c].label);
+      return '<button class="polchip'+(polSel===c?" on":"")+'" data-c="'+c+'">'+lab+' <span class="pcn">'+n+'</span></button>';
+    }).join("");
+    fEl.querySelectorAll("button").forEach(function(b){ b.onclick=function(){ polSel=b.dataset.c; renderPolicy(); }; });
+    // 카드
+    var list = polSel==="all" ? items : items.filter(function(it){ return it.cat===polSel; });
+    if(!list.length){ lEl.innerHTML = '<div class="empty">표시할 정책이 없습니다.</div>'; }
+    else lEl.innerHTML = list.map(function(it){
+      var c = POL_CAT[it.cat]||{icon:"📄",label:"기타"};
+      var stCls = it.status==="발표안" ? "draft" : "fixed";
+      var bullets = (it.summary||[]).map(function(s){ return '<li>'+esc(s)+'</li>'; }).join("");
+      var src = (it.sources||[]).map(function(s){ return '<a href="'+esc(s.url)+'" target="_blank" rel="noopener noreferrer">'+esc(s.name)+' ↗</a>'; }).join("");
+      return '<article class="polcard">'+
+        '<div class="polhd"><span class="polcat">'+c.icon+' '+c.label+'</span>'+
+          '<span class="polst '+stCls+'">'+esc(it.status||"")+'</span></div>'+
+        '<h3 class="poltitle">'+esc(it.title||"")+'</h3>'+
+        '<div class="polmeta">'+(it.eff?'<span>🗓️ '+esc(it.eff)+'</span>':'')+(it.target?'<span>👥 '+esc(it.target)+'</span>':'')+'</div>'+
+        '<ul class="polsum">'+bullets+'</ul>'+
+        (src?'<div class="polsrc">출처 '+src+'</div>':'')+
+      '</article>';
+    }).join("");
+    nEl.textContent = "기준일 "+(POLICY.asof||"-")+" · 공개 자료 요약이며 실제 적용은 원문·전문가 확인이 필요합니다. '발표안'은 국회 통과 전 단계로 변동될 수 있습니다.";
+  }
 
   // ===== 단지 리포트 =====
   function goReport(){ var q=document.getElementById("q").value.trim(); document.getElementById("q2").value=q; showTab("report"); searchReport(); }
