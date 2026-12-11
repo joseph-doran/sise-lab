@@ -1421,22 +1421,25 @@
       else if(gc===undefined) toGeo.push(c);
     }
     render.sort(function(a,z){ return ((a.lat-clat)*(a.lat-clat)+(a.lng-clng)*(a.lng-clng))-((z.lat-clat)*(z.lat-clat)+(z.lng-clng)*(z.lng-clng)); });
-    var proj=null; try{ proj=map.getProjection(); }catch(e){}
     var preHi=!!FILTER.pre; // 입주예정 필터가 켜졌을 때만 입주예정 강조색
     var NAME_LEVEL=4, nameMode=lvl<=NAME_LEVEL; // 확대(lvl≤4)하면 단지명 알약, 축소하면 점
     var isPreOf=function(x){ return x.mv?(+x.mv>nowYM):((!x.t||!x.t.length)&&x.pre&&x.pre.length&&(!x.b||x.b>thisY)); };
     var namedOf=function(x){ return nameMode || !!CUR.fav[x.key] || (preHi && isPreOf(x)); }; // 확대 시 전체·관심·(필터 ON)입주예정=알약
     // 과밀 제거: 알약(넓음)·점(좁음) 크기를 달리해 점은 촘촘히, 알약은 넉넉히.
+    // 픽셀 좌표는 뷰포트 선형근사(산술)로 계산 — idle마다 카카오 projection 수천 회 호출을 없애 이동 시 멈춤 해소.
+    var mel=document.querySelector('.mappanel .map'); var MW=(mel&&mel.clientWidth)||window.innerWidth||360, MH=(mel&&mel.clientHeight)||window.innerHeight||640;
+    var _slng=sw.getLng(),_nlat=ne.getLat(),_latSpan=(_nlat-sw.getLat())||1e-6,_lngSpan=(ne.getLng()-_slng)||1e-6;
     var placed=[],show=[];
     for(var r=0;r<render.length;r++){ if(show.length>=200) break; var it=render[r];
       var nm=namedOf(it.c), ew=nm?44:12, eh=nm?12:12;
-      if(proj){ var pt=proj.containerPointFromCoords(new kakao.maps.LatLng(it.lat,it.lng)); var hit=false;
-        for(var q=0;q<placed.length;q++){ if(Math.abs(placed[q].x-pt.x)<(placed[q].w+ew)&&Math.abs(placed[q].y-pt.y)<(placed[q].h+eh)){ hit=true; break; } }
-        if(hit) continue; pt.w=ew; pt.h=eh; placed.push(pt); }
+      var px=(it.lng-_slng)/_lngSpan*MW, py=(_nlat-it.lat)/_latSpan*MH, hit=false;
+      for(var q=0;q<placed.length;q++){ if(Math.abs(placed[q].x-px)<(placed[q].w+ew)&&Math.abs(placed[q].y-py)<(placed[q].h+eh)){ hit=true; break; } }
+      if(hit) continue; placed.push({x:px,y:py,w:ew,h:eh});
       show.push(it);
     }
-    // 점↔알약·색이 뷰마다 바뀌므로 전체 재생성.
-    for(var k in CXOVS){ CXOVS[k].setMap(null); } CXOVS={}; CXDIV={};
+    // 재사용: 더 이상 보이지 않는 오버레이만 제거(idle마다 전체 재생성 방지). 남는 것은 아래에서 div만 갱신.
+    var _want={}; for(var w0=0;w0<show.length;w0++) _want[show[w0].c.key]=1;
+    for(var k in CXOVS){ if(!_want[k]){ CXOVS[k].setMap(null); delete CXOVS[k]; delete CXDIV[k]; } }
     // 화면에 보이는 단지끼리 상대 비교: 최저가→최고가를 명도에 매핑. 관심 항상·입주예정 필터 ON일 때 색 제외.
     var lgs=[];
     for(var p=0;p<show.length;p++){ var cc=show[p].c; if(CUR.fav[cc.key]) continue;
@@ -1454,16 +1457,25 @@
     for(var s2=0;s2<show.length;s2++){ (function(it){
       var c=it.c, isPre=isPreOf(c), isFav=!!CUR.fav[c.key];
       var showPre=isPre&&preHi, named=isFav||showPre||nameMode;
-      var div=document.createElement("div");
-      if(named){ div.className="imj-cx"+(showPre?" pre":"")+(isFav?" fav":""); div.innerHTML=(isFav?'<b class="pinstar">★</b>':'')+esc(c.n); } // 확대 시·관심·입주예정(필터 ON)=이름 알약
-      else { div.className="imj-dot"; } // 축소 시 일반 단지 = 색 점
-      div.setAttribute("data-k",c.key); div.setAttribute("data-nm",c.n);
+      var cls = named ? ("imj-cx"+(showPre?" pre":"")+(isFav?" fav":"")) : "imj-dot"; // 확대·관심·입주예정(필터 ON)=이름 알약 / 그 외=색 점
+      var html = named ? ((isFav?'<b class="pinstar">★</b>':'')+esc(c.n)) : "";
       var color = (isFav||showPre) ? "" : (it._pe!=null?relColor(it._pe):NEUTRAL); // 관심=골드·입주예정강조=갈색(클래스색), 그 외 알약·점은 가격색(무실거래=중립색)
-      paintPin(div,color);
-      if(CXCUR&&CXCUR.c&&CXCUR.c.key===c.key) div.classList.add("sel"); // 패널 열린 단지 선택 유지
-      div.addEventListener("click",function(e){ e.stopPropagation(); openCxPanel(c,div); });
-      var ov=new kakao.maps.CustomOverlay({ position:new kakao.maps.LatLng(it.lat,it.lng), content:div, xAnchor:.5, yAnchor:.5, clickable:true, zIndex:0 });
-      ov.setMap(map); CXOVS[it.c.key]=ov; CXDIV[it.c.key]=div;
+      var selOn = !!(CXCUR&&CXCUR.c&&CXCUR.c.key===c.key); // 패널 열린 단지 선택 유지
+      var div=CXDIV[c.key];
+      if(div){ // 기존 오버레이 재사용 — div만 갱신(DOM·오버레이 재생성 없음)
+        if(div.getAttribute("data-cls")!==cls){ div.className=cls; div.setAttribute("data-cls",cls); }
+        if(div.getAttribute("data-html")!==html){ div.innerHTML=html; div.setAttribute("data-html",html); }
+        paintPin(div,color);
+        div.classList.toggle("sel",selOn);
+      } else { // 신규 생성
+        div=document.createElement("div"); div.className=cls; div.setAttribute("data-cls",cls);
+        if(html) div.innerHTML=html; div.setAttribute("data-html",html);
+        div.setAttribute("data-k",c.key); div.setAttribute("data-nm",c.n);
+        paintPin(div,color); if(selOn) div.classList.add("sel");
+        div.addEventListener("click",(function(cc,dd){ return function(e){ e.stopPropagation(); openCxPanel(cc,dd); }; })(c,div));
+        var ov=new kakao.maps.CustomOverlay({ position:new kakao.maps.LatLng(it.lat,it.lng), content:div, xAnchor:.5, yAnchor:.5, clickable:true, zIndex:0 });
+        ov.setMap(map); CXOVS[c.key]=ov; CXDIV[c.key]=div;
+      }
     })(show[s2]); }
     setFCount(show.length+"곳"+(toGeo.length?" 로딩중":""));
     if(toGeo.length){ toGeo.sort(function(a,z){ return ((a.lat-clat)*(a.lat-clat)+(a.lng-clng)*(a.lng-clng))-((z.lat-clat)*(z.lat-clat)+(z.lng-clng)*(z.lng-clng)); });
