@@ -1324,7 +1324,7 @@
     groups.forEach(function(g){ g.sort(function(a,b){return (b.med84||0)-(a.med84||0);}); });
     LADDER_G=groups;
     var bounds=[26,40.8,55.6,70.4,85.2,100]; // 피라미드 단별 폭(%) — 위는 좁고 아래로 넓게
-    var html='<div class="psub" style="margin:0 2px 8px">수도권 84㎡ 중위가 기준 급지 피라미드 · 단을 누르면 그 급지의 대표 단지가 보이고, 단지를 누르면 지도·리포트가 열립니다.</div>';
+    var html='<div class="psub" style="margin:0 2px 8px">수도권 84㎡ 대표가(상위 거래 기준) 급지 피라미드 · 단을 누르면 그 급지의 대표 단지가 보이고, 단지를 누르면 지도·리포트가 열립니다.</div>';
     html+='<div class="pyr">';
     var first=-1;
     for(var t=0;t<5;t++){
@@ -1355,7 +1355,7 @@
       var rJs=esc(r.region).replace(/\\/g,"\\\\").replace(/'/g,"\\'"), nmJs=ch?esc(ch.name).replace(/\\/g,"\\\\").replace(/'/g,"\\'"):"";
       h+='<div class="ldrow" onclick="ladderGo(this,\''+rJs+'\',\''+nmJs+'\')">'+
         '<div class="ldhead"><div class="ldname">'+esc(r.prov)+' '+esc(r.region)+(ch?'<span class="ldch">대표 '+esc(ch.name)+'</span>':'')+'</div>'+
-        '<div class="ldval">'+e.toFixed(1)+'억<span class="lds">84㎡</span></div></div></div>';
+        '<div class="ldval">'+e.toFixed(1)+'억<span class="lds">84㎡ 대표가</span></div></div></div>';
     });
     wrap.innerHTML=h;
   }
