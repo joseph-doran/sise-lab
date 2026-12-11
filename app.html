@@ -127,6 +127,41 @@
   .polsrc a{color:var(--brand2);font-weight:700;text-decoration:none;margin-left:5px}
   .polsrc a:hover{text-decoration:underline}
   .polnote{margin-top:18px;font-size:12px;color:var(--mut);line-height:1.6}
+  /* 🔁 갈아타기 — 급지 갈아타기 파인더 */
+  .swfcard{background:var(--panel);border:1px solid var(--line);border-radius:16px;box-shadow:var(--card-shadow);padding:16px 17px;margin-bottom:18px;display:flex;flex-direction:column;gap:14px}
+  .swfrow{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+  .swflab{flex:0 0 76px;font-size:13px;font-weight:800;color:var(--brand)}
+  .swfreg{display:flex;gap:7px;flex-wrap:wrap}
+  .swfreg select{border:1px solid var(--line);background:var(--bg2);color:var(--ink);font-size:13.5px;font-weight:700;padding:8px 11px;border-radius:10px;cursor:pointer;font-family:inherit;outline:none}
+  .swfrank{font-size:12.5px;font-weight:800;color:var(--warm)}
+  .swfseg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+  .swfseg button{border:0;background:var(--panel);color:var(--sub);font-size:13.5px;font-weight:800;padding:8px 18px;cursor:pointer;font-family:inherit}
+  .swfseg button.on{background:var(--brand);color:#fff}
+  .swfbudget{flex:1;min-width:220px}
+  .swfdh{font-size:13px;font-weight:700;color:var(--sub);margin-bottom:9px}
+  .swfdh b{color:var(--ink);font-size:14.5px}
+  .swfdtrack{position:relative;height:26px}
+  .swfdrail{position:absolute;top:11px;left:0;right:0;height:4px;background:var(--line);border-radius:3px}
+  .swfdfill{position:absolute;top:11px;height:4px;background:var(--brand);border-radius:3px}
+  .swfdtrack input[type=range]{position:absolute;top:0;left:0;width:100%;margin:0;background:none;pointer-events:none;-webkit-appearance:none;appearance:none;height:26px}
+  .swfdtrack input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:20px;height:20px;border-radius:50%;background:var(--brand);border:3px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.3);cursor:pointer;pointer-events:auto}
+  .swfdtrack input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;background:var(--brand);border:3px solid #fff;cursor:pointer;pointer-events:auto}
+  .swfresult{display:flex;flex-direction:column;gap:14px}
+  .swfempty{text-align:center;color:var(--mut);font-size:14px;line-height:1.7;padding:30px 16px;background:var(--panel);border:1px dashed var(--line);border-radius:14px}
+  .swfsec{background:var(--panel);border:1px solid var(--line);border-radius:16px;box-shadow:var(--card-shadow);padding:14px 15px}
+  .swfsech{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:5px}
+  .swfg{font-size:16px;font-weight:800;letter-spacing:-.02em}
+  .swfgr{font-size:12px;font-weight:800;color:var(--brand)}
+  .swfdae{font-size:12.5px;font-weight:700;color:var(--warm);background:rgba(143,123,91,.1);border-radius:8px;padding:6px 10px;margin-bottom:10px}
+  .swfdae b{color:var(--ink);margin-left:3px}
+  .swfrowc{display:grid;grid-template-columns:1fr auto;grid-template-areas:"name price" "pct pct";gap:2px 10px;padding:10px 2px;border-top:1px solid var(--line);cursor:pointer}
+  .swfrowc:hover{background:var(--bg2)}
+  .swfcn{grid-area:name;font-size:14px;font-weight:700}
+  .swfcu{font-size:11.5px;color:var(--mut);font-weight:600;margin-left:3px}
+  .swfcp{grid-area:price;font-size:14.5px;font-weight:800;color:var(--brand)}
+  .swfpct{grid-area:pct;font-size:11.5px;font-weight:700;color:var(--sub)}
+  .swfbar{letter-spacing:1px;color:var(--brand);margin-right:5px}
+  .swfnote{margin-top:16px;font-size:12px;color:var(--mut);line-height:1.6}
   /* 🔁 갈아타기 — M01 내 집 자산 진단 */
   .swcard{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:13px 14px;margin-bottom:12px}
   .swtop{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
@@ -552,61 +587,29 @@
       <div id="ladderList" class="list"></div>
     </section>
 
-    <!-- 갈아타기 (M01 내 집 자산 진단) -->
+    <!-- 갈아타기 — 급지 갈아타기 파인더 -->
     <section class="panel" data-tab="switch">
       <h2 class="phead">🔁 갈아타기</h2>
-      <p class="psub">단계별로 <b>다음/뒤로</b>를 눌러 진행합니다. 입력한 값은 <b>이 기기에만</b> 저장되며(서버 전송 없음), 뒤로 가도 그대로 유지됩니다.</p>
-      <div id="swDash"></div>
-      <div class="swgsec">
-        <h3 class="swgh">① 갈아탈 곳 정하기</h3>
-        <p class="swgp">얼마 가졌는지는 <b>묻지 않습니다.</b> 갈아타고 싶은 <b>단지</b>를 검색하거나, <b>지역·가격·평형 등 조건</b>으로 찾으면 국토부 실거래로 <b>필요 금액</b>과 단지를 보여드립니다. 단지를 누르면 담기/취소됩니다.</p>
-        <div id="swAsset"></div>
+      <p class="psub">현 거주지보다 <b>상위 급지</b>로 올라타되, 예산 안에서 그 급지의 <b>대장아파트에 가격상 가장 가까운</b> 단지를 찾아드립니다. 입력값은 <b>이 기기에만</b> 저장됩니다.</p>
+      <div class="swfcard">
+        <div class="swfrow">
+          <label class="swflab">① 현 거주지</label>
+          <div id="swfReg" class="swfreg"></div>
+          <span id="swfRank" class="swfrank"></span>
+        </div>
+        <div class="swfrow">
+          <label class="swflab">② 평형</label>
+          <div class="swfseg" id="swfArea">
+            <button data-a="59" class="on">59㎡</button><button data-a="84">84㎡</button>
+          </div>
+        </div>
+        <div class="swfrow">
+          <label class="swflab">③ 예산 X</label>
+          <div id="swfBudget" class="swfbudget"></div>
+        </div>
       </div>
-      <div class="swgsec">
-        <h3 class="swgh">② 가격 격차 트래커</h3>
-        <p class="swgp">내 집과 <b>갈아탈 목표 단지</b>의 가격 격차가 지금 어느 수준인지, 역사적으로 벌어졌는지 좁혀졌는지 실거래로 봅니다. <b>가격 격차 ≠ 실제 자금 부족액</b>(부족액은 이후 자금 시뮬레이터에서 계산).</p>
-        <div id="swGap"></div>
-      </div>
-      <div class="swgsec">
-        <h3 class="swgh">③ 자금 시뮬레이터</h3>
-        <p class="swgp">목표 단지로 갈아탈 때 <b>총취득비용·필요 대출·자금 부족액·월 상환액</b>을 계산합니다. 세금·대출은 <b>직접 입력</b>이며(요율 자동계산 없음), 실제 승인·고지와 다를 수 있습니다.</p>
-        <div id="swFund"></div>
-      </div>
-      <div class="swgsec">
-        <h3 class="swgh">④ 시나리오 비교</h3>
-        <p class="swgp">"이 집으로 갈아타면?"을 <b>여러 안으로 저장해 나란히 비교</b>합니다. 자금 시뮬레이터(③) 설정을 시나리오로 저장하면 총취득·필요대출·부족액·월상환을 한 표에서 봅니다.</p>
-        <div id="swScen"></div>
-      </div>
-      <div class="swgsec">
-        <h3 class="swgh">⑤ 가격 모니터링</h3>
-        <p class="swgp">목표·보유 단지의 가격이 <b>마지막 확인 이후</b> 어떻게 변했는지(중위가·신고가)를 재방문 시 보여줍니다. 실거래는 매일 07시 국토부 공개분으로 갱신됩니다.</p>
-        <div id="swMon"></div>
-      </div>
-      <div class="swgsec">
-        <h3 class="swgh">⑥ 종합 평가</h3>
-        <p class="swgp">목표 단지들을 <b>공개 지표의 가중 평균</b>으로 비교·정렬합니다. 가중치는 직접 조정하며, 산식은 아래에 그대로 노출됩니다. <b>투자 권유가 아닙니다.</b></p>
-        <div id="swEval"></div>
-      </div>
-      <div class="swgsec">
-        <h3 class="swgh">⑦ 실행 관리</h3>
-        <p class="swgp">갈아타기 <b>실행 단계를 체크리스트·일정</b>으로 관리합니다(매물 등록 → 매도/매수 계약 → 대출 → 잔금/이전 → 이사). 날짜·메모는 직접 입력하는 메모이며 세금·날짜를 자동 계산하지 않습니다.</p>
-        <div id="swPlan"></div>
-      </div>
-      <div class="swgsec">
-        <h3 class="swgh">⑧ 현장 임장 연계</h3>
-        <p class="swgp">담은 목표 단지를 모바일 <b>임장플러스</b>의 '가볼 단지'로 보내 현장 임장으로 잇습니다. 전달되는 건 <b>국토부 단지 식별자(구·동·단지명)뿐</b>이며 가용자금·대출 등 개인 정보는 전송하지 않습니다.</p>
-        <div id="swLink"></div>
-      </div>
-      <div class="swgsec">
-        <h3 class="swgh">⑨ 요약 리포트</h3>
-        <p class="swgp">갈아타기 여정을 모아 <b>인쇄/PDF용 한 장 요약</b>으로 만듭니다. AI 생성이 아니라 입력·계산 결과를 그대로 조판하며, 이 기기 데이터만 사용합니다.</p>
-        <div id="swReport"></div>
-      </div>
-      <div class="swgsec">
-        <h3 class="swgh">⑩ 갈아타기 백테스트 (사후 회고)</h3>
-        <p class="swgp"><b>과거에 갈아탔다면</b> 지금 상대적으로 유불리했을지, 내 집과 목표 단지의 <b>연도별 중위 실거래 추이</b>를 대조해 되돌아봅니다. 투자 수익률·미래 예측이 아니라 <b>사후 회고</b>입니다.</p>
-        <div id="swBt"></div>
-      </div>
+      <div id="swfResult" class="swfresult"></div>
+      <p class="swfnote">국토부 실거래 중위가 기반 · 급지·대장은 공개 데이터로 산출한 참고치 · <b>지리적 인접이 아닌 가격 근접도</b>입니다. 현장 거리·입지는 임장플러스에서 확인하세요.</p>
     </section>
 
     <!-- 정책 브리핑 -->
@@ -696,7 +699,7 @@
   function showTab(k){
     document.querySelectorAll(".panel").forEach(function(p){ p.classList.toggle("on", p.dataset.tab===k); });
     tabsEl.querySelectorAll("button").forEach(function(b){ b.classList.toggle("on", b.dataset.k===k); });
-    if(k==="switch"){ swStepRender(); swWizInit(); }
+    if(k==="switch") swRender();
     if(k==="policy") renderPolicy();
     if(k==="fav") renderFav();
     if(k==="admin") renderAdmin();
@@ -847,18 +850,13 @@
   }
   function selPy(i){ CUR.sel=i; renderDetail(); }
 
-  // ===== 🔁 갈아타기 — M01 내 집 자산 진단 (단위=억, 기기 로컬 저장·외부 전송 없음) =====
+  // ===== 🔁 갈아타기 — 급지 갈아타기 파인더 (국토부 공개 실거래·급지·대장가 산출 · 기기 로컬 저장·외부 전송 없음) =====
   var SW_LS="sise.switch.v1";
-  var SW=loadSwitch(), swAdding=false;
-  function loadSwitch(){ try{ var v=JSON.parse(localStorage.getItem(SW_LS)||"{}"); var g=v.gap||{}, f=v.fund||{}; return { holdings:Array.isArray(v.holdings)?v.holdings:[], cash:+v.cash||0, loanAvail:+v.loanAvail||0, reserve:+v.reserve||0, entryMin:+v.entryMin||0, entryMax:+v.entryMax||0, regProv:v.regProv||"", regCity:v.regCity||"", regGu:v.regGu||"", areaMin:+v.areaMin||0, areaMax:+v.areaMax||0, hhMin:+v.hhMin||0, buildFrom:+v.buildFrom||0, buildTo:+v.buildTo||0, sort:v.sort||"price", gap:{ base:g.base||null, targets:Array.isArray(g.targets)?g.targets:[] }, fund:{ ownFund:+f.ownFund||0, targetKey:f.targetKey||null, targetArea:f.targetArea||null, buyPrice:+f.buyPrice||0, acqTax:+f.acqTax||0, brokerage:+f.brokerage||0, registry:+f.registry||0, etc:+f.etc||0, newLoan:+f.newLoan||0, rate:(f.rate!=null?+f.rate:4), years:(f.years!=null?+f.years:30) }, find:(function(d){ return { budget:+d.budget||0, region:d.region||"", areaMin:+d.areaMin||0, areaMax:+d.areaMax||0, hhMin:+d.hhMin||0, buildFrom:+d.buildFrom||0, buildTo:+d.buildTo||0, sort:d.sort||"price" }; })(v.find||{}), scenarios:Array.isArray(v.scenarios)?v.scenarios:[], mon:(function(m){ return { baselines:(m&&typeof m.baselines==="object"&&m.baselines)||{}, lastCheck:+(m&&m.lastCheck)||0 }; })(v.mon||{}), eval:(function(e){ var w=(e&&e.weights)||{}; return { weights:{ gap:(w.gap!=null?+w.gap:30), recov:(w.recov!=null?+w.recov:20), fund:(w.fund!=null?+w.fund:20), liq:(w.liq!=null?+w.liq:15), hh:(w.hh!=null?+w.hh:15) } }; })(v.eval||{}), plan:(function(p){ if(p && Array.isArray(p.steps)) return { steps:p.steps, sellDate:p.sellDate||"", buyDate:p.buyDate||"" }; return { steps:planDefaults(), sellDate:"", buyDate:"" }; })(v.plan) }; }catch(e){ return {holdings:[],cash:0,loanAvail:0,reserve:0,entryMin:0,entryMax:0,regProv:"",regCity:"",regGu:"",areaMin:0,areaMax:0,hhMin:0,buildFrom:0,buildTo:0,sort:"price",gap:{base:null,targets:[]},fund:{ownFund:0,targetKey:null,targetArea:null,buyPrice:0,acqTax:0,brokerage:0,registry:0,etc:0,newLoan:0,rate:4,years:30},find:{budget:0,region:"",areaMin:0,areaMax:0,hhMin:0,buildFrom:0,buildTo:0,sort:"price"},scenarios:[],mon:{baselines:{},lastCheck:0},eval:{weights:{gap:30,recov:20,fund:20,liq:15,hh:15}},plan:{steps:planDefaults(),sellDate:"",buyDate:""}}; } }
-  function planDefaults(){ return [["내 집 매물 등록"],["내 집 매도 계약"],["목표 단지 매수 계약"],["대출 실행 준비"],["잔금·소유권 이전"],["이사·전입신고"]].map(function(x,i){ return { id:"p"+(i+1), label:x[0], done:false, date:"", note:"" }; }); }
-  function saveSwitch(){ try{ SW.updatedAt=Date.now(); localStorage.setItem(SW_LS, JSON.stringify(SW)); }catch(e){} }
-  function swNum(v){ var n=parseFloat(v); return (isNaN(n)||n<0)?0:n; }
-  function swE(n){ return Math.round((n||0)*10)/10; }               // 억 표시(소수1)
-  function holdingNet(h){ return (h.expectSale||0)-(h.loan||0)-(h.deposit||0)-(h.sellCost||0); } // 예상 매도 후 순자금(구 모델·미사용)
-  function switchAvail(){ return ((SW.fund&&SW.fund.ownFund)||0)+(SW.cash||0)+(SW.loanAvail||0)-(SW.reserve||0); } // 가용자산(자기자본은 ③에서 선택 입력)
-  var swEntryMode="name", swEntryQ="";
-  // 지역 계층: r(구/시) → {p:시도, c:시(경기), g:구(대도시/서울·인천은 생략)} — 국토부 73개 지역
+  var SW=loadSwitch();
+  function loadSwitch(){ try{ var v=JSON.parse(localStorage.getItem(SW_LS)||"{}"); return { regProv:v.regProv||"", regCity:v.regCity||"", regGu:v.regGu||"", area:(+v.area===84?84:59), bMin:+v.bMin||0, bMax:+v.bMax||0 }; }catch(e){ return { regProv:"",regCity:"",regGu:"",area:59,bMin:0,bMax:0 }; } }
+  function saveSwitch(){ try{ localStorage.setItem(SW_LS, JSON.stringify(SW)); }catch(e){} }
+
+  // 지역 계층: REGION_MAP 키 = ROWS.r = ladder.region (73개 지역 일치 확인) — r:구/시 → {p:시도, c:시(경기), g:구}
   var REGION_MAP=(function(){
     var m={}, i;
     var seoul="종로구 중구 용산구 성동구 광진구 동대문구 중랑구 성북구 강북구 도봉구 노원구 은평구 서대문구 마포구 양천구 강서구 구로구 금천구 영등포구 동작구 관악구 서초구 강남구 송파구 강동구".split(" ");
@@ -881,628 +879,104 @@
   var GG_CITY_HAS_GU={수원시:1,성남시:1,안양시:1,부천시:1,안산시:1,고양시:1,용인시:1,화성시:1};
   function regCitiesGG(){ var s={}; for(var k in REGION_MAP){ var m=REGION_MAP[k]; if(m.p==="경기"&&m.c) s[m.c]=1; } return Object.keys(s).sort(); }
   function regGus(prov,city){ var out=[]; for(var k in REGION_MAP){ var m=REGION_MAP[k]; if(m.p!==prov) continue; if(prov==="경기"){ if(m.c!==city) continue; if(m.g) out.push(m.g); } else out.push(k); } return out.sort(); }
-  function regMatch(rkey){ var m=REGION_MAP[rkey]; if(!m) return !SW.regProv;
-    if(SW.regProv && m.p!==SW.regProv) return false;
-    if(SW.regProv==="경기" && SW.regCity && m.c!==SW.regCity) return false;
-    if(SW.regGu){ var leaf=m.g||rkey; if(leaf!==SW.regGu) return false; }
-    return true; }
-  function swRegSet(level,val){ if(level==="prov"){ SW.regProv=val; SW.regCity=""; SW.regGu=""; } else if(level==="city"){ SW.regCity=val; SW.regGu=""; } else SW.regGu=val; saveSwitch(); renderSwitch(); }
-  // 가격·평형 듀얼 슬라이더(상한 이상은 "+", 무제한 취급). entryMin/Max=가격(억), areaMin/Max=전용(㎡)
-  var PMAX=60, PSTEP=1, AMAX=220, ASTEP=5;
-  function pMinV(){ return SW.entryMin||0; }
-  function pMaxV(){ return (SW.entryMax>0? Math.min(SW.entryMax,PMAX) : PMAX); }
-  function aMinV(){ return SW.areaMin||0; }
-  function aMaxV(){ return (SW.areaMax>0? Math.min(SW.areaMax,AMAX) : AMAX); }
-  function priceInRange(p){ var lo=pMinV(), hi=pMaxV(); if(p<lo) return false; if(hi<PMAX && p>hi) return false; return true; }
-  function areaInRange(a){ var lo=aMinV(), hi=aMaxV(); if(a<lo) return false; if(hi<AMAX && a>hi) return false; return true; }
-  function dualHtml(kind){
-    var lo,hi,max,step,unit;
-    if(kind==="price"){ lo=pMinV(); hi=pMaxV(); max=PMAX; step=PSTEP; unit="억"; }
-    else { lo=aMinV(); hi=aMaxV(); max=AMAX; step=ASTEP; unit="㎡"; }
-    var lp=lo/max*100, hp=hi/max*100;
-    return '<div class="dual" data-k="'+kind+'"><div class="dual-head">'+(kind==="price"?"가격대":"평형(전용)")+' <b>'+lo+unit+' ~ '+hi+(hi>=max?'+':'')+unit+'</b></div>'+
-      '<div class="dual-track"><div class="dual-rail"></div><div class="dual-fill" style="left:'+lp+'%;width:'+(hp-lp)+'%"></div>'+
-      '<input type="range" class="dmin" min="0" max="'+max+'" step="'+step+'" value="'+lo+'" oninput="dualSet(\''+kind+'\')">'+
-      '<input type="range" class="dmax" min="0" max="'+max+'" step="'+step+'" value="'+hi+'" oninput="dualSet(\''+kind+'\')"></div></div>';
+  // 거주지 선택 → 지역키(ladder/ROWS r). 구가 필요한데 미선택이면 null
+  function resolveRegionKey(){
+    if(!SW.regProv) return null;
+    if(SW.regProv==="서울"||SW.regProv==="인천") return SW.regGu||null;
+    if(!SW.regCity) return null;
+    if(GG_CITY_HAS_GU[SW.regCity]){ if(!SW.regGu) return null; for(var k in REGION_MAP){ var m=REGION_MAP[k]; if(m.p==="경기"&&m.c===SW.regCity&&m.g===SW.regGu) return k; } return null; }
+    return SW.regCity;
   }
-  function dualSet(kind){
-    var wrap=document.querySelector('.dual[data-k="'+kind+'"]'); if(!wrap) return;
-    var mn=+wrap.querySelector('.dmin').value, mx=+wrap.querySelector('.dmax').value; if(mn>mx){ var t=mn; mn=mx; mx=t; }
-    var max=(kind==="price"?PMAX:AMAX), unit=(kind==="price"?"억":"㎡");
-    if(kind==="price"){ SW.entryMin=mn; SW.entryMax=(mx>=PMAX?0:mx); } else { SW.areaMin=mn; SW.areaMax=(mx>=AMAX?0:mx); }
-    saveSwitch();
-    var lp=mn/max*100, hp=mx/max*100;
-    wrap.querySelector('.dual-head').innerHTML=(kind==="price"?"가격대":"평형(전용)")+' <b>'+mn+unit+' ~ '+mx+(mx>=max?'+':'')+unit+'</b>';
-    var fill=wrap.querySelector('.dual-fill'); fill.style.left=lp+'%'; fill.style.width=(hp-lp)+'%';
-    swEntryList();
-  }
-  function swFindSet(k,v){ if(k==="sort") SW.sort=v; else SW[k]=swNum(v); saveSwitch(); swEntryList(); }
+  function swRegSet(level,val){ if(level==="prov"){ SW.regProv=val; SW.regCity=""; SW.regGu=""; } else if(level==="city"){ SW.regCity=val; SW.regGu=""; } else SW.regGu=val; saveSwitch(); swRender(); }
   function regSelectHtml(){
-    var h='<div class="swreg"><select onchange="swRegSet(\'prov\',this.value)"><option value="">시도 전체</option>'+
+    var h='<select onchange="swRegSet(\'prov\',this.value)"><option value="">시도</option>'+
       ["서울","인천","경기"].map(function(p){ return '<option'+(SW.regProv===p?' selected':'')+'>'+p+'</option>'; }).join('')+'</select>';
-    if(SW.regProv==="경기") h+='<select onchange="swRegSet(\'city\',this.value)"><option value="">시 전체</option>'+regCitiesGG().map(function(c){ return '<option'+(SW.regCity===c?' selected':'')+'>'+c+'</option>'; }).join('')+'</select>';
+    if(SW.regProv==="경기") h+='<select onchange="swRegSet(\'city\',this.value)"><option value="">시</option>'+regCitiesGG().map(function(c){ return '<option'+(SW.regCity===c?' selected':'')+'>'+c+'</option>'; }).join('')+'</select>';
     var showGu=false, gus=[];
     if(SW.regProv==="서울"||SW.regProv==="인천"){ showGu=true; gus=regGus(SW.regProv,null); }
     else if(SW.regProv==="경기" && SW.regCity && GG_CITY_HAS_GU[SW.regCity]){ showGu=true; gus=regGus("경기",SW.regCity); }
-    if(showGu) h+='<select onchange="swRegSet(\'gu\',this.value)"><option value="">구 전체</option>'+gus.map(function(g){ return '<option'+(SW.regGu===g?' selected':'')+'>'+g+'</option>'; }).join('')+'</select>';
-    return h+'</div>';
-  }
-  function needEok(r){ return gapE1(r.c/100); }                       // 필요 금액 ≈ 현재 중위 실거래(취득비용 별도)
-  function swTargetHas(key,area){ for(var i=0;i<SW.gap.targets.length;i++){ var t=SW.gap.targets[i]; if(t.key===key&&t.area===area) return true; } return false; }
-  function swEntrySet(m){ swEntryMode=m; renderSwitch(); if(m==="name"){ var q=document.getElementById("swEq"); if(q) q.focus(); } }
-  function swEntryToggle(i){ var r=ROWS[i]; if(!r) return; var key=r.r+"|"+r.u+"|"+r.n, idx=-1;
-    for(var j=0;j<SW.gap.targets.length;j++){ var t=SW.gap.targets[j]; if(t.key===key&&t.area===r.a){ idx=j; break; } }
-    if(idx>=0){ if(gapChartKey===(key+"|"+r.a)) gapChartKey=null; SW.gap.targets.splice(idx,1); }
-    else SW.gap.targets.push({ key:key, n:r.n, r:r.r, u:r.u, area:r.a });
-    saveSwitch(); renderSwitch(); renderGap(); renderFund(); renderBt(); renderDash(); }
-  function swEntryDel(i){ var t=SW.gap.targets[i]; if(t && gapChartKey===(t.key+"|"+t.area)) gapChartKey=null; SW.gap.targets.splice(i,1); saveSwitch(); renderSwitch(); renderGap(); renderFund(); renderBt(); renderDash(); }
-  function swEntrySearch(){ var el=document.getElementById("swEq"); if(!el) return; swEntryQ=el.value||""; var q=swEntryQ.trim().toLowerCase(); var box=document.getElementById("swEres"); if(!box) return; if(!q){ box.innerHTML=""; return; } var html="", n=0;
-    for(var i=0;i<ROWS.length && n<40;i++){ var r=ROWS[i]; if(r.n.toLowerCase().indexOf(q)<0) continue; if(!regMatch(r.r)) continue; n++; var has=swTargetHas(r.r+"|"+r.u+"|"+r.n, r.a);
-      html+='<div class="row'+(has?' has':'')+'" onclick="swEntryToggle('+i+')"><div><div class="nm">'+esc(r.n)+(has?' <span class="chk">✓ 담김</span>':'')+'</div><div class="meta">'+esc(r.r)+' '+esc(r.u)+' · '+r.a+'㎡</div></div><div class="right"><div class="val">'+(has?'취소':'필요 '+needEok(r)+'억')+'</div><div class="sub">현재 중위 '+won(eok(r.c))+'</div></div></div>'; }
-    box.innerHTML = n? html : '<div class="empty">검색 결과가 없습니다.</div>';
-  }
-  function swEntryList(){ var box=document.getElementById("swEres"); if(!box) return;
-    var active = SW.regProv || pMinV()>0 || pMaxV()<PMAX || aMinV()>0 || aMaxV()<AMAX || SW.hhMin>0 || SW.buildFrom>0 || SW.buildTo>0;
-    if(!active){ box.innerHTML='<div class="empty">지역·가격대·평형(또는 세대·준공) 조건을 정하면<br>해당 단지를 실거래가로 보여드려요.</div>'; return; }
-    var arr=[]; for(var i=0;i<ROWS.length;i++){ var r=ROWS[i], p=r.c/100;
-      if(!priceInRange(p)) continue; if(!areaInRange(r.a)) continue; if(!regMatch(r.r)) continue;
-      if(SW.hhMin>0 && (r.h||0)<SW.hhMin) continue;
-      if(SW.buildFrom>0 && (r.b||0)<SW.buildFrom) continue;
-      if(SW.buildTo>0 && (r.b||9999)>SW.buildTo) continue;
-      arr.push({i:i,r:r,p:p,rv:recovPctRow(r)}); }
-    arr.sort(function(x,y){ var s=SW.sort;
-      if(s==="priceHigh") return y.p-x.p;
-      if(s==="recovLow") return x.rv-y.rv;
-      if(s==="deals") return (y.r.d||0)-(x.r.d||0);
-      if(s==="hh") return (y.r.h||0)-(x.r.h||0);
-      if(s==="buildNew") return (y.r.b||0)-(x.r.b||0);
-      return x.p-y.p; });
-    var html="", n=0; for(var k=0;k<arr.length && n<60;k++){ var r=arr[k].r, has=swTargetHas(r.r+"|"+r.u+"|"+r.n, r.a); n++;
-      html+='<div class="row'+(has?' has':'')+'" onclick="swEntryToggle('+arr[k].i+')"><div><div class="nm">'+esc(r.n)+(has?' <span class="chk">✓ 담김</span>':'')+'</div><div class="meta">'+esc(r.r)+' '+esc(r.u)+' · '+r.a+'㎡'+(r.b?' · '+r.b+'년':'')+(r.h?' · '+r.h+'세대':'')+'</div></div><div class="right"><div class="val">'+(has?'취소':'필요 '+needEok(r)+'억')+'</div><div class="sub">현재 중위 '+won(eok(r.c))+'</div></div></div>'; }
-    box.innerHTML = n? ('<div class="swgp" style="margin:2px 0 6px">조건 내 '+arr.length+'곳 · 상위 '+Math.min(n,60)+'곳</div>'+html) : '<div class="empty">조건에 맞는 단지가 없습니다.</div>';
-  }
-  function renderSwitch(){
-    renderDash();
-    var box=document.getElementById("swAsset"); if(!box) return;
-    var html=regSelectHtml()+'<div class="swentry-tabs">'+
-        '<button type="button" class="swet'+(swEntryMode==="name"?" on":"")+'" onclick="swEntrySet(\'name\')">🔍 단지로 찾기</button>'+
-        '<button type="button" class="swet'+(swEntryMode==="budget"?" on":"")+'" onclick="swEntrySet(\'budget\')">💰 조건으로 찾기</button>'+
-      '</div>';
-    if(swEntryMode==="name"){
-      html+='<div class="search"><input id="swEq" placeholder="갈아타고 싶은 단지명 검색" value="'+esc(swEntryQ||"")+'" oninput="swEntrySearch()" /></div><div id="swEres" class="list"></div>';
-    } else {
-      html+=dualHtml("price")+dualHtml("area")+
-        '<div class="swfdfil2">'+
-          '<label>세대수 ≥<input type="number" min="0" step="10" value="'+(SW.hhMin||"")+'" onchange="swFindSet(\'hhMin\',this.value)" placeholder="무시"/></label>'+
-          '<label>준공연도<span class="rng"><input type="number" min="0" step="1" value="'+(SW.buildFrom||"")+'" onchange="swFindSet(\'buildFrom\',this.value)" placeholder="부터"/><span>~</span><input type="number" min="0" step="1" value="'+(SW.buildTo||"")+'" onchange="swFindSet(\'buildTo\',this.value)" placeholder="까지"/></span></label>'+
-          '<label class="full">정렬<select onchange="swFindSet(\'sort\',this.value)">'+[["price","가격 낮은순"],["priceHigh","가격 높은순"],["recovLow","저평가(전고점대비 낮은순)"],["deals","거래량 많은순"],["hh","세대수 많은순"],["buildNew","준공 최신순"]].map(function(o){ return '<option value="'+o[0]+'"'+(o[0]===SW.sort?' selected':'')+'>'+o[1]+'</option>'; }).join('')+'</select></label>'+
-        '</div>'+
-        '<div id="swEres" class="list"></div>';
-    }
-    var T=SW.gap.targets;
-    if(T.length){
-      html+='<div class="swchosen"><div class="swgp" style="margin:12px 0 6px"><b>갈아탈 후보</b> '+T.length+'곳 · 필요 금액은 현재 중위 실거래(취득비용 별도)</div>';
-      for(var i=0;i<T.length;i++){ var t=T[i], r=rowByKeyArea(t.key,t.area), ne=r?needEok(r):null;
-        html+='<div class="swmoncard"><div class="mn">'+esc(t.n)+' <span class="mpy">'+t.area+'㎡</span><button class="gx" style="float:right" onclick="swEntryDel('+i+')" aria-label="삭제">✕</button></div>'+
-          '<div class="mrow">필요 금액 <b>'+(ne!=null?'약 '+ne+'억':'-')+'</b> <span class="gaddr">'+esc(t.r)+' '+esc(t.u)+'</span></div></div>';
-      }
-      html+='</div>';
-    } else {
-      html+='<div class="swempty" style="margin-top:10px">갈아탈 단지를 고르면<br><b>필요 금액</b>을 바로 알려드려요.</div>';
-    }
-    html+='<div class="swnote">ⓘ 필요 금액은 국토부 공개 실거래(연도별 중위)이며 취득세·중개비 등은 별도입니다(③ 자금에서 추정). 얼마 가졌는지는 묻지 않으며, 미래 가격을 예측하지 않습니다.</div>';
-    box.innerHTML=html;
-    if(swEntryMode==="budget") swEntryList();
-    else if(swEntryQ && swEntryQ.trim()) swEntrySearch();
-  }
-  function swField(i,k,label,val){ return '<label class="swf"><span>'+label+'</span><span class="swin"><input type="number" inputmode="decimal" step="0.1" min="0" value="'+(val?val:"")+'" onchange="swSetHolding('+i+',\''+k+'\',this.value)" /><em>억</em></span></label>'; }
-  function swGlob(k,label,val){ return '<label class="swf"><span>'+label+'</span><span class="swin"><input type="number" inputmode="decimal" step="0.1" min="0" value="'+(val?val:"")+'" onchange="swSetGlobal(\''+k+'\',this.value)" /><em>억</em></span></label>'; }
-  function swSetHolding(i,k,v){ if(!SW.holdings[i])return; SW.holdings[i][k]=swNum(v); saveSwitch(); renderSwitch(); renderFund(); }
-  function swSetGlobal(k,v){ SW[k]=swNum(v); saveSwitch(); renderSwitch(); renderFund(); }
-  function swDelHolding(i){ SW.holdings.splice(i,1); saveSwitch(); renderSwitch(); renderGap(); renderFund(); }
-  function swStartAdd(){ swAdding=true; renderSwitch(); }
-  function swCancelAdd(){ swAdding=false; renderSwitch(); }
-  function swSearch(){
-    var q=(document.getElementById("swq").value||"").trim().toLowerCase();
-    var box=document.getElementById("swResults"); if(!box) return;
-    if(!q){ box.innerHTML=""; return; }
-    var html="", n=0;
-    for(var i=0;i<ROWS.length && n<40;i++){ var r=ROWS[i]; if(r.n.toLowerCase().indexOf(q)<0) continue; n++;
-      html+='<div class="row" onclick="swPick('+i+')"><div><div class="nm">'+esc(r.n)+'</div><div class="meta">'+esc(r.r)+' '+esc(r.u)+' · '+r.a+'㎡</div></div><div class="right"><div class="val">'+won(eok(r.c))+'</div><div class="sub">현재 중위</div></div></div>';
-    }
-    box.innerHTML = n? html : '<div class="empty">검색 결과가 없습니다.</div>';
-  }
-  function swPick(i){ var r=ROWS[i]; if(!r) return;
-    var ref=r.c? r.c/100 : 0; // 백만원 → 억
-    SW.holdings.push({ key:r.r+"|"+r.u+"|"+r.n, n:r.n, r:r.r, u:r.u, area:r.a, refEok:ref, refLabel:(SVC.generated||"")+" 기준", expectSale:swE(ref), loan:0, deposit:0, sellCost:0, acquirePrice:0 });
-    swAdding=false; saveSwitch(); renderSwitch(); renderGap(); renderFund();
-  }
-
-  // ===== 🔁 갈아타기 — M02 가격 격차 트래커 (스펙 §12, 연도별 중위 실거래·보간 없음) =====
-  var swgAdding=false, gapChart=null, gapChartKey=null;
-  function rowByKeyArea(key,area){ for(var i=0;i<ROWS.length;i++){ var r=ROWS[i]; if((r.r+"|"+r.u+"|"+r.n)===key && r.a===area) return r; } return null; }
-  function gapE1(n){ return Math.round(n*10)/10; }
-  function gapAbs(baseC,tgtC){ return gapE1(tgtC/100 - baseC/100); }          // 현재 절대격차(억)
-  function gapRatio(baseC,tgtC){ return baseC? Math.round(tgtC/baseC*100)/100 : null; }
-  function gapSeriesCalc(br,tr){                                              // 겹치는 연도만, 보간 없음
-    var s=Math.max(br.y0,tr.y0), e=Math.min(br.y0+br.s.length-1, tr.y0+tr.s.length-1);
-    var years=[], gap=[], base=[], tgt=[];
-    for(var y=s;y<=e;y++){ var b=br.s[y-br.y0], t=tr.s[y-tr.y0]; if(b==null||t==null||b<=0||t<=0) continue;
-      years.push(y); base.push(b/100); tgt.push(t/100); gap.push(gapE1(t/100-b/100)); }
-    return years.length? {years:years,gap:gap,base:base,tgt:tgt} : null;
-  }
-  function gapPct(val,arr){ if(!arr.length) return null; var c=0; for(var i=0;i<arr.length;i++) if(arr[i]<=val) c++; return Math.round(c/arr.length*100); }
-  function swgFindHold(b){ if(!b) return null; for(var i=0;i<SW.holdings.length;i++){ var h=SW.holdings[i]; if(h.key===b.key && h.area===b.area) return h; } return null; }
-  function renderGap(){
-    renderDash();
-    var box=document.getElementById("swGap"); if(!box) return;
-    var base=SW.gap.base, baseRow=(base&&base.key)? rowByKeyArea(base.key, base.area):null;
-    var html='';
-    if(baseRow){
-      html+='<div class="swgbase"><span>기준(내 집)</span> <b>'+esc(base.n||baseRow.n)+' '+base.area+'㎡</b> <span class="gaddr">'+esc(base.r||baseRow.r)+' '+esc(base.u||baseRow.u)+'</span> <button class="swgaddbtn" style="margin-left:8px;padding:4px 10px" onclick="gapClearBase()">기준 변경</button></div>';
-    } else {
-      html+='<div class="swgp">비교의 <b>기준이 될 내 집(또는 기준 단지)</b>을 한 곳 선택하세요. 가격을 입력하는 게 아니라, 목표와의 격차·추이를 비교할 기준입니다.</div>'+
-        '<div class="swadd"><div class="search"><input id="gapbq" placeholder="기준 단지명 검색" oninput="gapSearchBase()" /></div><div id="gapbRes" class="list"></div></div>';
-      box.innerHTML=html; return;
-    }
-    var T=SW.gap.targets;
-    for(var i=0;i<T.length;i++){ var tg=T[i], tr=rowByKeyArea(tg.key,tg.area);
-      html+='<div class="swgcard"><div class="gt"><div><span class="gn">'+esc(tg.n)+'</span><span class="gpy">'+tg.area+'㎡</span><div class="gaddr">'+esc(tg.r)+' '+esc(tg.u)+'</div></div><button class="gx" onclick="swgDel('+i+')" aria-label="삭제">✕</button></div>';
-      if(baseRow && tr){
-        var ab=gapAbs(baseRow.c,tr.c), rt=gapRatio(baseRow.c,tr.c), gs=gapSeriesCalc(baseRow,tr), ck=tg.key+"|"+tg.area;
-        html+='<div class="swgrow"><div class="swgm"><div class="v '+(ab>=0?'up':'dn')+'">'+(ab>=0?'+':'')+ab+'억</div><div class="k">현재 격차(목표−내집)</div></div>'+
-          '<div class="swgm"><div class="v">'+(rt!=null?rt+'배':'-')+'</div><div class="k">상대 비율</div></div></div>';
-        if(gs){ var mn=Math.min.apply(null,gs.gap), mx=Math.max.apply(null,gs.gap), pc=gapPct(ab,gs.gap);
-          html+='<div class="swghist">역사적 격차 '+(mn>=0?'+':'')+mn+' ~ '+(mx>=0?'+':'')+mx+'억 · 현재 위치 <b>'+pc+'백분위</b> '+(pc>=66?'(지금 비싼 편)':(pc<=33?'(지금 싼 편)':'(중간)'))+'<br>겹치는 연도 '+gs.years.length+'개 · 연도별 중위 실거래(보간 없음)</div>'+
-            '<div class="swgbtns"><button class="'+(gapChartKey===ck?'on':'')+'" onclick="swgChart(\''+tg.key.replace(/'/g,"\\'")+'\','+tg.area+')">'+(gapChartKey===ck?'차트 닫기':'추이 차트')+'</button></div>';
-          if(gapChartKey===ck) html+='<div class="swgchart"><canvas id="swgCanvas"></canvas></div>';
-        } else html+='<div class="swgwarn">두 단지가 겹치는 거래 연도가 없어 추이 비교가 어렵습니다.</div>';
-      } else html+='<div class="swgwarn">이 전용면적의 추이 데이터를 찾지 못했습니다.</div>';
-      html+='</div>';
-    }
-    if(!T.length && !swgAdding) html+='<div class="swgempty" style="padding:10px 8px">갈아탈 <b>목표 단지</b>를 추가해 내 집과 비교해 보세요.</div>';
-    if(swgAdding) html+='<div class="swadd"><div class="search"><input id="swgq" placeholder="목표(갈아탈) 단지명 검색" oninput="swgSearch()" onkeydown="if(event.key===\'Escape\')swgCancelAdd()" /><button onclick="swgCancelAdd()">취소</button></div><div id="swgResults" class="list"></div></div>';
-    else html+='<button class="swgaddbtn" onclick="swgStartAdd()">+ 목표 단지 추가</button>';
-    html+='<div class="swgwarn">ⓘ 가격 격차는 추이 비교용이며 <b>실제 자금 부족액이 아닙니다</b>(부족액은 자금 시뮬레이터에서). 미래 가격을 예측하지 않습니다.</div>';
-    box.innerHTML=html;
-    if(swgAdding){ var q=document.getElementById("swgq"); if(q) q.focus(); }
-    drawGapChart(baseRow);
-  }
-  function drawGapChart(baseRow){
-    if(!gapChartKey || !window.Chart) return;
-    var ctx=document.getElementById("swgCanvas"); if(!ctx || !baseRow) return;
-    var kp=gapChartKey.split("|"), area=+kp.pop(), key=kp.join("|"), tr=rowByKeyArea(key,area);
-    var gs=tr? gapSeriesCalc(baseRow,tr):null; if(!gs) return;
-    if(gapChart) gapChart.destroy();
-    var dark=document.documentElement.getAttribute("data-theme")==="dark" || (window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches && document.documentElement.getAttribute("data-theme")!=="light");
-    var grid=dark?"rgba(255,255,255,.08)":"rgba(56,48,36,.08)", tick=dark?"#c7cdd6":"#6f6456";
-    gapChart=new Chart(ctx,{type:"line",data:{labels:gs.years,datasets:[
-      {label:"내 집 "+baseRow.n, data:gs.base, borderColor:"#3E5676", backgroundColor:"rgba(62,86,118,.10)", borderWidth:2.4, pointRadius:2.5, tension:.25, fill:false},
-      {label:"목표 "+tr.n, data:gs.tgt, borderColor:"#c0503a", backgroundColor:"rgba(192,80,58,.10)", borderWidth:2.4, pointRadius:2.5, tension:.25, fill:false}
-    ]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:true,labels:{color:tick,boxWidth:12,font:{size:11}}},tooltip:{callbacks:{label:function(c){return c.dataset.label+": "+c.parsed.y.toFixed(1)+"억";}}}},
-      scales:{x:{grid:{color:grid},ticks:{color:tick}},y:{grid:{color:grid},ticks:{color:tick,callback:function(v){return v+"억";}}}}}});
-  }
-  function gapSearchBase(){ var el=document.getElementById("gapbq"); if(!el) return; var q=(el.value||"").trim().toLowerCase(); var box=document.getElementById("gapbRes"); if(!box) return; if(!q){ box.innerHTML=""; return; } var html="", n=0;
-    for(var i=0;i<ROWS.length && n<40;i++){ var r=ROWS[i]; if(r.n.toLowerCase().indexOf(q)<0) continue; n++;
-      html+='<div class="row" onclick="gapPickBase('+i+')"><div><div class="nm">'+esc(r.n)+'</div><div class="meta">'+esc(r.r)+' '+esc(r.u)+' · '+r.a+'㎡</div></div><div class="right"><div class="val">'+won(eok(r.c))+'</div><div class="sub">현재 중위</div></div></div>'; }
-    box.innerHTML = n? html : '<div class="empty">검색 결과가 없습니다.</div>';
-  }
-  function gapPickBase(i){ var r=ROWS[i]; if(!r) return; SW.gap.base={ key:r.r+"|"+r.u+"|"+r.n, area:r.a, n:r.n, r:r.r, u:r.u }; gapChartKey=null; saveSwitch(); renderGap(); renderBt(); renderDash(); }
-  function gapClearBase(){ SW.gap.base=null; gapChartKey=null; saveSwitch(); renderGap(); renderBt(); renderDash(); }
-  function swgDel(i){ var tg=SW.gap.targets[i]; if(tg && gapChartKey===(tg.key+"|"+tg.area)) gapChartKey=null; SW.gap.targets.splice(i,1); saveSwitch(); renderGap(); }
-  function swgStartAdd(){ swgAdding=true; renderGap(); }
-  function swgCancelAdd(){ swgAdding=false; renderGap(); }
-  function swgChart(key,area){ var ck=key+"|"+area; gapChartKey=(gapChartKey===ck)?null:ck; renderGap(); }
-  function swgSearch(){
-    var q=(document.getElementById("swgq").value||"").trim().toLowerCase();
-    var box=document.getElementById("swgResults"); if(!box) return;
-    if(!q){ box.innerHTML=""; return; }
-    var html="", n=0;
-    for(var i=0;i<ROWS.length && n<40;i++){ var r=ROWS[i]; if(r.n.toLowerCase().indexOf(q)<0) continue; n++;
-      html+='<div class="row" onclick="swgPick('+i+')"><div><div class="nm">'+esc(r.n)+'</div><div class="meta">'+esc(r.r)+' '+esc(r.u)+' · '+r.a+'㎡</div></div><div class="right"><div class="val">'+won(eok(r.c))+'</div><div class="sub">현재 중위</div></div></div>';
-    }
-    box.innerHTML = n? html : '<div class="empty">검색 결과가 없습니다.</div>';
-  }
-  function swgPick(i){ var r=ROWS[i]; if(!r) return;
-    var key=r.r+"|"+r.u+"|"+r.n;
-    for(var j=0;j<SW.gap.targets.length;j++){ var t=SW.gap.targets[j]; if(t.key===key && t.area===r.a){ swgAdding=false; renderGap(); return; } }
-    SW.gap.targets.push({ key:key, n:r.n, r:r.r, u:r.u, area:r.a });
-    swgAdding=false; saveSwitch(); renderGap(); renderFund();
-  }
-
-  // ===== 🔁 갈아타기 — M03 자금 시뮬레이터 (스펙 §13, 사용자 입력 우선·세금/대출 자동계산 없음) =====
-  function totalCost(buy,acq,brk,reg,etc){ return Math.round(((buy||0)+(acq||0)+(brk||0)+(reg||0)+(etc||0))*100)/100; }
-  function newLoanNeed(total,avail){ return Math.round(Math.max(0,(total||0)-(avail||0))*100)/100; }
-  function shortfall(total,avail,loan){ return Math.round(Math.max(0,(total||0)-(avail||0)-(loan||0))*100)/100; }
-  function pmtMan(principalEok,annualPct,years){ var P=(principalEok||0)*1e8, r=(annualPct||0)/100/12, n=(years||0)*12;
-    if(n<=0||P<=0) return 0; var won=r>0? P*r*Math.pow(1+r,n)/(Math.pow(1+r,n)-1) : P/n; return Math.round(won/1e4*10)/10; }
-  function pmtFmt(man){ if(man<=0) return "0원"; if(man>=10000){ var e=Math.floor(man/10000), rm=Math.round(man%10000); return e+"억"+(rm?" "+rm.toLocaleString()+"만원":""); } return man.toLocaleString()+"만원"; }
-  function swfField(k,label,val,unit){ return '<label class="swf"><span>'+label+'</span><span class="swin"><input type="number" inputmode="decimal" step="0.1" min="0" value="'+(val?val:"")+'" onchange="swSetFund(\''+k+'\',this.value)" /><em>'+unit+'</em></span></label>'; }
-  function swSetFund(k,v){ SW.fund[k]=swNum(v); saveSwitch(); renderFund(); }
-  function swfSelTarget(idx){ idx=+idx; if(idx<0){ SW.fund.targetKey=null; SW.fund.targetArea=null; } else { var t=SW.gap.targets[idx]; if(t){ SW.fund.targetKey=t.key; SW.fund.targetArea=t.area; var tr=rowByKeyArea(t.key,t.area); if(tr && !SW.fund.buyPrice) SW.fund.buyPrice=gapE1(tr.c/100); } } saveSwitch(); renderFund(); }
-  function swfSens(rate,man,cur){ return '<div><div class="r">'+(Math.round(rate*10)/10)+'%</div><div class="p'+(cur?' cur':'')+'">'+pmtFmt(man)+'</div></div>'; }
-  function renderFund(){
-    renderDash();
-    var box=document.getElementById("swFund"); if(!box) return;
-    var F=SW.fund, T=SW.gap.targets, selIdx=-1;
-    for(var i=0;i<T.length;i++){ if(T[i].key===F.targetKey && T[i].area===F.targetArea){ selIdx=i; break; } }
-    var html="";
-    if(T.length){
-      html+='<div class="swfsel"><span>대상(목표)</span><select onchange="swfSelTarget(this.value)"><option value="-1"'+(selIdx<0?' selected':'')+'>직접 입력</option>'+
-        T.map(function(t,i){ return '<option value="'+i+'"'+(i===selIdx?' selected':'')+'>'+esc(t.n)+' '+t.area+'㎡</option>'; }).join('')+'</select></div>';
-      if(selIdx>=0){ var tr0=rowByKeyArea(T[selIdx].key,T[selIdx].area); if(tr0) html+='<div class="swfref">참고가 '+gapE1(tr0.c/100)+'억 (연도별 중위) · 매수가는 직접 입력</div>'; }
-    } else html+='<div class="swfref">※ M02에서 목표 단지를 추가하면 참고가가 자동 채워집니다. 지금은 직접 입력.</div>';
-    html+= swfField("buyPrice","매수가",F.buyPrice,"억")+swfField("acqTax","취득세",F.acqTax,"억")+swfField("brokerage","중개보수",F.brokerage,"억")+swfField("registry","등기·기타",F.registry,"억")+swfField("etc","기타 비용",F.etc,"억");
-    var total=totalCost(F.buyPrice,F.acqTax,F.brokerage,F.registry,F.etc), avail=gapE1(switchAvail()), need=newLoanNeed(total,avail);
-    html+='<div class="swfrow calc"><span>👉 필요 금액(총취득)</span><b>'+gapE1(total)+'억</b></div>'+
-      swfField("ownFund","보유 자기자본(선택)",F.ownFund,"억")+
-      swfField("newLoan","조달 가능 신규대출",F.newLoan,"억")+
-      '<div class="swfrow"><span>필요 신규대출</span><b>'+need+'억</b></div>';
-    var short=shortfall(total,avail,F.newLoan);
-    if(short>0) html+='<div class="swfshort"><span>👉 자금 부족액</span><b>'+short+'억</b></div>';
-    else html+='<div class="swfshort ok"><span>👉 자금 충족</span><b>여유 '+gapE1(avail+F.newLoan-total)+'억</b></div>';
-    var borrow=Math.min(F.newLoan, need); if(borrow<0) borrow=0;
-    var pm=pmtMan(borrow,F.rate,F.years), r0=Math.max(0,F.rate-1);
-    html+='<div class="swfpmt"><div class="h">월 상환 추정 · 실 대출 '+gapE1(borrow)+'억 · 원리금균등</div>'+
-      swfField("rate","금리",F.rate,"%")+swfField("years","기간",F.years,"년")+
-      '<div class="big">약 '+pmtFmt(pm)+' / 월</div>'+
-      '<div class="swfsens">'+swfSens(r0,pmtMan(borrow,r0,F.years),false)+swfSens(F.rate,pm,true)+swfSens(F.rate+1,pmtMan(borrow,F.rate+1,F.years),false)+'</div></div>';
-    html+='<div class="swgwarn">ⓘ 취득세·중개보수·대출·상환액은 모두 <b>입력 기반 추정</b>입니다. 요율은 직접 확인하세요. 금융기관 실제 대출 승인과 다를 수 있으며, 미래 가격·금리를 예측하지 않습니다.</div>';
-    box.innerHTML=html;
-  }
-
-  // ===== 🔁 갈아타기 — M04 후보 탐색(간이) (스펙 §14, 보유 데이터 조건만·입지/급지 비반영) =====
-  var FIND_REGIONS=null;
-  function findRegions(){ if(FIND_REGIONS) return FIND_REGIONS; var set={}; for(var i=0;i<ROWS.length;i++) set[ROWS[i].r]=1; FIND_REGIONS=Object.keys(set).sort(); return FIND_REGIONS; }
-  function recovPctRow(r){ var s=r.s; if(!s||!s.length) return 0; var cur=s[s.length-1], pi=SVC.peakYear-r.y0, peak=(pi>=0&&pi<s.length)?s[pi]:Math.max.apply(null,s); return peak? Math.round(cur/peak*1000)/10 : 0; }
-  function matchCand(r,f){
-    if(f.budget>0 && r.c/100 > f.budget) return false;
-    if(f.region && r.r!==f.region) return false;
-    if(f.areaMin>0 && r.a < f.areaMin) return false;
-    if(f.areaMax>0 && r.a > f.areaMax) return false;
-    if(f.hhMin>0 && (r.h||0) < f.hhMin) return false;
-    if(f.buildFrom>0 && (r.b||0) < f.buildFrom) return false;
-    if(f.buildTo>0 && (r.b||9999) > f.buildTo) return false;
-    return true;
-  }
-  function renderFind(){
-    var box=document.getElementById("swFind"); if(!box) return;
-    var F=SW.find, regs=findRegions();
-    var html='<div class="swfdfil">'+
-      '<label>예산 상한(억)<input type="number" inputmode="decimal" step="0.5" min="0" value="'+(F.budget||"")+'" onchange="swfindSet(\'budget\',this.value)" placeholder="무시"/></label>'+
-      '<label>지역<select onchange="swfindSet(\'region\',this.value)"><option value="">전체</option>'+regs.map(function(g){return '<option value="'+esc(g)+'"'+(g===F.region?' selected':'')+'>'+esc(g)+'</option>';}).join('')+'</select></label>'+
-      '<label class="full">전용면적(㎡)<span class="rng"><input type="number" min="0" step="1" value="'+(F.areaMin||"")+'" onchange="swfindSet(\'areaMin\',this.value)" placeholder="최소"/><span>~</span><input type="number" min="0" step="1" value="'+(F.areaMax||"")+'" onchange="swfindSet(\'areaMax\',this.value)" placeholder="최대"/></span></label>'+
-      '<label>세대수 ≥<input type="number" min="0" step="10" value="'+(F.hhMin||"")+'" onchange="swfindSet(\'hhMin\',this.value)" placeholder="무시"/></label>'+
-      '<label>준공연도<span class="rng"><input type="number" min="0" step="1" value="'+(F.buildFrom||"")+'" onchange="swfindSet(\'buildFrom\',this.value)" placeholder="부터"/><span>~</span><input type="number" min="0" step="1" value="'+(F.buildTo||"")+'" onchange="swfindSet(\'buildTo\',this.value)" placeholder="까지"/></span></label>'+
-      '<label class="full">정렬<select onchange="swfindSet(\'sort\',this.value)">'+[['price','가격 낮은순'],['recovLow','전고점대비 낮은순(저평가)'],['deals','거래량 많은순'],['hh','세대수 많은순'],['buildNew','준공 최신순']].map(function(o){return '<option value="'+o[0]+'"'+(o[0]===F.sort?' selected':'')+'>'+o[1]+'</option>';}).join('')+'</select></label>'+
-      '</div>';
-    var cands=[];
-    for(var i=0;i<ROWS.length;i++){ var r=ROWS[i]; if(!matchCand(r,F)) continue; cands.push({i:i,r:r,rv:recovPctRow(r)}); }
-    cands.sort(function(x,y){ var a=x.r,b=y.r;
-      if(F.sort==="price") return a.c-b.c;
-      if(F.sort==="recovLow") return x.rv-y.rv;
-      if(F.sort==="deals") return (b.d||0)-(a.d||0);
-      if(F.sort==="hh") return (b.h||0)-(a.h||0);
-      if(F.sort==="buildNew") return (b.b||0)-(a.b||0);
-      return 0; });
-    var total=cands.length, LIM=30, shown=cands.slice(0,LIM);
-    html+='<div class="swfdcnt">조건 매칭 <b>'+total.toLocaleString()+'</b>개'+(total>LIM?' 중 상위 '+LIM:'')+'</div>';
-    if(!total) html+='<div class="swfdempty">조건에 맞는 단지가 없습니다. 예산·지역·범위를 넓혀 보세요.</div>';
-    for(var j=0;j<shown.length;j++){ var c=shown[j], rr=c.r, key=rr.r+"|"+rr.u+"|"+rr.n, inT=false;
-      for(var t=0;t<SW.gap.targets.length;t++){ if(SW.gap.targets[t].key===key && SW.gap.targets[t].area===rr.a){ inT=true; break; } }
-      html+='<div class="swfdcard"><div><span class="nm">'+esc(rr.n)+'</span><span class="py">'+rr.a+'㎡</span></div>'+
-        '<div class="meta">'+esc(rr.r)+' '+esc(rr.u)+' · 현재중위 <b>'+won(eok(rr.c))+'</b> · 전고점대비 '+c.rv+'% · '+(rr.h?rr.h.toLocaleString()+'세대':'세대미상')+' · '+(rr.b||'-')+'준공 · 누적 '+(rr.d||0)+'건</div>'+
-        '<div class="swfdbtns"><button class="pri" onclick="swfindAddTarget('+c.i+')"'+(inT?' disabled':'')+'>'+(inT?'목표 담김':'+ 목표로 추가')+'</button><button onclick="swfindReport('+c.i+')">리포트</button></div></div>';
-    }
-    html+='<div class="swgwarn">ⓘ 입지(역세권·학군·인프라) 정보는 미반영이며 급지 분류는 비공개입니다. 현재중위는 연도별 중위 실거래이고 미래 가격을 예측하지 않습니다.</div>';
-    box.innerHTML=html;
-  }
-  function swfindSet(k,v){ if(k==="region"||k==="sort") SW.find[k]=v; else SW.find[k]=swNum(v); saveSwitch(); renderFind(); }
-  function swfindAddTarget(i){ var r=ROWS[i]; if(!r) return; var key=r.r+"|"+r.u+"|"+r.n;
-    for(var t=0;t<SW.gap.targets.length;t++){ if(SW.gap.targets[t].key===key && SW.gap.targets[t].area===r.a) return; }
-    SW.gap.targets.push({key:key,n:r.n,r:r.r,u:r.u,area:r.a}); saveSwitch(); renderFind(); renderGap(); renderFund();
-  }
-  function swfindReport(i){ var r=ROWS[i]; if(r) cxToReport(r.n); }
-
-  // ===== 🔁 갈아타기 — M05 시나리오 비교 (M03 자금 산식 재사용·기기 로컬) =====
-  function scenSummary(sc, avail){
-    var total=totalCost(sc.buyPrice,sc.acqTax,sc.brokerage,sc.registry,sc.etc);
-    var need=newLoanNeed(total,avail);
-    var short=shortfall(total,avail,sc.newLoan);
-    var borrow=Math.min(sc.newLoan,need); if(borrow<0) borrow=0;
-    return { total:total, need:need, short:short, borrow:gapE1(borrow), pmt:pmtMan(borrow,sc.rate,sc.years) };
-  }
-  function scenBest(list, avail){ var best=-1, bs=null; for(var i=0;i<list.length;i++){ var s=scenSummary(list[i],avail); if(best<0||s.short<bs.short||(s.short===bs.short&&s.pmt<bs.pmt)){ best=i; bs=s; } } return best; }
-  function scenPmtBest(list, avail){ var best=-1, bp=Infinity; for(var i=0;i<list.length;i++){ var s=scenSummary(list[i],avail); if(s.pmt>0 && s.pmt<bp){ bp=s.pmt; best=i; } } return best; }
-  function renderScen(){
-    var box=document.getElementById("swScen"); if(!box) return;
-    var S=SW.scenarios, avail=gapE1(switchAvail());
-    var html='<button class="swscbtn" onclick="scenSave()">+ 현재 자금 시뮬 설정을 시나리오로 저장</button>';
-    if(SW._noscen) html+='<div class="swgwarn" style="color:#c0503a">③ 자금 시뮬레이터에서 매수가를 입력한 뒤 저장하세요.</div>';
-    if(!S.length){ html+='<div class="swscempty">먼저 ③ 자금 시뮬레이터에서 목표·매수가·대출을 설정한 뒤<br>여기서 시나리오로 저장해 비교하세요.</div>'; box.innerHTML=html; return; }
-    html+='<div class="swscnote">가용자금 <b>'+avail+'억</b>(M01) 기준 공통 · 입력 기반 추정</div>';
-    var bestShort=scenBest(S,avail), bestPmt=scenPmtBest(S,avail);
-    html+='<div class="swsctbl-wrap"><table class="swsctbl"><thead><tr><th class="l">시나리오</th><th class="l">목표</th><th>매수가</th><th>총취득</th><th>필요대출</th><th>부족액</th><th>월상환</th></tr></thead><tbody>';
-    for(var i=0;i<S.length;i++){ var sc=S[i], sm=scenSummary(sc,avail);
-      html+='<tr><td class="l"><div class="nmcell"><input value="'+esc(sc.name)+'" onchange="scenRename('+i+',this.value)" /><button class="xb" onclick="scenDel('+i+')" aria-label="삭제">✕</button></div></td>'+
-        '<td class="l">'+(sc.target&&sc.target.n?esc(sc.target.n)+' '+sc.target.area+'㎡':'직접입력')+'</td>'+
-        '<td>'+gapE1(sc.buyPrice)+'억</td><td>'+sm.total+'억</td><td>'+sm.need+'억</td>'+
-        '<td class="'+(i===bestShort?'best ':'')+(sm.short<=0?'okmark':'')+'">'+(sm.short>0?sm.short+'억':'충족')+'</td>'+
-        '<td class="'+(i===bestPmt?'best':'')+'">'+(sm.pmt>0?Math.round(sm.pmt).toLocaleString()+'만':'-')+'</td></tr>';
-    }
-    html+='</tbody></table></div><div class="swgwarn">ⓘ 최저 부족액·최저 월상환 셀을 강조했습니다. 모든 수치는 ③과 동일한 입력 기반 추정이며, 가용자금은 전 시나리오 공통(내 자산)입니다. 수치를 바꾸려면 ③에서 조정 후 다시 저장하세요.</div>';
-    box.innerHTML=html;
-  }
-  function scenSave(){
-    var f=SW.fund;
-    if(!(f.buyPrice>0)){ SW._noscen=true; renderScen(); return; }
-    var tn=null; if(f.targetKey){ for(var i=0;i<SW.gap.targets.length;i++){ var t=SW.gap.targets[i]; if(t.key===f.targetKey && t.area===f.targetArea){ tn=t.n; break; } } }
-    SW.scenarios.push({ id:"s"+Date.now(), name:(tn||("시나리오 "+(SW.scenarios.length+1))),
-      target:f.targetKey?{key:f.targetKey,area:f.targetArea,n:tn}:null,
-      buyPrice:f.buyPrice,acqTax:f.acqTax,brokerage:f.brokerage,registry:f.registry,etc:f.etc,newLoan:f.newLoan,rate:f.rate,years:f.years });
-    SW._noscen=false; saveSwitch(); renderScen();
-  }
-  function scenDel(i){ SW.scenarios.splice(i,1); saveSwitch(); renderScen(); }
-  function scenRename(i,v){ if(SW.scenarios[i]){ SW.scenarios[i].name=(v||"").trim()||SW.scenarios[i].name; saveSwitch(); renderScen(); } }
-
-  // ===== 🔁 갈아타기 — M06 가격 모니터링 (로컬 기준선 재방문 변동·외부 전송 없음) =====
-  function monKey(k,a){ return k+"|"+a; }
-  function monUnion(){ var seen={}, out=[];
-    function add(k,a,n){ var id=monKey(k,a); if(seen[id]) return; seen[id]=1; out.push({key:k,area:a,n:n}); }
-    var b=SW.gap.base; if(b&&b.key) add(b.key,b.area,b.n);
-    for(var j=0;j<SW.gap.targets.length;j++){ var t=SW.gap.targets[j]; add(t.key,t.area,t.n); }
-    return out;
-  }
-  function monDelta(base, cur){ if(!base) return null; return { dc:gapE1((cur.c-base.c)/100), dm:gapE1((cur.m-base.m)/100), newHigh: cur.m>base.m }; }
-  function monFmtDate(ts){ if(!ts) return "기준선 설정됨"; var d=new Date(ts); return d.getFullYear()+"-"+("0"+(d.getMonth()+1)).slice(-2)+"-"+("0"+d.getDate()).slice(-2); }
-  function renderMon(){
-    renderDash();
-    var box=document.getElementById("swMon"); if(!box) return;
-    var list=monUnion(), M=SW.mon, changed=false;
-    for(var i=0;i<list.length;i++){ var c=list[i], r=rowByKeyArea(c.key,c.area); if(!r) continue; var id=monKey(c.key,c.area); if(!M.baselines[id]){ M.baselines[id]={c:r.c,m:r.m,ts:Date.now()}; changed=true; } }
-    if(changed) saveSwitch();
-    if(!list.length){ box.innerHTML='<div class="swscempty">② 격차에서 <b>기준 단지</b>를 고르거나 <b>목표 단지</b>를 담으면<br>가격 변동을 모니터링합니다.</div>'; return; }
-    var html='<div class="swmonbar"><span>마지막 확인 <b>'+monFmtDate(M.lastCheck)+'</b></span><button onclick="monCheck()">지금 확인함(기준선 갱신)</button></div>';
-    for(var i=0;i<list.length;i++){ var c=list[i], r=rowByKeyArea(c.key,c.area), id=monKey(c.key,c.area), base=M.baselines[id];
-      html+='<div class="swmoncard"><div class="mn">'+esc(c.n)+' <span class="mpy">'+c.area+'㎡</span></div>';
-      if(!r){ html+='<div class="swgwarn">현재 데이터를 찾지 못했습니다.</div></div>'; continue; }
-      var d=monDelta(base,{c:r.c,m:r.m});
-      html+='<div class="mrow">현재중위 <b>'+gapE1(r.c/100)+'억</b> '+(d? (d.dc>0?'<span class="up">▲ +'+d.dc+'억</span>':(d.dc<0?'<span class="dn">▼ '+d.dc+'억</span>':'<span class="flat">변동 없음</span>')) : '')+'</div>';
-      html+='<div class="mrow">전고점 '+gapE1(r.m/100)+'억'+(d && d.newHigh?' <span class="up">🔺 신고가 갱신 +'+d.dm+'억</span>':'')+'</div></div>';
-    }
-    html+='<div class="swgwarn">ⓘ \'마지막 확인\' 대비 변동입니다. 실거래 데이터는 매일 07시 국토부 공개분으로 갱신되며, 모든 기준은 이 기기에만 저장됩니다.</div>';
-    box.innerHTML=html;
-  }
-  function monCheck(){ var list=monUnion(); for(var i=0;i<list.length;i++){ var c=list[i], r=rowByKeyArea(c.key,c.area); if(!r) continue; SW.mon.baselines[monKey(c.key,c.area)]={c:r.c,m:r.m,ts:Date.now()}; } SW.mon.lastCheck=Date.now(); saveSwitch(); renderMon(); }
-
-  // ===== 🔁 갈아타기 — M07 종합 평가 (투명 가중치 점수·공개 지표만·D8) =====
-  function clampN(x,lo,hi){ return x<lo?lo:(x>hi?hi:x); }
-  function sGap(pct){ return pct==null?null:gapE1(clampN(100-pct,0,100)); }
-  function sRecov(recov){ return gapE1(clampN(100-recov,0,100)); }
-  function sFund(avail,newLoan,refEok){ return refEok>0? gapE1(clampN((avail+newLoan)/refEok*100,0,100)) : null; }
-  function sLiq(d){ return gapE1(clampN((d||0)/5,0,100)); }
-  function sHh(h){ return gapE1(clampN((h||0)/20,0,100)); }
-  function evalComposite(scores,w){ var num=0,den=0; for(var k in w){ if(scores[k]==null) continue; num+=scores[k]*w[k]; den+=w[k]; } return den>0? gapE1(num/den):null; }
-  function evW(k,label,val){ return '<label>'+label+'<input type="number" min="0" step="5" value="'+val+'" onchange="evalSetW(\''+k+'\',this.value)" /></label>'; }
-  function evalSetW(k,v){ var n=parseFloat(v); SW.eval.weights[k]=(isNaN(n)||n<0)?0:n; saveSwitch(); renderEval(); }
-  function evalCards(){
-    var W=SW.eval.weights, T=SW.gap.targets;
-    var base=SW.gap.base, baseRow=(base&&base.key)? rowByKeyArea(base.key,base.area):null;
-    var avail=gapE1(switchAvail()), newLoan=SW.fund.newLoan||0, cards=[];
-    for(var i=0;i<T.length;i++){ var tg=T[i], r=rowByKeyArea(tg.key,tg.area); if(!r) continue;
-      var pct=null; if(baseRow){ var gs=gapSeriesCalc(baseRow,r); if(gs) pct=gapPct(gapAbs(baseRow.c,r.c), gs.gap); }
-      var sc={ gap:sGap(pct), recov:sRecov(recovPctRow(r)), fund:sFund(avail,newLoan,r.c/100), liq:sLiq(r.d), hh:sHh(r.h) };
-      cards.push({ tg:tg, sc:sc, total:(function(x){ return x==null?-1:x; })(evalComposite(sc,W)) });
-    }
-    cards.sort(function(a,b){ return b.total-a.total; });
-    return cards;
-  }
-  function renderEval(){
-    renderDash();
-    var box=document.getElementById("swEval"); if(!box) return;
-    var W=SW.eval.weights, T=SW.gap.targets;
-    var html='<div class="swevw">'+evW("gap","저렴도",W.gap)+evW("recov","회복여력",W.recov)+evW("fund","자금적합",W.fund)+evW("liq","환금성",W.liq)+evW("hh","규모",W.hh)+'</div>';
-    if(!T.length){ html+='<div class="swscempty">① 갈아탈 곳·② 격차에서 <b>목표 단지</b>를 담으면<br>공개 지표로 종합 평가를 계산합니다.</div>'; box.innerHTML=html; return; }
-    var labels={gap:"저렴도",recov:"회복여력",fund:"자금적합",liq:"환금성",hh:"규모"}, cards=evalCards();
-    for(var i=0;i<cards.length;i++){ var c=cards[i];
-      html+='<div class="sweval-card"><div class="top"><div><span class="nm">'+esc(c.tg.n)+'</span><span class="npy">'+c.tg.area+'㎡</span></div><div class="score">'+(c.total>=0?Math.round(c.total):'—')+'<small> 점</small></div></div><div class="sweval-bars">';
-      ["gap","recov","fund","liq","hh"].forEach(function(k){ var v=c.sc[k];
-        html+='<div class="sweval-bar'+(v==null?' na':'')+'"><span class="lb">'+labels[k]+'</span><span class="tr">'+(v==null?'':'<span class="fl" style="width:'+v+'%"></span>')+'</span><span class="vv">'+(v==null?'해당없음':Math.round(v))+'</span></div>';
-      });
-      html+='</div></div>';
-    }
-    html+='<div class="swgwarn">ⓘ 종합 = Σ(점수×가중)/Σ(가중). 저렴도=100−격차백분위 · 회복여력=100−전고점대비 · 자금적합=(가용+대출)÷참고가 · 환금성=누적거래÷5 · 규모=세대÷20 (각 0~100). 공개 지표의 단순 가중 평균이며 <b>투자 권유가 아닙니다</b>. 저렴도는 ② 격차 기준(내 집) 단지가 있어야 계산됩니다.</div>';
-    box.innerHTML=html;
-  }
-
-  // ===== 🔁 갈아타기 — M08 통합 대시보드 (M01~M07 읽기전용 요약·신규 저장 없음) =====
-  function dashMonCounts(){ var list=monUnion(), up=0, dn=0; for(var i=0;i<list.length;i++){ var c=list[i], r=rowByKeyArea(c.key,c.area); if(!r) continue; var d=monDelta(SW.mon.baselines[monKey(c.key,c.area)],{c:r.c,m:r.m}); if(d){ if(d.dc>0) up++; else if(d.dc<0) dn++; } } return {up:up,dn:dn}; }
-  function dashTile(k,v,sub){ return '<div class="swdt"><div class="v">'+v+'</div><div class="k">'+k+'</div><div class="s">'+sub+'</div></div>'; }
-  function renderDash(){
-    var box=document.getElementById("swDash"); if(!box) return;
-    if(!((SW.gap.base&&SW.gap.base.key) || SW.gap.targets.length)){ box.innerHTML='<div class="swdash-start">① 갈아탈 단지를 고르거나 금액대를 정하면, 필요 금액·격차·자금·종합순위를 한눈에 보여드립니다.</div>'; return; }
-    var avail=gapE1(switchAvail()), nT=SW.gap.targets.length, f=SW.fund;
-    var cards=evalCards(), top=(cards.length && cards[0].total>=0)? cards[0]:null;
-    var mc=dashMonCounts(), fundLine="";
-    if(f.buyPrice>0){ var total=totalCost(f.buyPrice,f.acqTax,f.brokerage,f.registry,f.etc); var sh=shortfall(total,avail,f.newLoan); fundLine = (avail>0||f.newLoan>0)? (sh>0? ("부족 "+sh+"억") : "충족") : ("필요 "+gapE1(total)+"억"); }
-    var needs=SW.gap.targets.map(function(t){ var r=rowByKeyArea(t.key,t.area); return r?gapE1(r.c/100):null; }).filter(function(x){ return x!=null; });
-    var needTile = needs.length? dashTile("필요 금액", (Math.min.apply(null,needs)===Math.max.apply(null,needs)? Math.min.apply(null,needs)+"억" : Math.min.apply(null,needs)+"~"+Math.max.apply(null,needs)+"억"), "현재 중위") : "";
-    var html='<div class="swdash">'+
-      needTile+
-      dashTile("목표 단지", nT+"곳", "M02")+
-      (fundLine? dashTile("자금 상태", fundLine, "M03") : "")+
-      (top? dashTile("종합 1위", esc(top.tg.n), Math.round(top.total)+"점 · M07") : "")+
-      dashTile("가격 변동", "▲"+mc.up+" ▼"+mc.dn, "확인 후")+
-      '</div><div class="swgwarn">ⓘ 아래 ①~⑦ 단계의 요약입니다. 이 기기 기준·입력 기반 추정이며 투자 권유가 아닙니다.</div>';
-    box.innerHTML=html;
-  }
-
-  // ===== 🔁 갈아타기 — M11 실행 관리 (체크리스트·일정·기기 로컬·자동 생성 없음) =====
-  function planParseD(s){ if(!s||!/^\d{4}-\d{2}-\d{2}$/.test(s)) return null; var p=s.split("-"); return Date.UTC(+p[0],+p[1]-1,+p[2],12,0,0); }
-  function planDiff(a,b){ var da=planParseD(a), db=planParseD(b); if(da==null||db==null) return null; return Math.round((db-da)/86400000); }
-  function planTodayStr(){ var d=new Date(); return d.getFullYear()+"-"+("0"+(d.getMonth()+1)).slice(-2)+"-"+("0"+d.getDate()).slice(-2); }
-  function renderPlan(){
-    var box=document.getElementById("swPlan"); if(!box) return;
-    var P=SW.plan, steps=P.steps, done=0;
-    for(var i=0;i<steps.length;i++) if(steps[i].done) done++;
-    var pct=steps.length? Math.round(done/steps.length*100):0, today=planTodayStr();
-    var html='<div class="swpl-prog">진행률 '+done+'/'+steps.length+' ('+pct+'%)</div><div class="swpl-bar"><span class="fl" style="width:'+pct+'%"></span></div>';
-    var gap=planDiff(P.sellDate,P.buyDate);
-    html+='<div class="swpl-key"><span>핵심 타이밍</span> 매도 잔금 <input type="date" value="'+(P.sellDate||"")+'" onchange="planSetKey(\'sellDate\',this.value)" /> 매수 잔금 <input type="date" value="'+(P.buyDate||"")+'" onchange="planSetKey(\'buyDate\',this.value)" />'+(gap!=null?' <span class="gap">→ 간격 '+Math.abs(gap)+'일'+(gap<0?' (매도가 나중)':'')+'</span>':'')+'</div>';
-    for(var i=0;i<steps.length;i++){ var s=steps[i], dd=planDiff(today,s.date), ddtxt='—', ddcls='';
-      if(s.done){ ddtxt='완료'; ddcls='ok'; }
-      else if(dd!=null){ if(dd<0){ ddtxt='D+'+(-dd); ddcls='over'; } else if(dd===0){ ddtxt='D-day'; ddcls='soon'; } else { ddtxt='D-'+dd; ddcls=(dd<=3?'soon':''); } }
-      html+='<div class="swplcard'+(s.done?' done':'')+'"><input type="checkbox" class="ck" '+(s.done?'checked':'')+' onchange="planToggle('+i+')" /><div class="bd"><input class="lbin" value="'+esc(s.label)+'" onchange="planSet('+i+',\'label\',this.value)" /><div class="fields"><input type="date" value="'+(s.date||"")+'" onchange="planSet('+i+',\'date\',this.value)" /><input class="note" placeholder="메모" value="'+esc(s.note||"")+'" onchange="planSet('+i+',\'note\',this.value)" /></div></div><span class="dd '+ddcls+'">'+ddtxt+'</span><button class="xb" onclick="planDel('+i+')" aria-label="삭제">✕</button></div>';
-    }
-    html+='<button class="swpladd" onclick="planAdd()">+ 단계 추가</button><div class="swgwarn">ⓘ 직접 관리하는 체크리스트·일정 메모입니다. 세금·날짜를 자동 계산하지 않으며 미래를 단정하지 않습니다. 이 기기에만 저장됩니다.</div>';
-    box.innerHTML=html;
-  }
-  function planToggle(i){ if(SW.plan.steps[i]){ SW.plan.steps[i].done=!SW.plan.steps[i].done; saveSwitch(); renderPlan(); } }
-  function planSet(i,k,v){ if(SW.plan.steps[i]){ SW.plan.steps[i][k]=(k==="label"?((v||"").trim()||SW.plan.steps[i].label):v); saveSwitch(); renderPlan(); } }
-  function planSetKey(k,v){ SW.plan[k]=v; saveSwitch(); renderPlan(); }
-  function planDel(i){ SW.plan.steps.splice(i,1); saveSwitch(); renderPlan(); }
-  function planAdd(){ SW.plan.steps.push({ id:"p"+Date.now(), label:"새 단계", done:false, date:"", note:"" }); saveSwitch(); renderPlan(); }
-
-  // ===== 🔁 갈아타기 — M09 ②→③ 임장플러스 연계 (URL 딥링크·국토부 식별자만 전달) =====
-  var IMJANG_URL="https://joseph-doran.github.io/imjangplus/";
-  function buildImportLink(targets){ var arr=targets.map(function(t){ return { k:t.key, n:t.n, g:t.r, u:t.u }; }); return IMJANG_URL+"?imp="+encodeURIComponent(JSON.stringify(arr)); }
-  function renderLink(){
-    var box=document.getElementById("swLink"); if(!box) return;
-    var T=SW.gap.targets;
-    if(!T.length){ box.innerHTML='<div class="swscempty">① 갈아탈 곳·② 격차에서 <b>목표 단지</b>를 담으면<br>임장플러스로 보낼 수 있어요.</div>'; return; }
-    var html='<button class="swlinkbtn" onclick="sendToImjang()">🔖 목표 단지 '+T.length+'곳 임장플러스로 보내기</button>'+
-      '<div class="swlinklist">'+T.map(function(t){ return '<span class="swlinkchip">'+esc(t.n)+'</span>'; }).join('')+'</div>'+
-      '<div class="swgwarn">ⓘ 새 탭에서 임장플러스가 열리고 \'가볼 단지\'에 담깁니다(로그인 시 기기 간 동기화). 국토부 단지 식별자만 전달하며 개인 금융/자산 정보는 보내지 않습니다.</div>';
-    box.innerHTML=html;
-  }
-  function sendToImjang(){ var T=SW.gap.targets; if(!T.length) return; window.open(buildImportLink(T),"_blank","noopener"); }
-
-  // ===== 🔁 갈아타기 — M10 요약 리포트 (비AI·인쇄용·M01~M08 재사용·신규 저장 없음) =====
-  function reportDate(ts){ var d=new Date(ts); return d.getFullYear()+"-"+("0"+(d.getMonth()+1)).slice(-2)+"-"+("0"+d.getDate()).slice(-2); }
-  function reportModel(){
-    var avail=gapE1(switchAvail());
-    var ownFund=gapE1((SW.fund&&SW.fund.ownFund)||0);
-    var needs=SW.gap.targets.map(function(t){ var r=rowByKeyArea(t.key,t.area); return r?gapE1(r.c/100):null; }).filter(function(x){ return x!=null; });
-    var need={ min:(needs.length?Math.min.apply(null,needs):null), max:(needs.length?Math.max.apply(null,needs):null) };
-    var base=SW.gap.base, baseRow=(base&&base.key)? rowByKeyArea(base.key,base.area):null;
-    var targets=SW.gap.targets.map(function(t){ var r=rowByKeyArea(t.key,t.area), ab=null, rt=null; if(baseRow&&r){ ab=gapAbs(baseRow.c,r.c); rt=gapRatio(baseRow.c,r.c); } return { n:t.n, area:t.area, cur:(r?gapE1(r.c/100):null), gap:ab, ratio:rt }; });
-    var f=SW.fund, fund=null;
-    if(f.buyPrice>0){ var total=totalCost(f.buyPrice,f.acqTax,f.brokerage,f.registry,f.etc), need=newLoanNeed(total,avail), sh=shortfall(total,avail,f.newLoan), borrow=Math.min(f.newLoan,need); if(borrow<0) borrow=0;
-      var tn=null; if(f.targetKey){ for(var i=0;i<SW.gap.targets.length;i++){ var t=SW.gap.targets[i]; if(t.key===f.targetKey&&t.area===f.targetArea){ tn=t.n; break; } } }
-      fund={ target:tn, total:gapE1(total), need:need, status:(sh>0?("부족 "+sh+"억"):"충족"), pmt:pmtMan(borrow,f.rate,f.years) }; }
-    var cards=evalCards().filter(function(c){ return c.total>=0; }).map(function(c){ return { n:c.tg.n, area:c.tg.area, total:Math.round(c.total) }; });
-    var steps=SW.plan.steps, done=0; for(var i=0;i<steps.length;i++) if(steps[i].done) done++;
-    var gd=planDiff(SW.plan.sellDate,SW.plan.buyDate);
-    return { date:reportDate(Date.now()), avail:avail, ownFund:ownFund, need:need, baseName:(baseRow?(base.n||baseRow.n):null), targets:targets, fund:fund, cards:cards, plan:{ done:done, total:steps.length, pct:(steps.length?Math.round(done/steps.length*100):0), gapDays:(gd!=null?Math.abs(gd):null) } };
-  }
-  function repEok(e){ return (e==null?'-':e+'억'); }
-  function reportInnerHtml(M){
-    var h='<h2>갈아타기 요약 리포트</h2><p class="sub">생성일 '+M.date+' · 국토부 공개 실거래 기반 · 입력 기반 추정 · 투자 권유 아님</p>';
-    h+='<h3>필요 금액</h3><p>'+(M.need.min!=null? ('갈아탈 후보 '+(M.need.min===M.need.max? ('약 '+M.need.min+'억') : (M.need.min+'~'+M.need.max+'억'))+' <span style="color:#6b7280">(현재 중위 실거래·취득비용 별도)</span>') : '후보 미선택')+'</p>';
-    if(M.ownFund>0) h+='<p>보유 자기자본(입력): <b>'+M.ownFund+'억</b></p>';
-    if(M.baseName) h+='<p>비교 기준(내 집): <b>'+esc(M.baseName)+'</b></p>';
-    h+='<h3>목표 비교</h3>';
-    if(M.targets.length) h+='<table><tr><th>단지</th><th>현재중위</th><th>현재격차</th><th>비율</th></tr>'+M.targets.map(function(t){ return '<tr><td>'+esc(t.n)+' '+t.area+'㎡</td><td>'+repEok(t.cur)+'</td><td>'+(t.gap==null?'-':((t.gap>=0?'+':'')+t.gap+'억'))+'</td><td>'+(t.ratio==null?'-':t.ratio+'배')+'</td></tr>'; }).join('')+'</table>';
-    else h+='<p>목표 단지 없음</p>';
-    if(M.fund) h+='<h3>자금 계획</h3><p>'+(M.fund.target?esc(M.fund.target)+' · ':'')+'총취득 '+M.fund.total+'억 · 필요대출 '+M.fund.need+'억 · <b>'+M.fund.status+'</b> · 월상환 약 '+Math.round(M.fund.pmt).toLocaleString()+'만</p>';
-    if(M.cards.length) h+='<h3>종합 순위</h3><ol>'+M.cards.map(function(c){ return '<li>'+esc(c.n)+' '+c.area+'㎡ — '+c.total+'점</li>'; }).join('')+'</ol>';
-    h+='<h3>실행</h3><p>진행률 '+M.plan.done+'/'+M.plan.total+' ('+M.plan.pct+'%)'+(M.plan.gapDays!=null?' · 매도↔매수 잔금 간격 '+M.plan.gapDays+'일':'')+'</p>';
-    h+='<p class="foot">ⓘ 이 기기 데이터만 사용 · AI 생성 아님 · 미래 단정 아님</p>';
+    if(showGu) h+='<select onchange="swRegSet(\'gu\',this.value)"><option value="">구</option>'+gus.map(function(g){ return '<option'+(SW.regGu===g?' selected':'')+'>'+g+'</option>'; }).join('')+'</select>';
     return h;
   }
-  function buildReportHtml(M){
-    return '<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>갈아타기 요약 리포트</title><style>'+
-      'body{font-family:system-ui,"Malgun Gothic",sans-serif;max-width:720px;margin:0 auto;padding:24px;color:#18212E;line-height:1.6}'+
-      'h2{margin:0 0 2px}h3{margin:18px 0 6px;border-bottom:2px solid #3E5676;padding-bottom:3px;font-size:15px}'+
-      '.sub{color:#6f6456;font-size:12px;margin:0 0 10px}table{border-collapse:collapse;width:100%;font-size:13px}'+
-      'th,td{border:1px solid #ddd;padding:6px 8px;text-align:left}th{background:#f4f2ee}ul,ol{margin:4px 0;padding-left:20px}'+
-      '.foot{color:#6f6456;font-size:11px;margin-top:16px}.pbtn{margin:0 0 16px;padding:10px 16px;border:none;border-radius:8px;background:#3E5676;color:#fff;font-weight:700;cursor:pointer}'+
-      '@media print{.pbtn{display:none}}</style></head><body><button class="pbtn" onclick="window.print()">🖨 인쇄 / PDF 저장</button>'+reportInnerHtml(M)+'</body></html>';
-  }
-  function openReport(){ var w=window.open("","_blank"); if(!w){ alert("팝업이 차단되어 리포트를 열 수 없습니다. 팝업 허용 후 다시 시도하세요."); return; } w.document.open(); w.document.write(buildReportHtml(reportModel())); w.document.close(); }
-  function renderReport(){
-    var box=document.getElementById("swReport"); if(!box) return;
-    if(!((SW.gap.base&&SW.gap.base.key) || SW.gap.targets.length)){ box.innerHTML='<div class="swscempty">① 갈아탈 단지를 고르면 요약 리포트를 만들 수 있어요.</div>'; return; }
-    box.innerHTML='<button class="swlinkbtn" onclick="openReport()">📄 갈아타기 요약 리포트 열기 (인쇄/PDF)</button><div class="swrep-prev">'+reportInnerHtml(reportModel())+'</div>';
+
+  // ② 평형 토글
+  function swAreaSet(a){ SW.area=(+a===84?84:59); saveSwitch(); swRender(); }
+  function areaBand(){ return SW.area===84? [80,88] : [55,63]; }
+
+  // ③ 예산 듀얼 슬라이더 (억)
+  var BMAX=60, BSTEP=1;
+  function bMinV(){ return SW.bMin||0; }
+  function bMaxV(){ return (SW.bMax>0? Math.min(SW.bMax,BMAX) : BMAX); }
+  function budgetHtml(){ var lo=bMinV(), hi=bMaxV(), lp=lo/BMAX*100, hp=hi/BMAX*100;
+    return '<div class="swfdh">예산 <b>'+lo+'억 ~ '+hi+'억'+(hi>=BMAX?'+':'')+'</b></div>'+
+      '<div class="swfdtrack"><div class="swfdrail"></div><div class="swfdfill" style="left:'+lp+'%;width:'+(hp-lp)+'%"></div>'+
+      '<input type="range" class="swfdmin" min="0" max="'+BMAX+'" step="'+BSTEP+'" value="'+lo+'" oninput="budgetSet()">'+
+      '<input type="range" class="swfdmax" min="0" max="'+BMAX+'" step="'+BSTEP+'" value="'+hi+'" oninput="budgetSet()"></div>'; }
+  function budgetSet(){ var w=document.getElementById("swfBudget"); if(!w) return;
+    var mn=+w.querySelector('.swfdmin').value, mx=+w.querySelector('.swfdmax').value; if(mn>mx){ var t=mn; mn=mx; mx=t; }
+    SW.bMin=mn; SW.bMax=(mx>=BMAX?0:mx); saveSwitch();
+    var lp=mn/BMAX*100, hp=mx/BMAX*100;
+    w.querySelector('.swfdh').innerHTML='예산 <b>'+mn+'억 ~ '+mx+'억'+(mx>=BMAX?'+':'')+'</b>';
+    var f=w.querySelector('.swfdfill'); if(f){ f.style.left=lp+'%'; f.style.width=(hp-lp)+'%'; }
+    swResultsOnly();
   }
 
-  // ===== ⑪ 갈아타기 백테스트(사후 회고) — 공개 중위 실거래 추이 대조만, ① 비공개 전략/급지/스코어 미사용 =====
-  var BTSEL=0;
-  function btRows(gs){ var n=gs.years.length, bNow=gs.base[n-1], tNow=gs.tgt[n-1], out=[];
-    for(var i=0;i<n-1;i++){ out.push({ year:gs.years[i], baseUp:gapE1(bNow-gs.base[i]), tgtUp:gapE1(tNow-gs.tgt[i]), edge:gapE1((tNow-gs.tgt[i])-(bNow-gs.base[i])) }); }
-    return out;
+  // 지역별 대장·후보 (ROWS 1패스). 84㎡ 대장은 ladder.champ로 대체(급지 사다리 탭과 일관)
+  function swCompute(){
+    var band=areaBand(), lo=band[0], hi=band[1], per={};
+    for(var i=0;i<ROWS.length;i++){ var r=ROWS[i]; if(r.a<lo||r.a>hi) continue; var e=r.c/100;
+      var o=per[r.r]||(per[r.r]={daeN:"",daeE:0,list:[]});
+      if(e>o.daeE){ o.daeE=e; o.daeN=r.n; }
+      o.list.push({n:r.n,u:r.u,e:e,i:i}); }
+    if(SW.area===84){ for(var j=0;j<LADDER.length;j++){ var L=LADDER[j]; if(per[L.region] && L.champ && L.champ.price){ per[L.region].daeN=L.champ.name; per[L.region].daeE=L.champ.price/1e8; } } }
+    return per;
   }
-  window.btSet=function(i){ BTSEL=+i||0; renderBt(); };
-  function renderBt(){
-    var box=document.getElementById("swBt"); if(!box) return;
-    var base=SW.gap.base, baseRow=(base&&base.key)? rowByKeyArea(base.key, base.area):null;
-    if(!baseRow){ box.innerHTML='<div class="swscempty">② 격차 트래커에서 <b>기준(내 집) 단지</b>를 먼저 선택하면 과거 갈아타기를 되돌아볼 수 있어요.</div>'; return; }
-    var T=SW.gap.targets;
-    if(!T.length){ box.innerHTML='<div class="swscempty">② 격차 트래커에서 <b>목표 단지</b>를 추가하면 백테스트가 표시됩니다.</div>'; return; }
-    if(BTSEL>=T.length) BTSEL=0;
-    var tg=T[BTSEL], tr=rowByKeyArea(tg.key, tg.area);
-    var html='<div class="swgbase"><span>기준(내 집)</span> <b>'+esc(base.n||baseRow.n)+' '+base.area+'㎡</b></div>';
-    html+='<div class="swgbase"><span>목표</span><select onchange="btSet(this.value)">'+
-      T.map(function(t,i){ return '<option value="'+i+'"'+(i===BTSEL?' selected':'')+'>'+esc(t.n)+' '+t.area+'㎡</option>'; }).join('')+'</select></div>';
-    var gs=tr? gapSeriesCalc(baseRow,tr):null;
-    if(!gs || gs.years.length<2){ box.innerHTML=html+'<div class="swgwarn">두 단지가 함께 거래된 연도가 2개 미만이라 추이를 대조할 수 없습니다.</div>'; return; }
-    var rows=btRows(gs), now=gs.years[gs.years.length-1];
-    var th='padding:7px 8px;text-align:right;font-weight:600;border-bottom:1px solid var(--line,#e5e7eb);font-size:13px;color:var(--muted,#6b7280)';
-    var td='padding:7px 8px;text-align:right;font-size:14px;border-bottom:1px solid var(--line,#f0f1f3)';
-    html+='<div style="overflow-x:auto;margin-top:8px"><table style="border-collapse:collapse;width:100%;min-width:360px">'+
-      '<thead><tr><th style="'+th.replace("text-align:right","text-align:left")+'">갈아탄 시점</th><th style="'+th+'">내집 상승</th><th style="'+th+'">목표 상승</th><th style="'+th+'">상대 이득</th></tr></thead><tbody>';
-    var best=null;
-    rows.forEach(function(r){
-      if(best===null || r.edge>best.edge) best=r;
-      var col=r.edge>0?'var(--up,#dc2626)':(r.edge<0?'var(--dn,#2563eb)':'inherit');
-      var mark=r.edge>0?' ▲':(r.edge<0?' ▼':'');
-      html+='<tr><td style="'+td.replace("text-align:right","text-align:left")+'">'+r.year+'년</td>'+
-        '<td style="'+td+'">'+(r.baseUp>=0?'+':'')+r.baseUp+'억</td>'+
-        '<td style="'+td+'">'+(r.tgtUp>=0?'+':'')+r.tgtUp+'억</td>'+
-        '<td style="'+td+';color:'+col+';font-weight:600">'+(r.edge>=0?'+':'')+r.edge+'억'+mark+'</td></tr>';
-    });
-    html+='</tbody></table></div>';
-    if(best){ var verdict=best.edge>0?('사후적으로 <b style="color:var(--up,#dc2626)">+'+best.edge+'억 유리</b>했던 것으로 보입니다'):(best.edge<0?('사후적으로 <b style="color:var(--dn,#2563eb)">'+best.edge+'억 불리</b>했던 것으로 보입니다'):'내 집 보유와 큰 차이가 없었습니다');
-      html+='<div class="swgp" style="margin-top:8px"><b>'+best.year+'년</b>에 '+esc(tg.n)+'(으)로 갈아탔다면 '+now+'년 기준 '+verdict+'.</div>'; }
-    html+='<div class="swgnote" style="margin-top:6px;font-size:12px;color:var(--muted,#6b7280)">ⓘ 연도별 중위 실거래 추이 대조(사후 회고)이며, 투자 수익률·미래 예측이 아닙니다. ①의 비공개 전략·급지·저평가 스코어는 사용하지 않습니다.</div>';
-    box.innerHTML=html;
-  }
+  function ladderIdx(reg){ for(var i=0;i<LADDER.length;i++){ if(LADDER[i].region===reg) return i; } return -1; }
 
-  // ===== 🔁 갈아타기 — 단계 위저드(다음/뒤로·현재 단계/입력 기기 로컬 유지) =====
-  function swStepRender(){ renderSwitch(); renderGap(); renderFund(); renderScen(); renderMon(); renderEval(); renderPlan(); renderLink(); renderReport(); renderBt(); }
-  var SW_STEP_LS="sise.switch.step", swStep=0, swSteps=[];
-  function swWizInit(){
-    var panel=document.querySelector('.panel[data-tab="switch"]'); if(!panel) return;
-    swSteps=[].slice.call(panel.querySelectorAll('.swgsec')); if(!swSteps.length) return;
-    swStep=Math.min(Math.max(0, parseInt(localStorage.getItem(SW_STEP_LS),10)||0), swSteps.length-1);
-    var dash=document.getElementById("swDash"); if(dash) dash.style.display="none";
-    if(!document.getElementById("swWiz")){
-      var nav=document.createElement("div"); nav.id="swWiz"; panel.insertBefore(nav, swSteps[0]);
-      var last=swSteps[swSteps.length-1], bot=document.createElement("div"); bot.id="swWizBot";
-      last.parentNode.insertBefore(bot, last.nextSibling);
+  function swRender(){
+    var reg=document.getElementById("swfReg"); if(reg) reg.innerHTML=regSelectHtml();
+    var seg=document.getElementById("swfArea"); if(seg){ Array.prototype.forEach.call(seg.querySelectorAll("button"), function(b){ b.classList.toggle("on", +b.dataset.a===SW.area); b.onclick=function(){ swAreaSet(+b.dataset.a); }; }); }
+    var bud=document.getElementById("swfBudget"); if(bud) bud.innerHTML=budgetHtml();
+    swResultsOnly();
+  }
+  function swResultsOnly(){ var curKey=resolveRegionKey(); swRenderResult(curKey, curKey?ladderIdx(curKey):-1); }
+
+  function swRenderResult(curKey,curIdx){
+    var box=document.getElementById("swfResult"); if(!box) return;
+    var rankEl=document.getElementById("swfRank");
+    if(rankEl) rankEl.textContent = (curKey&&curIdx>=0)? ("현재 "+(curIdx+1)+"번째 급지 / "+LADDER.length) : "";
+    if(!curKey || curIdx<0){ box.innerHTML='<div class="swfempty">① 현 거주지를 <b>구 단위</b>까지 선택하면<br>상위 급지의 갈아타기 후보를 보여드립니다.</div>'; return; }
+    var per=swCompute();
+    var lo=bMinV(), hi=bMaxV(), capped=(hi>=BMAX);
+    var atTop=(curIdx<=0);
+    var targets = atTop ? [LADDER[curIdx]] : LADDER.slice(0,curIdx);
+    var sections=[], nreg=0;
+    for(var g=0; g<targets.length; g++){
+      var reg=targets[g].region, o=per[reg]; if(!o) continue;
+      var cands=o.list.filter(function(c){ return c.e>=lo && (capped || c.e<=hi); });
+      if(!cands.length) continue;
+      cands.sort(function(a,b){ return b.e-a.e; });
+      cands=cands.slice(0,8);
+      var rIdx=ladderIdx(reg), up=curIdx-rIdx;
+      var rows=cands.map(function(c){
+        var pct = o.daeE>0? Math.round(c.e/o.daeE*100) : 0; if(pct>100) pct=100;
+        var dots=Math.max(1,Math.min(5,Math.round(pct/20)));
+        return '<div class="swfrowc" onclick="swGo('+c.i+')"><div class="swfcn">'+esc(c.n)+' <span class="swfcu">'+esc(c.u)+'</span></div>'+
+          '<div class="swfcp">'+won(c.e)+'</div>'+
+          '<div class="swfpct"><span class="swfbar">'+Array(dots+1).join("●")+Array(5-dots+1).join("○")+'</span> 대장 대비 '+pct+'%</div></div>';
+      }).join("");
+      var upTxt = up>0? ('↑'+up+'칸 위') : '현 급지';
+      sections.push('<div class="swfsec"><div class="swfsech"><span class="swfg">📍 '+esc(reg)+'</span>'+
+        '<span class="swfgr">'+(rIdx+1)+'번째 급지 · '+upTxt+'</span></div>'+
+        '<div class="swfdae">👑 대장 '+esc(o.daeN||"-")+' <b>'+won(o.daeE)+'</b></div>'+
+        rows+'</div>');
+      nreg++; if(nreg>=12) break;
     }
-    swWizShow();
+    var head = atTop ? '<div class="swfempty" style="margin-bottom:12px">🏆 이미 <b>최상위 급지</b>에 계십니다. 같은 급지 내 대장 근접 후보를 참고하세요.</div>' : '';
+    if(!sections.length){ box.innerHTML = head + '<div class="swfempty">예산('+lo+'억 ~ '+(capped?(BMAX+'억+'):(hi+'억'))+') 안에서 '+(atTop?'후보가':'상위 급지 후보가')+' 없습니다.<br>예산을 높이거나 평형을 바꿔보세요.</div>'; return; }
+    box.innerHTML = head + sections.join("");
   }
-  function swWizShow(){
-    if(!swSteps.length) return;
-    for(var i=0;i<swSteps.length;i++) swSteps[i].style.display=(i===swStep?"":"none");
-    var total=swSteps.length, cur=swStep+1, pct=Math.round(cur/total*100);
-    var h=swSteps[swStep].querySelector(".swgh"), title=h?h.textContent:("STEP "+cur);
-    var nav=document.getElementById("swWiz");
-    if(nav) nav.innerHTML='<div style="display:flex;justify-content:space-between;align-items:center;margin:2px 0 7px">'+
-        '<span style="font-weight:800;color:var(--accent,#3E5676)">STEP '+cur+' / '+total+'</span>'+
-        '<span style="color:var(--muted,#8a8070);font-size:12px">'+pct+'%</span></div>'+
-      '<div style="height:6px;background:rgba(130,130,130,.16);border-radius:4px;overflow:hidden"><span style="display:block;height:100%;width:'+pct+'%;background:var(--accent,#3E5676)"></span></div>';
-    var bot=document.getElementById("swWizBot");
-    if(bot) bot.innerHTML='<div style="display:flex;justify-content:space-between;gap:10px;margin:16px 0 4px">'+
-      '<button onclick="swWizGo(-1)"'+(swStep===0?' disabled':'')+' style="flex:0 0 auto;padding:11px 18px;border-radius:10px;border:1px solid var(--line,#d9d2c5);background:transparent;color:inherit;font-weight:700;cursor:pointer;opacity:'+(swStep===0?'.4':'1')+'">← 뒤로</button>'+
-      (swStep<total-1
-        ? '<button onclick="swWizGo(1)" style="flex:1;padding:11px 18px;border-radius:10px;border:none;background:var(--accent,#3E5676);color:#fff;font-weight:800;cursor:pointer">다음으로 이동 →</button>'
-        : '<button onclick="swWizGo(0)" style="flex:1;padding:11px 18px;border-radius:10px;border:none;background:#2e7d52;color:#fff;font-weight:800;cursor:pointer">✓ 완료</button>')+
-      '</div>';
-    try{ localStorage.setItem(SW_STEP_LS, String(swStep)); }catch(e){}
-  }
-  function swWizGo(d){ if(!swSteps.length) return; swStep=Math.min(Math.max(0, swStep+(d||0)), swSteps.length-1); swStepRender(); swWizShow(); var n=document.getElementById("swWiz"); if(n){ try{ n.scrollIntoView({block:"start",behavior:"smooth"}); }catch(e){} } }
+  function swGo(i){ var r=ROWS[i]; if(!r) return; cxToReport(r.n); }
 
   // ===== 관심 단지 =====
   var FAVK="sise-fav::"+((session&&session.email)||"anon"); // 계정별 분리 저장
