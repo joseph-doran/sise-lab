@@ -180,6 +180,38 @@
   .swfpin b{color:var(--brand);margin-left:3px}
   .swfpin.dae{background:var(--brand);color:#fff;border-color:var(--brand);z-index:5;font-size:12px}
   .swfpin.dae b{color:#fff}
+  /* 인라인 단지뷰(지도+리포트) — 갈아타기·신고가 공통 */
+  .inlinecx{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:8px 0 2px;padding:10px;background:var(--bg2);border:1px solid var(--line);border-radius:12px;animation:icxin .18s ease}
+  @keyframes icxin{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
+  @media(max-width:560px){.inlinecx{grid-template-columns:1fr}}
+  .icxmap{height:200px;border-radius:10px;overflow:hidden;background:var(--panel);position:relative;border:1px solid var(--line)}
+  .icxmsg{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:var(--mut);font-size:12px;text-align:center}
+  .icxrep{display:flex;flex-direction:column;gap:8px;min-width:0}
+  .icxh{font-size:14px;font-weight:800;color:var(--ink)} .icxh .icxsub{font-size:11px;color:var(--mut);font-weight:600;margin-left:5px}
+  .icxm{display:flex;gap:7px} .icxm span{flex:1;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:6px 7px;display:flex;flex-direction:column;gap:2px;font-size:10.5px;color:var(--mut)} .icxm i{font-style:normal;font-size:14px;font-weight:800;color:var(--ink)}
+  .icxchart{height:68px} .icxchart svg{width:100%;height:100%}
+  .icxmore{align-self:flex-start;border:1px solid var(--line);background:var(--panel);color:var(--brand2);font-weight:700;font-size:12px;padding:6px 11px;border-radius:8px;cursor:pointer}
+  .icxopen{background:rgba(90,123,168,.08)}
+  /* 신고가 드릴다운 */
+  .hrow{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:11px 2px;border-top:1px solid var(--line);cursor:pointer}
+  .hrow .nm{font-weight:700;font-size:14px} .hrow .right{display:flex;align-items:center;gap:8px}
+  .hrow .val{font-weight:800;color:var(--brand)} .hchev{color:var(--mut);font-size:11px;transition:transform .15s} .hrow.on .hchev{transform:rotate(180deg)}
+  .hdanji{background:var(--bg2);border:1px solid var(--line);border-radius:10px;margin:2px 0 6px;overflow:hidden}
+  .hdrow{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:9px 11px;border-top:1px solid var(--line);cursor:pointer}
+  .hdrow:first-child{border-top:0} .hdrow .nm{font-size:13px;font-weight:600} .hdrow .hdu{color:var(--mut);font-size:11px;font-weight:500;margin-left:3px}
+  .hdrow .hdp{font-weight:800;color:var(--ink);font-size:13px} .hdrow .hdpct{color:#9c6b4f;font-size:11px;font-weight:700;margin-left:5px}
+  /* 급지 사다리 — 랭킹 막대 그림 */
+  .ldtier{font-size:11.5px;font-weight:800;color:var(--mut);margin:14px 2px 4px;letter-spacing:.02em}
+  .ldtier:first-child{margin-top:2px}
+  .ldrow{padding:8px 4px;border-radius:9px;cursor:pointer;transition:background .12s}
+  .ldrow:hover{background:var(--bg2)}
+  .ldhead{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:5px}
+  .ldname{font-size:13.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .ldname .ldrk{display:inline-block;min-width:22px;color:var(--brand);font-weight:800;margin-right:3px}
+  .ldname .ldch{color:var(--mut);font-weight:500;font-size:11px;margin-left:5px}
+  .ldval{font-size:13.5px;font-weight:800;color:var(--ink);flex:0 0 auto} .ldval .lds{font-size:10.5px;color:var(--mut);font-weight:600;margin-left:3px}
+  .ldtrack{height:11px;background:var(--bg2);border-radius:6px;overflow:hidden;border:1px solid var(--line)}
+  .ldfill{height:100%;border-radius:6px;background:linear-gradient(90deg,var(--brand) 0%,var(--brand2) 70%,var(--warm) 100%);transition:width .5s ease}
   /* 🔁 갈아타기 — M01 내 집 자산 진단 */
   .swcard{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:13px 14px;margin-bottom:12px}
   .swtop{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
@@ -1015,7 +1047,7 @@
         var pct = o.daeE>0? Math.round(c.e/o.daeE*100) : 0; if(pct>100) pct=100;
         var dots=Math.max(1,Math.min(5,Math.round(pct/20)));
         var cg=geoOf(reg,c.u); if(cg) swfMapData.push({lat:cg[0],lng:cg[1],n:c.n,reg:reg,pct:pct,dae:false});
-        return '<div class="swfrowc" onclick="swGo('+c.i+')"><div class="swfcn">'+esc(c.n)+' <span class="swfcu">'+esc(c.u)+'</span></div>'+
+        return '<div class="swfrowc" onclick="swGo(this,'+c.i+')"><div class="swfcn">'+esc(c.n)+' <span class="swfcu">'+esc(c.u)+'</span></div>'+
           '<div class="swfcp">'+won(c.e)+'</div>'+
           '<div class="swfpct"><span class="swfbar">'+Array(dots+1).join("●")+Array(5-dots+1).join("○")+'</span> 대장 대비 '+pct+'%</div></div>';
       }).join("");
@@ -1031,7 +1063,54 @@
     box.innerHTML = head + sections.join("");
     swfSyncView();
   }
-  function swGo(i){ var r=ROWS[i]; if(!r) return; cxToReport(r.n); }
+  // ===== 인라인 단지뷰(지도+리포트) — 갈아타기·신고가 공통 =====
+  function ensureKakaoG(cb,tries){ tries=tries||0; if(window.kakao&&kakao.maps&&kakao.maps.Map){ cb(true); return; } if(tries>25){ cb(false); return; } setTimeout(function(){ ensureKakaoG(cb,tries+1); },200); }
+  function drawMiniMap(mapId,lat,lng,name){
+    var el=document.getElementById(mapId); if(!el) return;
+    if(!lat){ el.innerHTML='<div class="icxmsg">위치 정보가 없어요</div>'; return; }
+    ensureKakaoG(function(ok){ if(!ok){ el.innerHTML='<div class="icxmsg">지도를 불러오지 못했어요</div>'; return; }
+      el.innerHTML="";
+      var map=new kakao.maps.Map(el,{ center:new kakao.maps.LatLng(lat,lng), level:4 });
+      map.addControl(new kakao.maps.ZoomControl(), kakao.maps.ControlPosition.RIGHT);
+      var d=document.createElement("div"); d.className="swfpin dae"; d.innerHTML=esc(name);
+      new kakao.maps.CustomOverlay({ position:new kakao.maps.LatLng(lat,lng), content:d, xAnchor:.5, yAnchor:1, map:map });
+      setTimeout(function(){ try{ map.relayout(); map.setCenter(new kakao.maps.LatLng(lat,lng)); }catch(e){} },60);
+    });
+  }
+  function inlineRepHTML(name,region,umd){
+    var rows=[]; for(var i=0;i<ROWS.length;i++){ var r=ROWS[i]; if(r.r===region&&r.u===umd&&r.n===name) rows.push(r); }
+    if(!rows.length) return '<div class="icxmsg" style="position:static;padding:18px 0">실거래 리포트가 아직 없어요.</div>';
+    var t=rows.map(function(r){ return [r.a,r.y0].concat(r.s); });
+    var rs=repSeries(t)||t[0];
+    var repRow=rows[0]; for(var k=0;k<rows.length;k++){ if(rows[k].a===rs[0]){ repRow=rows[k]; break; } }
+    var cur=0; for(var j=repRow.s.length-1;j>=0;j--){ if(repRow.s[j]>0){ cur=repRow.s[j]; break; } }
+    var pk=(SVC.peakYear-repRow.y0), peak=(pk>=0&&pk<repRow.s.length&&repRow.s[pk])?repRow.s[pk]:Math.max.apply(null,repRow.s.concat([0]));
+    var recov=peak?Math.round(cur/peak*100):0;
+    var nmJs=esc(name).replace(/\\/g,"\\\\").replace(/'/g,"\\'");
+    return '<div class="icxh">'+esc(name)+'<span class="icxsub">'+esc(region)+' '+esc(umd)+' · 대표 '+Math.round(rs[0])+'㎡</span></div>'+
+      '<div class="icxm"><span><i>'+won(eok(cur))+'</i>현재 중위</span><span><i>'+won(eok(repRow.m||cur))+'</i>최고 실거래</span><span><i>'+recov+'%</i>'+SVC.peakYear+' 대비</span></div>'+
+      '<div class="icxchart">'+(sparkSVG(rs)||'<div class="icxmsg" style="position:static">추이 데이터 부족</div>')+'</div>'+
+      '<button class="icxmore" onclick="cxToReport(\''+nmJs+'\')">단지 리포트 자세히 →</button>';
+  }
+  var _icxSeq=0;
+  function inlineCxToggle(rowEl,name,region,umd){
+    var scope=rowEl.closest(".panel")||document;
+    var key=region+"|"+umd+"|"+name;
+    var nx=rowEl.nextElementSibling;
+    var already=nx&&nx.classList&&nx.classList.contains("inlinecx")&&nx.getAttribute("data-k")===key;
+    Array.prototype.forEach.call(scope.querySelectorAll(".inlinecx"), function(e){ e.parentNode.removeChild(e); });
+    Array.prototype.forEach.call(scope.querySelectorAll(".icxopen"), function(e){ e.classList.remove("icxopen"); });
+    if(already) return;
+    var id="icx"+(++_icxSeq);
+    var box=document.createElement("div"); box.className="inlinecx"; box.setAttribute("data-k",key);
+    box.innerHTML='<div class="icxmap" id="'+id+'_map"><div class="icxmsg">지도 불러오는 중…</div></div><div class="icxrep">'+inlineRepHTML(name,region,umd)+'</div>';
+    rowEl.parentNode.insertBefore(box, rowEl.nextSibling);
+    rowEl.classList.add("icxopen");
+    var g=geoOf(region,umd);
+    drawMiniMap(id+"_map", g?g[0]:0, g?g[1]:0, name);
+    setTimeout(function(){ try{ box.scrollIntoView({behavior:"smooth",block:"nearest"}); }catch(e){} },60);
+  }
+  function swGo(rowEl,i){ var r=ROWS[i]; if(!r) return; inlineCxToggle(rowEl,r.n,r.r,r.u); }
 
   // ===== 🔁 목록/지도 뷰 토글 =====
   function swfSetView(v){ SW.view=(v==="map"?"map":"list"); saveSwitch(); swfSyncView(); }
@@ -1186,23 +1265,64 @@
     selHighs(months[0]);
     _highsBuilt=true;
   }
+  var highsCurM="";
   function selHighs(m){
+    highsCurM=m;
     document.querySelectorAll("#highsSeg button").forEach(function(b){ b.classList.toggle("on", b.dataset.m===m); });
     var d=HIGHS.data[m]; if(!d){ return; }
     document.getElementById("highsStats").innerHTML = stat((d.count||0).toLocaleString(),"신고가 거래")+stat((d.seoul||0).toLocaleString(),"서울")+stat((d.gyeonggi||0).toLocaleString(),"경기·인천")+stat((d.regionTop?d.regionTop.length:0)+"곳","집계 지역");
     var top=(d.regionTop||[]).slice(0,20);
-    document.getElementById("highsList").innerHTML = top.length? top.map(function(t,i){ return '<div class="row" style="cursor:default"><div><div class="nm">'+(i+1)+'. '+esc(t[0])+'</div></div><div class="right"><div class="val">'+t[1]+'건</div></div></div>'; }).join("") : '<div class="empty">집계 없음</div>';
+    document.getElementById("highsList").innerHTML = top.length? ('<div class="psub" style="margin:0 2px 6px">👇 지역을 누르면 신고가 단지가 펼쳐져요 · 단지를 누르면 지도·리포트를 함께 봅니다.</div>'+top.map(function(t,i){ return '<div class="hrow" onclick="highsRegion(this,'+i+')"><div class="nm">'+(i+1)+'. '+esc(t[0])+'</div><div class="right"><div class="val">'+t[1]+'건</div><span class="hchev">▾</span></div></div>'; }).join("")) : '<div class="empty">집계 없음</div>';
   }
+  function highsRegion(rowEl,ri){
+    var d=HIGHS.data[highsCurM]; if(!d||!d.regionTop||!d.regionTop[ri]) return;
+    var region=d.regionTop[ri][0];
+    var nx=rowEl.nextElementSibling;
+    var open=nx&&nx.classList&&nx.classList.contains("hdanji")&&nx.getAttribute("data-r")===region;
+    Array.prototype.forEach.call(document.querySelectorAll("#highsList .hdanji"), function(e){ e.parentNode.removeChild(e); });
+    Array.prototype.forEach.call(document.querySelectorAll("#highsList .hrow.on"), function(e){ e.classList.remove("on"); });
+    if(open) return;
+    var items=(d.items||[]).filter(function(x){ return x.region===region; });
+    var byApt={}; items.forEach(function(x){ if(!byApt[x.apt]||x.price>byApt[x.apt].price) byApt[x.apt]=x; });
+    var list=Object.keys(byApt).map(function(k){ return byApt[k]; }).sort(function(a,b){ return b.price-a.price; });
+    var box=document.createElement("div"); box.className="hdanji"; box.setAttribute("data-r",region);
+    box.innerHTML=list.map(function(x){
+      var nmJs=esc(x.apt).replace(/\\/g,"\\\\").replace(/'/g,"\\'"), rJs=esc(x.region).replace(/\\/g,"\\\\").replace(/'/g,"\\'"), uJs=esc(x.umd).replace(/\\/g,"\\\\").replace(/'/g,"\\'");
+      return '<div class="hdrow" onclick="highsDanji(this,\''+nmJs+'\',\''+rJs+'\',\''+uJs+'\')"><div class="nm">'+esc(x.apt)+'<span class="hdu">'+esc(x.umd)+' · '+Math.round(x.area)+'㎡</span></div><div class="right"><span class="hdp">'+x.price+'억</span>'+(x.pct?'<span class="hdpct">▲'+x.pct+'%</span>':'')+'</div></div>';
+    }).join("") || '<div class="icxmsg" style="position:static;padding:14px">단지 정보 없음</div>';
+    rowEl.parentNode.insertBefore(box, rowEl.nextSibling);
+    rowEl.classList.add("on");
+    setTimeout(function(){ try{ box.scrollIntoView({behavior:"smooth",block:"nearest"}); }catch(e){} },40);
+  }
+  function highsDanji(rowEl,name,region,umd){ loadReports(function(){ inlineCxToggle(rowEl,name,region,umd); }); }
 
   // ===== 급지 사다리 =====
   (function ladder(){
     var box=document.getElementById("ladderList");
     if(!LADDER.length){ box.innerHTML='<div class="empty">데이터 없음</div>'; return; }
     var sorted=LADDER.slice().sort(function(a,b){return (b.med84||0)-(a.med84||0);});
-    box.innerHTML=sorted.map(function(r,i){ var ch=r.champ;
-      return '<div class="row" style="cursor:default"><div><div class="nm">'+(i+1)+'. '+esc(r.prov)+' '+esc(r.region)+'</div><div class="meta">'+(ch?'대표: '+esc(ch.name):'')+'</div></div><div class="right"><div class="val">'+eokFromWon(r.med84).toFixed(1)+'억</div><div class="sub">84㎡ 중위'+(ch?' · 대표 '+eokFromWon(ch.price).toFixed(1)+'억':'')+'</div></div></div>';
-    }).join("");
+    var maxV=eokFromWon(sorted[0].med84)||1;
+    var TIERS=["🏔️ 최상급지 · 30억+","⛰️ 상급지 · 20~30억","🏙️ 중상급지 · 15~20억","🏘️ 중급지 · 10~15억","🏡 일반급지 · 10억 미만"];
+    function tierOf(e){ if(e>=30)return 0; if(e>=20)return 1; if(e>=15)return 2; if(e>=10)return 3; return 4; }
+    var html='<div class="psub" style="margin:0 2px 8px">84㎡ 중위가 기준 급지 순위 · 막대 길이 = 가격 · 급지를 누르면 대표단지 지도·리포트를 봅니다.</div>', curTier=-1;
+    sorted.forEach(function(r,i){ var e=eokFromWon(r.med84), t=tierOf(e), ch=r.champ;
+      if(t!==curTier){ curTier=t; html+='<div class="ldtier">'+TIERS[t]+'</div>'; }
+      var w=Math.max(4,Math.round(e/maxV*100));
+      var rJs=esc(r.region).replace(/\\/g,"\\\\").replace(/'/g,"\\'"), nmJs=ch?esc(ch.name).replace(/\\/g,"\\\\").replace(/'/g,"\\'"):"";
+      html+='<div class="ldrow" onclick="ladderGo(this,\''+rJs+'\',\''+nmJs+'\')">'+
+        '<div class="ldhead"><div class="ldname"><span class="ldrk">'+(i+1)+'</span>'+esc(r.prov)+' '+esc(r.region)+(ch?'<span class="ldch">대표 '+esc(ch.name)+'</span>':'')+'</div>'+
+        '<div class="ldval">'+e.toFixed(1)+'억<span class="lds">84㎡</span></div></div>'+
+        '<div class="ldtrack"><div class="ldfill" style="width:'+w+'%"></div></div></div>';
+    });
+    box.innerHTML=html;
   })();
+  function ladderGo(rowEl,region,champName){
+    if(!champName){ return; }
+    loadReports(function(){
+      var umd=null; for(var i=0;i<ROWS.length;i++){ var r=ROWS[i]; if(r.r===region&&r.n===champName){ umd=r.u; break; } }
+      if(umd) inlineCxToggle(rowEl,champName,region,umd); else cxToReport(champName);
+    });
+  }
 
   // ===== 관리자 =====
   // (관리자 통계는 DB 기반 renderAdmin에서 처리)
