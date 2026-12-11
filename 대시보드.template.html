@@ -509,6 +509,8 @@
   .detail h3{margin:0; font-size:19px; font-weight:800}
   .detail .addr{font-size:13px; color:var(--mut); margin-top:2px}
   .favbtn{margin-left:auto; border:1px solid var(--line); background:var(--panel); color:var(--accent); font-weight:800; font-size:13px; padding:7px 13px; border-radius:10px; cursor:pointer}
+  .mapbtn{margin-left:auto; border:1px solid var(--line); background:var(--panel); color:var(--brand2); font-weight:800; font-size:13px; padding:7px 13px; border-radius:10px; cursor:pointer}
+  .mapbtn:active{background:var(--brand); color:#fff; border-color:var(--brand)}
   .metrics{display:grid; grid-template-columns:repeat(4,1fr); gap:10px; margin:16px 0}
   @media(max-width:640px){ .metrics{grid-template-columns:repeat(2,1fr)} }
   .metrics .m{background:var(--bg2); border:1px solid var(--line); border-radius:12px; padding:12px; text-align:center}
@@ -846,7 +848,8 @@
     var pyeongBtns=rows.map(function(x,i){ return '<button class="'+(i===CUR.sel?"on":"")+'" onclick="selPy('+i+')">'+supplyPy(x.a)+'평('+x.a+'㎡)</button>'; }).join("");
     var html=''+
       '<div class="detail"><div class="top"><div><h3>'+esc(r.n)+'</h3><div class="addr">'+esc(r.r)+' '+esc(r.u)+' · 준공 '+(r.b||"-")+' · '+(r.h?r.h+"세대":"세대미상")+'</div></div>'+
-      '<button class="favbtn" onclick="toggleFav()">'+(faved?"★ 담김":"☆ 관심")+'</button></div>'+
+      '<button class="mapbtn" onclick="reportToMap()">🗺️ 지도에서 보기</button>'+
+      '<button class="favbtn" style="margin-left:0" onclick="toggleFav()">'+(faved?"★ 담김":"☆ 관심")+'</button></div>'+
       '<div class="pyeongs">'+pyeongBtns+'</div>'+
       '<div class="metrics">'+
         '<div class="m"><div class="v">'+won(eok(cur))+'</div><div class="k">현재 중위가</div></div>'+
@@ -1240,8 +1243,10 @@
     }
     step();
   }
+  var CXCBS=[];
   function loadCX(cb){
-    if(CXLIST){ cb(CXLIST); return; }
+    if(CXLIST){ if(cb) cb(CXLIST); return; }
+    if(cb) CXCBS.push(cb);           // 로딩 중 들어온 콜백도 보관 → 완료 시 모두 호출
     if(CXLOADING){ return; } CXLOADING=true;
     fetch("complexes.json").then(function(r){ if(!r.ok) throw 0; return r.json(); }).then(function(d){
       CXLIST=d.c.map(function(row){
@@ -1259,7 +1264,7 @@
         else { var md=nn.match(/^(.*?)\s*\([0-9]+동\)\s*$/); if(md && nset[c1.gi+"|"+c1.u+"|"+md[1].replace(/\s+$/,"")]) noise=true; }
         c1.noise=noise;
       }
-      cb(CXLIST);
+      var _cbs=CXCBS; CXCBS=[]; _cbs.forEach(function(f){ try{ f(CXLIST); }catch(e){} });
     }).catch(function(){ CXLOADING=false; });
   }
   var CXBYKEY={};
@@ -1371,6 +1376,18 @@
       if(window.KMAP&&la){ KMAP.setLevel(Math.min(KMAP.getLevel(),5)); KMAP.setCenter(new kakao.maps.LatLng(la,ln)); setTimeout(function(){ renderPins(KMAP); openCxPanel(c,CXDIV[c.key]||null); },180); }
       else openCxPanel(c,null);
     }); }
+  // 단지리포트 상세 → 지도 탭으로 이동해 해당 단지를 지도에서 보기
+  function reportToMap(){
+    var r = CUR.rows && CUR.rows[CUR.sel]; if(!r) return;
+    var nm = r.n;
+    showTab("home");
+    loadCX(function(){
+      var c = CXBYKEY[r.r+"|"+r.u+"|"+nm];
+      if(!c && CXLIST){ var tn=cnorm(nm); for(var j=0;j<CXLIST.length;j++){ var x=CXLIST[j]; if(x.g===r.r && (cnorm(x.n)===tn||cnorm(x.n).indexOf(tn)>=0||tn.indexOf(cnorm(x.n))>=0)){ c=x; break; } } }
+      if(c){ openCxOnMap(c); }
+      else { mapMsg("지도에서 '"+esc(nm)+"' 위치를 찾지 못했어요. 지도를 확대해 확인해 주세요."); }
+    });
+  }
   function openTopDeal(i){ if(!TOPDEALS||!TOPDEALS.rows[i]) return; var r=TOPDEALS.rows[i]; var nm=decodeHtml(r.n);
     var c=CXBYKEY[r.g+"|"+r.u+"|"+nm];
     if(!c && CXLIST){ var tn=cnorm(nm); for(var j=0;j<CXLIST.length;j++){ var x=CXLIST[j]; if(x.g===r.g && (cnorm(x.n)===tn||cnorm(x.n).indexOf(tn)>=0||tn.indexOf(cnorm(x.n))>=0)){ c=x; break; } } }
