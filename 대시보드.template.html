@@ -162,6 +162,16 @@
   .swfpct{grid-area:pct;font-size:11.5px;font-weight:700;color:var(--sub)}
   .swfbar{letter-spacing:1px;color:var(--brand);margin-right:5px}
   .swfnote{margin-top:16px;font-size:12px;color:var(--mut);line-height:1.6}
+  .swfview{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;margin-bottom:14px}
+  .swfview button{border:0;background:var(--panel);color:var(--sub);font-size:13px;font-weight:800;padding:8px 16px;cursor:pointer;font-family:inherit}
+  .swfview button.on{background:var(--brand);color:#fff}
+  .swfmapwrap{margin-bottom:4px}
+  .swfmap{height:460px;border-radius:16px;overflow:hidden;border:1px solid var(--line);box-shadow:var(--card-shadow);background:var(--bg2)}
+  .swfmapmsg{display:flex;align-items:center;justify-content:center;height:100%;text-align:center;padding:24px;color:var(--mut);font-size:13.5px;line-height:1.7}
+  .swfpin{transform:translateZ(0);font-size:11px;font-weight:800;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:4px 9px;white-space:nowrap;box-shadow:0 2px 8px rgba(0,0,0,.22);cursor:pointer;max-width:160px;overflow:hidden;text-overflow:ellipsis}
+  .swfpin b{color:var(--brand);margin-left:3px}
+  .swfpin.dae{background:var(--brand);color:#fff;border-color:var(--brand);z-index:5;font-size:12px}
+  .swfpin.dae b{color:#fff}
   /* 🔁 갈아타기 — M01 내 집 자산 진단 */
   .swcard{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:13px 14px;margin-bottom:12px}
   .swtop{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
@@ -608,8 +618,12 @@
           <div id="swfBudget" class="swfbudget"></div>
         </div>
       </div>
+      <div class="swfview" id="swfView">
+        <button type="button" data-v="list" class="on">📋 목록</button><button type="button" data-v="map">🗺️ 지도</button>
+      </div>
       <div id="swfResult" class="swfresult"></div>
-      <p class="swfnote">국토부 실거래 중위가 기반 · 급지·대장은 공개 데이터로 산출한 참고치 · <b>지리적 인접이 아닌 가격 근접도</b>입니다. 현장 거리·입지는 임장플러스에서 확인하세요.</p>
+      <div id="swfMapWrap" class="swfmapwrap" style="display:none"><div id="swfMap" class="swfmap"></div></div>
+      <p class="swfnote">국토부 실거래 중위가 기반 · 급지·대장은 공개 데이터로 산출한 참고치 · <b>지리적 인접이 아닌 가격 근접도</b>입니다. 지도 핀은 <b>동 중심 좌표</b>(정확한 건물 위치 아님)이며, 현장 거리·입지는 임장플러스에서 확인하세요.</p>
     </section>
 
     <!-- 정책 브리핑 -->
@@ -921,14 +935,16 @@
     swResultsOnly();
   }
 
+  var DONGGEO=SVC.dongGeo||{};
+  function geoOf(reg,dong){ return DONGGEO[reg+"|"+dong]||null; }
   // 지역별 대장·후보 (ROWS 1패스). 84㎡ 대장은 ladder.champ로 대체(급지 사다리 탭과 일관)
   function swCompute(){
     var band=areaBand(), lo=band[0], hi=band[1], per={};
     for(var i=0;i<ROWS.length;i++){ var r=ROWS[i]; if(r.a<lo||r.a>hi) continue; var e=r.c/100;
-      var o=per[r.r]||(per[r.r]={daeN:"",daeE:0,list:[]});
-      if(e>o.daeE){ o.daeE=e; o.daeN=r.n; }
+      var o=per[r.r]||(per[r.r]={daeN:"",daeU:"",daeE:0,list:[]});
+      if(e>o.daeE){ o.daeE=e; o.daeN=r.n; o.daeU=r.u; }
       o.list.push({n:r.n,u:r.u,e:e,i:i}); }
-    if(SW.area===84){ for(var j=0;j<LADDER.length;j++){ var L=LADDER[j]; if(per[L.region] && L.champ && L.champ.price){ per[L.region].daeN=L.champ.name; per[L.region].daeE=L.champ.price/1e8; } } }
+    if(SW.area===84){ for(var j=0;j<LADDER.length;j++){ var L=LADDER[j]; var o=per[L.region]; if(o && L.champ && L.champ.price){ o.daeN=L.champ.name; o.daeE=L.champ.price/1e8; var f=null; for(var q=0;q<o.list.length;q++){ if(o.list[q].n===L.champ.name){ f=o.list[q].u; break; } } o.daeU=f||o.daeU; } } }
     return per;
   }
   function ladderIdx(reg){ for(var i=0;i<LADDER.length;i++){ if(LADDER[i].region===reg) return i; } return -1; }
@@ -941,11 +957,13 @@
   }
   function swResultsOnly(){ var curKey=resolveRegionKey(); swRenderResult(curKey, curKey?ladderIdx(curKey):-1); }
 
+  var swfMapData=[];   // 지도용 핀 [{lat,lng,n,reg,pct,dae}]
   function swRenderResult(curKey,curIdx){
     var box=document.getElementById("swfResult"); if(!box) return;
     var rankEl=document.getElementById("swfRank");
     if(rankEl) rankEl.textContent = (curKey&&curIdx>=0)? ("현재 "+(curIdx+1)+"번째 급지 / "+LADDER.length) : "";
-    if(!curKey || curIdx<0){ box.innerHTML='<div class="swfempty">① 현 거주지를 <b>구 단위</b>까지 선택하면<br>상위 급지의 갈아타기 후보를 보여드립니다.</div>'; return; }
+    swfMapData=[];
+    if(!curKey || curIdx<0){ box.innerHTML='<div class="swfempty">① 현 거주지를 <b>구 단위</b>까지 선택하면<br>상위 급지의 갈아타기 후보를 보여드립니다.</div>'; swfSyncView(); return; }
     var per=swCompute();
     var lo=bMinV(), hi=bMaxV(), capped=(hi>=BMAX);
     var atTop=(curIdx<=0);
@@ -958,9 +976,12 @@
       cands.sort(function(a,b){ return b.e-a.e; });
       cands=cands.slice(0,8);
       var rIdx=ladderIdx(reg), up=curIdx-rIdx;
+      // 대장 핀
+      var dg=geoOf(reg,o.daeU); if(dg) swfMapData.push({lat:dg[0],lng:dg[1],n:o.daeN,reg:reg,pct:100,dae:true});
       var rows=cands.map(function(c){
         var pct = o.daeE>0? Math.round(c.e/o.daeE*100) : 0; if(pct>100) pct=100;
         var dots=Math.max(1,Math.min(5,Math.round(pct/20)));
+        var cg=geoOf(reg,c.u); if(cg) swfMapData.push({lat:cg[0],lng:cg[1],n:c.n,reg:reg,pct:pct,dae:false});
         return '<div class="swfrowc" onclick="swGo('+c.i+')"><div class="swfcn">'+esc(c.n)+' <span class="swfcu">'+esc(c.u)+'</span></div>'+
           '<div class="swfcp">'+won(c.e)+'</div>'+
           '<div class="swfpct"><span class="swfbar">'+Array(dots+1).join("●")+Array(5-dots+1).join("○")+'</span> 대장 대비 '+pct+'%</div></div>';
@@ -973,10 +994,54 @@
       nreg++; if(nreg>=12) break;
     }
     var head = atTop ? '<div class="swfempty" style="margin-bottom:12px">🏆 이미 <b>최상위 급지</b>에 계십니다. 같은 급지 내 대장 근접 후보를 참고하세요.</div>' : '';
-    if(!sections.length){ box.innerHTML = head + '<div class="swfempty">예산('+lo+'억 ~ '+(capped?(BMAX+'억+'):(hi+'억'))+') 안에서 '+(atTop?'후보가':'상위 급지 후보가')+' 없습니다.<br>예산을 높이거나 평형을 바꿔보세요.</div>'; return; }
+    if(!sections.length){ box.innerHTML = head + '<div class="swfempty">예산('+lo+'억 ~ '+(capped?(BMAX+'억+'):(hi+'억'))+') 안에서 '+(atTop?'후보가':'상위 급지 후보가')+' 없습니다.<br>예산을 높이거나 평형을 바꿔보세요.</div>'; swfSyncView(); return; }
     box.innerHTML = head + sections.join("");
+    swfSyncView();
   }
   function swGo(i){ var r=ROWS[i]; if(!r) return; cxToReport(r.n); }
+
+  // ===== 🔁 목록/지도 뷰 토글 =====
+  function swfSetView(v){ SW.view=(v==="map"?"map":"list"); saveSwitch(); swfSyncView(); }
+  function swfSyncView(){
+    var view=(SW.view==="map")?"map":"list";
+    var vbar=document.getElementById("swfView");
+    if(vbar) Array.prototype.forEach.call(vbar.querySelectorAll("button"), function(b){ b.classList.toggle("on", b.dataset.v===view); b.onclick=function(){ swfSetView(b.dataset.v); }; });
+    var res=document.getElementById("swfResult"), wrap=document.getElementById("swfMapWrap");
+    if(res) res.style.display=(view==="map"?"none":"");
+    if(wrap) wrap.style.display=(view==="map"?"":"none");
+    if(view==="map") renderSwfMap();
+  }
+  var swfMap=null, swfOvs=[];
+  function swfEnsureKakao(cb,tries){ tries=tries||0;
+    if(window.kakao && kakao.maps && kakao.maps.Map){ cb(); return; }
+    var el=document.getElementById("swfMap");
+    if(tries>25){ if(el) el.innerHTML='<div class="swfmapmsg">카카오 지도를 불러오지 못했습니다.<br>로컬(file://)에서는 도메인 제한으로 안 보일 수 있어요.</div>'; return; }
+    if(el && tries===0) el.innerHTML='<div class="swfmapmsg">지도를 불러오는 중…</div>';
+    setTimeout(function(){ swfEnsureKakao(cb,tries+1); },200);
+  }
+  function renderSwfMap(){
+    swfEnsureKakao(function(){
+      var el=document.getElementById("swfMap"); if(!el) return;
+      if(!swfMap){ el.innerHTML=""; swfMap=new kakao.maps.Map(el,{ center:new kakao.maps.LatLng(37.52,127.0), level:8 }); swfMap.addControl(new kakao.maps.ZoomControl(), kakao.maps.ControlPosition.RIGHT); }
+      for(var i=0;i<swfOvs.length;i++) swfOvs[i].setMap(null); swfOvs=[];
+      var pts=swfMapData||[];
+      if(!pts.length){ setTimeout(function(){ try{ swfMap.relayout(); }catch(e){} },40); return; }
+      var bounds=new kakao.maps.LatLngBounds(), seen={};
+      pts.forEach(function(p){
+        var kk=p.lat+","+p.lng, n=(seen[kk]=(seen[kk]||0)+1);
+        var la=p.lat+(n-1)*0.0012, ln=p.lng+(n-1)*0.0012; // 동일 동 중첩 분산
+        var pos=new kakao.maps.LatLng(la,ln); bounds.extend(pos);
+        var div=document.createElement("div");
+        div.className="swfpin"+(p.dae?" dae":"");
+        div.innerHTML=(p.dae?'👑 ':'')+esc(p.n)+(p.dae?'':' <b>'+p.pct+'%</b>');
+        div.title=p.reg;
+        div.onclick=function(){ cxToReport(p.n); };
+        var ov=new kakao.maps.CustomOverlay({ position:pos, content:div, xAnchor:.5, yAnchor:1, clickable:true, zIndex:(p.dae?5:1) });
+        ov.setMap(swfMap); swfOvs.push(ov);
+      });
+      setTimeout(function(){ try{ swfMap.relayout(); swfMap.setBounds(bounds); }catch(e){} },50);
+    });
+  }
 
   // ===== 관심 단지 =====
   var FAVK="sise-fav::"+((session&&session.email)||"anon"); // 계정별 분리 저장

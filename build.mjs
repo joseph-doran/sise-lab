@@ -61,13 +61,25 @@ if (ps && ps.complexes) for (const c of ps.complexes) {
   pins.push({ n: c.name, r: c.region || "", lat: +c.lat, lng: +c.lng, ps: 1 });
 }
 
+// 6) 동 단위 좌표 맵(🔁 갈아타기 지도용) — "구|동" → [lat,lng]. complexes.json(국토부 동 중심 좌표)에서 추출
+const cjGeo = readJson(join(__dir, "complexes.json"));
+const dongGeo = {};
+if (cjGeo && Array.isArray(cjGeo.c) && Array.isArray(cjGeo.gu)) {
+  for (const x of cjGeo.c) {
+    const gu = cjGeo.gu[x[0]], dong = x[1], lat = x[5], lng = x[6];
+    if (!gu || !dong || !lat || !lng) continue;
+    const k = gu + "|" + dong;
+    if (!dongGeo[k]) dongGeo[k] = [Math.round(lat * 1e4) / 1e4, Math.round(lng * 1e4) / 1e4];
+  }
+}
+
 // 카카오 지도 JavaScript 키(도메인 제한 공개키) — 개인용 프로젝트의 .kakao_map_key 재사용
 const kakaoKey = existsSync(join(SRC, ".kakao_map_key")) ? readFileSync(join(SRC, ".kakao_map_key"), "utf8").replace(/^﻿/, "").trim() : "";
 
 const payload = {
   generated: cr.generated || (mh && mh.generated) || "",
   peakYear: cr.peakYear || "2021",
-  reports, highs, ladder, presale, pins, kakaoKey,
+  reports, highs, ladder, presale, pins, kakaoKey, dongGeo,
 };
 
 const tpl = readFileSync(TEMPLATE, "utf8");
