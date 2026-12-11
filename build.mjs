@@ -76,10 +76,25 @@ if (cjGeo && Array.isArray(cjGeo.c) && Array.isArray(cjGeo.gu)) {
 // 카카오 지도 JavaScript 키(도메인 제한 공개키) — 개인용 프로젝트의 .kakao_map_key 재사용
 const kakaoKey = existsSync(join(SRC, ".kakao_map_key")) ? readFileSync(join(SRC, ".kakao_map_key"), "utf8").replace(/^﻿/, "").trim() : "";
 
+// 홈 통계 사전 계산 — 런타임에 reports/highs 전체를 순회하지 않고 즉시 표시(초기 로딩 가속)
+const _uniq = new Set();
+for (const r of reports) _uniq.add(r.r + "|" + r.u + "|" + r.n);
+const stats = {
+  nComplex: _uniq.size,
+  nRows: reports.length,
+  highLatest: highs ? highs.latest : "-",
+  highCount: (highs && highs.data && highs.data[highs.latest]) ? highs.data[highs.latest].count : 0,
+};
+
+// ⚡ 초기 로딩 최적화: 큰 데이터(reports 6.8MB·highs 2.9MB)는 인라인에서 빼고 외부 파일로 분리.
+//    → app.html이 ~100KB로 작아져 첫 파싱/페인트가 빨라지고, 각 데이터는 해당 탭을 열 때만 지연 로드.
+writeFileSync(join(__dir, "reports.json"), JSON.stringify(reports));
+writeFileSync(join(__dir, "highs.json"), JSON.stringify(highs || null));
+
 const payload = {
   generated: cr.generated || (mh && mh.generated) || "",
   peakYear: cr.peakYear || "2021",
-  reports, highs, ladder, presale, pins, kakaoKey, dongGeo,
+  ladder, presale, pins, kakaoKey, dongGeo, stats,
 };
 
 const tpl = readFileSync(TEMPLATE, "utf8");
@@ -97,5 +112,8 @@ if (existsSync(LOGIN)) {
 }
 
 const kb = Math.round(statSync(OUT).size / 1024);
-console.log(`✓ 대시보드.html 생성 (${kb}KB) · 단지×평형 ${reports.length.toLocaleString()} · 신고가 ${highs ? highs.months.length + "개월" : "없음"} · 급지 ${ladder.length}곳 · 분양권 ${presale.length}단지 · 지도핀 ${pins.length} · 카카오키 ${kakaoKey ? "O" : "X"}`);
+const repKb = Math.round(statSync(join(__dir, "reports.json")).size / 1024);
+const hiKb = Math.round(statSync(join(__dir, "highs.json")).size / 1024);
+console.log(`✓ app.html 생성 (${kb}KB, 인라인 데이터 분리) + reports.json ${repKb}KB · highs.json ${hiKb}KB (탭 열 때 지연 로드)`);
+console.log(`  단지×평형 ${reports.length.toLocaleString()} · 신고가 ${highs ? highs.months.length + "개월" : "없음"} · 급지 ${ladder.length}곳 · 분양권 ${presale.length}단지 · 지도핀 ${pins.length} · 카카오키 ${kakaoKey ? "O" : "X"}`);
 console.log("  (국토부 공개 실거래만 · 호가·분양권·수급 제외)");

@@ -698,7 +698,28 @@
 
   // ===== 데이터 =====
   var SVC = {}; try{ SVC = JSON.parse(document.getElementById("svc-data").textContent)||{}; }catch(e){ SVC={}; }
-  var ROWS = SVC.reports||[], HIGHS = SVC.highs||null, LADDER = SVC.ladder||[], PRESALE = SVC.presale||[];
+  // ⚡ reports(6.8MB)·highs(2.9MB)는 인라인에서 분리 → 해당 탭을 열 때만 지연 로드(초기 로딩 가속)
+  var ROWS = [], HIGHS = null, LADDER = SVC.ladder||[], PRESALE = SVC.presale||[];
+  var REPORTS_LOADED=false, _repCbs=[];
+  function loadReports(cb){
+    if(REPORTS_LOADED){ if(cb) cb(); return; }
+    if(cb) _repCbs.push(cb);
+    if(loadReports._ing) return; loadReports._ing=true;
+    fetch("reports.json?v="+encodeURIComponent(SVC.generated||"")).then(function(r){ return r.ok?r.json():null; }).then(function(d){
+      ROWS = d||[]; REPORTS_LOADED=true; DEALIDX=null; // 거래건수 인덱스 재구성 유도
+      var cbs=_repCbs; _repCbs=[]; cbs.forEach(function(f){ try{ f(); }catch(e){} });
+    }).catch(function(){ loadReports._ing=false; });
+  }
+  var HIGHS_LOADED=false, _hiCbs=[];
+  function loadHighs(cb){
+    if(HIGHS_LOADED){ if(cb) cb(); return; }
+    if(cb) _hiCbs.push(cb);
+    if(loadHighs._ing) return; loadHighs._ing=true;
+    fetch("highs.json?v="+encodeURIComponent(SVC.generated||"")).then(function(r){ return r.ok?r.json():null; }).then(function(d){
+      HIGHS = d||null; HIGHS_LOADED=true;
+      var cbs=_hiCbs; _hiCbs=[]; cbs.forEach(function(f){ try{ f(); }catch(e){} });
+    }).catch(function(){ loadHighs._ing=false; });
+  }
   var PINS = SVC.pins||[], KAKAO_KEY = SVC.kakaoKey||"";
   var won = function(eok){ return eok>=1 ? eok.toFixed(1)+"억" : Math.round(eok*100)+"만"; }; // 억 단위 입력
   var eok = function(man){ return man/100; };            // 백만원 → 억
@@ -724,6 +745,7 @@
     document.querySelectorAll(".panel").forEach(function(p){ p.classList.toggle("on", p.dataset.tab===k); });
     tabsEl.querySelectorAll("button").forEach(function(b){ b.classList.toggle("on", b.dataset.k===k); });
     if(k==="switch") swRender();
+    if(k==="highs") renderHighs();
     if(k==="policy") renderPolicy();
     if(k==="fav") renderFav();
     if(k==="admin") renderAdmin();
@@ -733,14 +755,11 @@
 
   // ===== 개요 =====
   (function home(){
-    var uniq={}, prov={}; ROWS.forEach(function(r){ uniq[r.r+"|"+r.u+"|"+r.n]=1; prov[provOf(r.r)]=1; });
-    var nComplex=Object.keys(uniq).length;
-    var latest = HIGHS? HIGHS.latest : "-";
-    var hCount = (HIGHS&&HIGHS.data&&HIGHS.data[latest])? HIGHS.data[latest].count : 0;
+    var st=SVC.stats||{};
     document.getElementById("homeStats").innerHTML =
-      stat(nComplex.toLocaleString(),"추적 단지") + stat(ROWS.length.toLocaleString(),"단지×평형") +
+      stat((st.nComplex||0).toLocaleString(),"추적 단지") + stat((st.nRows||0).toLocaleString(),"단지×평형") +
       stat("서울·경기·인천","커버 지역") + stat(SVC.generated||"-","데이터 기준");
-    document.getElementById("homeHighs").textContent = latest+" 신고가 "+hCount.toLocaleString()+"건";
+    document.getElementById("homeHighs").textContent = (st.highLatest||"-")+" 신고가 "+(st.highCount||0).toLocaleString()+"건";
   })();
   // 통계 카운트업 (홈과 동일 시그니처)
   (function(){
@@ -796,8 +815,10 @@
   function goReport(){ var q=document.getElementById("q").value.trim(); document.getElementById("q2").value=q; showTab("report"); searchReport(); }
   function esc(s){ return (s||"").replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];}); }
   function searchReport(){
+    var box=document.getElementById("reportResults");
+    if(!REPORTS_LOADED){ if(box) box.innerHTML='<div class="empty">데이터 불러오는 중…</div>'; loadReports(searchReport); return; }
     var q=document.getElementById("q2").value.trim().toLowerCase();
-    var box=document.getElementById("reportResults"); document.getElementById("reportDetail").innerHTML="";
+    document.getElementById("reportDetail").innerHTML="";
     if(!q){ box.innerHTML='<div class="empty">단지명을 입력해 검색하세요.</div>'; return; }
     // 국토부 단지(평형 단위로 묶기)
     var groups={};
@@ -975,6 +996,7 @@
     if(rankEl) rankEl.textContent = (curKey&&curIdx>=0)? ("현재 "+(curIdx+1)+"번째 급지 / "+LADDER.length) : "";
     swfMapData=[];
     if(!curKey || curIdx<0){ box.innerHTML='<div class="swfempty">① 현 거주지를 <b>구 단위</b>까지 선택하면<br>상위 급지의 갈아타기 후보를 보여드립니다.</div>'; swfSyncView(); return; }
+    if(!REPORTS_LOADED){ box.innerHTML='<div class="swfempty">데이터 불러오는 중…</div>'; loadReports(function(){ swResultsOnly(); }); return; }
     var per=swCompute();
     var lo=bMinV(), hi=bMaxV(), capped=(hi>=BMAX);
     var atTop=(curIdx<=0);
@@ -1152,14 +1174,18 @@
   }
   function fromFav(key){ document.getElementById("q2").value=CUR.fav[key]?CUR.fav[key].n:""; showTab("report"); searchReport(); }
 
-  // ===== 이달의 신고가 =====
-  (function highs(){
+  // ===== 이달의 신고가 ===== (highs 데이터는 탭 열 때 지연 로드, 1회만 구성)
+  var _highsBuilt=false;
+  function renderHighs(){
+    if(_highsBuilt) return;
+    if(!HIGHS_LOADED){ document.getElementById("highsList").innerHTML='<div class="empty">데이터 불러오는 중…</div>'; loadHighs(renderHighs); return; }
     if(!HIGHS||!HIGHS.months){ document.getElementById("highsList").innerHTML='<div class="empty">데이터 없음</div>'; return; }
     var seg=document.getElementById("highsSeg");
     var months=HIGHS.months.slice().reverse();
     seg.innerHTML=months.map(function(m,i){ return '<button class="'+(i===0?"on":"")+'" data-m="'+m+'" onclick="selHighs(\''+m+'\')">'+m+'</button>'; }).join("");
     selHighs(months[0]);
-  })();
+    _highsBuilt=true;
+  }
   function selHighs(m){
     document.querySelectorAll("#highsSeg button").forEach(function(b){ b.classList.toggle("on", b.dataset.m===m); });
     var d=HIGHS.data[m]; if(!d){ return; }
@@ -1796,7 +1822,7 @@
         ((!(s)&&!c.h&&!c.b&&!(c.pre&&c.pre.length)&&!c.mv)?'<div class="cxempty">ℹ️ 아직 국토부에 등록된 실거래·단지 정보가 없어요.<br>신축·분양/입주 전후 단지일 수 있어요. 자료가 등록되면 자동으로 표시됩니다.</div>':'')+
         (s?'<div id="cxDyn"></div>':'')+
         ((!s)?presaleHeadline(c)+((c.pre&&c.pre.length)?'<div class="cxspark"><div class="lab">분양권·입주권 전매 추이 · 거래량 (국토부)</div><div style="height:128px;position:relative"><canvas id="cxPreChart"></canvas></div></div>':''):'')+
-        tradeTableHTML(c.t, dealsOf(c))+
+        '<div id="cxTrade">'+tradeTableHTML(c.t, dealsOf(c))+'</div>'+
         presaleSection(c)+
         '<div class="cxgrid">'+
           '<div class="cxcell"><div class="k">준공·연차</div><div class="v" style="font-size:13px">'+bText+'</div></div>'+
@@ -1816,6 +1842,8 @@
     if(s){ var rep=repSeries(c.t), repI=0; for(var bi=0;bi<c.t.length;bi++){ if(c.t[bi]===rep){ repI=bi; break; } } CXCUR.bi=repI; renderCxBand(); }
     else if(c.pre&&c.pre.length){ setTimeout(function(){ drawPreChart(c); },30); }
     renderTwins(c);
+    // 거래건수(reports 기반)는 미로드 시 비어 있음 → 백그라운드 로드 후 같은 패널이면 거래표만 갱신
+    if(!REPORTS_LOADED){ loadReports(function(){ if(CXCUR&&CXCUR.c&&CXCUR.c.key===c.key){ var tEl=document.getElementById("cxTrade"); if(tEl) tEl.innerHTML=tradeTableHTML(c.t, dealsOf(c)); } }); }
   }
   function closeCxPanel(){ var p=document.getElementById("cxPanel"); if(p) p.classList.remove("on"); if(cxChart){ try{ cxChart.destroy(); }catch(e){} cxChart=null; } if(prChart){ try{ prChart.destroy(); }catch(e){} prChart=null; } closeCompare();
     var all=document.querySelectorAll(".imj-cx.sel"); for(var i=0;i<all.length;i++) all[i].classList.remove("sel"); }
