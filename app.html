@@ -212,6 +212,16 @@
   .ldval{font-size:13.5px;font-weight:800;color:var(--ink);flex:0 0 auto} .ldval .lds{font-size:10.5px;color:var(--mut);font-weight:600;margin-left:3px}
   .ldtrack{height:11px;background:var(--bg2);border-radius:6px;overflow:hidden;border:1px solid var(--line)}
   .ldfill{height:100%;border-radius:6px;background:linear-gradient(90deg,var(--brand) 0%,var(--brand2) 70%,var(--warm) 100%);transition:width .5s ease}
+  /* 급지 피라미드 */
+  .pyr{max-width:500px;margin:6px auto 12px;filter:drop-shadow(0 6px 14px rgba(0,0,0,.14))}
+  .pyrband{position:relative;height:54px;display:flex;align-items:center;justify-content:center;cursor:pointer;color:#fff;transition:filter .12s,transform .12s}
+  .pyrband+.pyrband{margin-top:2px}
+  .pyrband:hover{filter:brightness(1.07)}
+  .pyrband.sel{filter:brightness(1.12);transform:scale(1.02);z-index:1}
+  .pyrband.sel::after{content:"▸";position:absolute;right:8px;font-size:13px;opacity:.9}
+  .pyrlab{text-align:center;line-height:1.2;font-weight:800;font-size:13px;text-shadow:0 1px 2px rgba(0,0,0,.3);padding:0 6px}
+  .pyrlab small{display:block;font-weight:600;font-size:10.5px;opacity:.92;margin-top:1px}
+  .pyrcap{text-align:center;font-size:10.5px;color:var(--mut);margin:-4px 0 10px}
   /* 🔁 갈아타기 — M01 내 집 자산 진단 */
   .swcard{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:13px 14px;margin-bottom:12px}
   .swtop{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
@@ -1296,26 +1306,59 @@
   }
   function highsDanji(rowEl,name,region,umd){ loadReports(function(){ inlineCxToggle(rowEl,name,region,umd); }); }
 
-  // ===== 급지 사다리 =====
+  // ===== 급지 피라미드 =====
+  var LADDER_TIERS=[
+    {ic:"🏔️",n:"최상급지",r:"30억 이상",c:["#c9a227","#efce6a"]},
+    {ic:"⛰️",n:"상급지",r:"20~30억",c:["#d97a3a","#f0a95e"]},
+    {ic:"🏙️",n:"중상급지",r:"15~20억",c:["#3a7bd5","#5a9ee6"]},
+    {ic:"🏘️",n:"중급지",r:"10~15억",c:["#2e9e6b","#4cc189"]},
+    {ic:"🏡",n:"일반급지",r:"10억 미만",c:["#6b7a8f","#8fa0b4"]}
+  ];
+  var LADDER_G=null;
+  function ladderTierOf(e){ if(e>=30)return 0; if(e>=20)return 1; if(e>=15)return 2; if(e>=10)return 3; return 4; }
   (function ladder(){
     var box=document.getElementById("ladderList");
     if(!LADDER.length){ box.innerHTML='<div class="empty">데이터 없음</div>'; return; }
-    var sorted=LADDER.slice().sort(function(a,b){return (b.med84||0)-(a.med84||0);});
-    var maxV=eokFromWon(sorted[0].med84)||1;
-    var TIERS=["🏔️ 최상급지 · 30억+","⛰️ 상급지 · 20~30억","🏙️ 중상급지 · 15~20억","🏘️ 중급지 · 10~15억","🏡 일반급지 · 10억 미만"];
-    function tierOf(e){ if(e>=30)return 0; if(e>=20)return 1; if(e>=15)return 2; if(e>=10)return 3; return 4; }
-    var html='<div class="psub" style="margin:0 2px 8px">84㎡ 중위가 기준 급지 순위 · 막대 길이 = 가격 · 급지를 누르면 대표단지 지도·리포트를 봅니다.</div>', curTier=-1;
-    sorted.forEach(function(r,i){ var e=eokFromWon(r.med84), t=tierOf(e), ch=r.champ;
-      if(t!==curTier){ curTier=t; html+='<div class="ldtier">'+TIERS[t]+'</div>'; }
-      var w=Math.max(4,Math.round(e/maxV*100));
-      var rJs=esc(r.region).replace(/\\/g,"\\\\").replace(/'/g,"\\'"), nmJs=ch?esc(ch.name).replace(/\\/g,"\\\\").replace(/'/g,"\\'"):"";
-      html+='<div class="ldrow" onclick="ladderGo(this,\''+rJs+'\',\''+nmJs+'\')">'+
-        '<div class="ldhead"><div class="ldname"><span class="ldrk">'+(i+1)+'</span>'+esc(r.prov)+' '+esc(r.region)+(ch?'<span class="ldch">대표 '+esc(ch.name)+'</span>':'')+'</div>'+
-        '<div class="ldval">'+e.toFixed(1)+'억<span class="lds">84㎡</span></div></div>'+
-        '<div class="ldtrack"><div class="ldfill" style="width:'+w+'%"></div></div></div>';
-    });
+    var groups=[[],[],[],[],[]];
+    LADDER.forEach(function(r){ groups[ladderTierOf(eokFromWon(r.med84))].push(r); });
+    groups.forEach(function(g){ g.sort(function(a,b){return (b.med84||0)-(a.med84||0);}); });
+    LADDER_G=groups;
+    var bounds=[26,40.8,55.6,70.4,85.2,100]; // 피라미드 단별 폭(%) — 위는 좁고 아래로 넓게
+    var html='<div class="psub" style="margin:0 2px 8px">수도권 84㎡ 중위가 기준 급지 피라미드 · 단을 누르면 그 급지의 대표 단지가 보이고, 단지를 누르면 지도·리포트가 열립니다.</div>';
+    html+='<div class="pyr">';
+    var first=-1;
+    for(var t=0;t<5;t++){
+      if(first<0 && groups[t].length) first=t;
+      var wt=bounds[t], wb=bounds[t+1];
+      var cp='polygon('+((100-wt)/2)+'% 0,'+((100+wt)/2)+'% 0,'+((100+wb)/2)+'% 100%,'+((100-wb)/2)+'% 100%)';
+      var col=LADDER_TIERS[t].c;
+      html+='<div class="pyrband" data-tier="'+t+'" onclick="ladderTier('+t+')" '+
+        'style="clip-path:'+cp+';-webkit-clip-path:'+cp+';background:linear-gradient(135deg,'+col[0]+','+col[1]+')">'+
+        '<div class="pyrlab">'+LADDER_TIERS[t].ic+' '+LADDER_TIERS[t].n+
+        '<small>'+LADDER_TIERS[t].r+' · '+groups[t].length+'곳</small></div></div>';
+    }
+    html+='</div>';
+    html+='<div class="pyrcap">▲ 위로 갈수록 가격이 높은 급지</div>';
+    html+='<div id="ladderRegions"></div>';
     box.innerHTML=html;
+    ladderTier(first<0?0:first);
   })();
+  function ladderTier(t){
+    if(!LADDER_G) return;
+    var bands=document.querySelectorAll(".pyrband");
+    for(var i=0;i<bands.length;i++) bands[i].classList.toggle("sel", +bands[i].getAttribute("data-tier")===t);
+    var wrap=document.getElementById("ladderRegions"); if(!wrap) return;
+    var g=LADDER_G[t]||[], ti=LADDER_TIERS[t];
+    if(!g.length){ wrap.innerHTML='<div class="empty" style="padding:14px 4px">해당 급지에 집계된 단지가 없습니다.</div>'; return; }
+    var h='<div class="ldtier">'+ti.ic+' '+ti.n+' ('+ti.r+') · '+g.length+'곳</div>';
+    g.forEach(function(r){ var e=eokFromWon(r.med84), ch=r.champ;
+      var rJs=esc(r.region).replace(/\\/g,"\\\\").replace(/'/g,"\\'"), nmJs=ch?esc(ch.name).replace(/\\/g,"\\\\").replace(/'/g,"\\'"):"";
+      h+='<div class="ldrow" onclick="ladderGo(this,\''+rJs+'\',\''+nmJs+'\')">'+
+        '<div class="ldhead"><div class="ldname">'+esc(r.prov)+' '+esc(r.region)+(ch?'<span class="ldch">대표 '+esc(ch.name)+'</span>':'')+'</div>'+
+        '<div class="ldval">'+e.toFixed(1)+'억<span class="lds">84㎡</span></div></div></div>';
+    });
+    wrap.innerHTML=h;
+  }
   function ladderGo(rowEl,region,champName){
     if(!champName){ return; }
     loadReports(function(){
