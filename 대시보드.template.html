@@ -103,6 +103,7 @@
   .topdeals .td-h .td-nhc:hover{filter:brightness(1.05)}
   .topdeals .td-h .td-nhc.on{background:#c0392b; color:#fff}
   .topdeals .td-nh{display:inline-block; font-size:9px; font-weight:800; color:#fff; background:#c0392b; border-radius:4px; padding:0 4px; margin-right:4px; letter-spacing:-.02em}
+  .topdeals .td-ip{display:inline-block; font-size:9px; font-weight:800; color:#2a1608; background:#E7D9BE; border-radius:4px; padding:0 4px; margin-right:4px; letter-spacing:-.02em}
   .topdeals .td-nhbar{padding:5px 11px; font-size:10px; font-weight:700; color:#c0392b; background:rgba(192,57,43,.07); border-bottom:1px solid var(--line)}
   .topdeals .td-nhbar .td-nhclr{color:var(--mut); text-decoration:underline; cursor:pointer}
   /* 📜 정책 브리핑 */
@@ -1321,7 +1322,7 @@
       return '<div class="td-row" onclick="openTopDeal('+i+')">'+
         '<span class="td-rk'+(rank<=3?' top3':'')+'">'+rank+'</span>'+
         '<span class="td-mid"><span class="td-nm">'+esc(nm)+'</span>'+
-        '<span class="td-meta">'+(r.nh?'<span class="td-nh">신고가</span>':'')+esc(r.g)+' · '+r.a+'㎡·'+supplyPy(r.a)+'평 · '+dts+'</span></span>'+
+        '<span class="td-meta">'+(r.nh?'<span class="td-nh">신고가</span>':'')+(r.ip?'<span class="td-ip">🏠입주권</span>':'')+esc(r.g)+' · '+r.a+'㎡·'+supplyPy(r.a)+'평 · '+dts+'</span></span>'+
         '<span class="td-p">'+fmtEok(r.man)+'</span></div>'; }).join("");
       if(nhOnly) list='<div class="td-nhbar">🔺 신고가만 보는 중 · <span class="td-nhclr" onclick="toggleNhOnly(event)">전체 보기</span></div>'+list; }
     box.className='topdeals'+(collapsed?' collapsed':'');
