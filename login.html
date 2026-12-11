@@ -6,8 +6,11 @@
 <title>로그인 · 시세플러스</title>
 <meta name="description" content="시세플러스 — 온라인 임장(국토부 실거래) 로그인 / 회원가입" />
 <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+<link rel="preconnect" href="https://cdn.jsdelivr.net" />
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
 <script src="sb-config.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<!-- supabase: 인증 전용 → defer(비차단). SB 생성은 로드 이후 지연(makeSB/bootLogin) -->
+<script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable.min.css" />
 <style>
   :root{
@@ -111,7 +114,7 @@
 
 <script>
   // ===== 설정 (나중에 실제 인증 연동 시 채움) =====
-  var APPVER = "1796974820334"; // build.mjs가 배포 시각으로 스탬프(캐시 무효화)
+  var APPVER = "1796977260474"; // build.mjs가 배포 시각으로 스탬프(캐시 무효화)
   var DASHBOARD_URL = "app.html?v=" + APPVER; // 로그인 성공 후 이동 (서비스 대시보드 · 국토부 데이터만)
   var SUPABASE_URL = (window.SB_URL||"");   // sb-config.js에서 설정
   var SUPABASE_ANON = (window.SB_ANON||"");
@@ -123,7 +126,9 @@
     setItem:function(k,val){ try{ if(rememberOn()){ window.localStorage.setItem(k,val); window.sessionStorage.removeItem(k); } else { window.sessionStorage.setItem(k,val); window.localStorage.removeItem(k); } }catch(e){} },
     removeItem:function(k){ try{ window.localStorage.removeItem(k); window.sessionStorage.removeItem(k); }catch(e){} }
   };
-  var SB=null; try{ if(SUPABASE_URL && SUPABASE_ANON && window.supabase){ SB=window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON, { auth:{ storage:hybridStorage, persistSession:true, autoRefreshToken:true } }); } }catch(e){}
+  var SB=null;
+  // supabase는 defer 로드라 파싱 시점엔 아직 없음 → 로드 후 호출되는 지연 생성자(1회만 생성).
+  function makeSB(){ if(SB) return SB; try{ if(SUPABASE_URL && SUPABASE_ANON && window.supabase){ SB=window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON, { auth:{ storage:hybridStorage, persistSession:true, autoRefreshToken:true } }); } }catch(e){} return SB; }
 
   // ===== 관리자(데모용) =====
   // ⚠️ 데모 흐름 확인용일 뿐. 실제 관리자 판별은 Supabase 역할(role)로 서버에서 처리해야 함
@@ -207,11 +212,13 @@
   }
 
   // Supabase 활성 시 데모 안내 숨김 + 이미 로그인돼 있으면 바로 대시보드로 (단, 로그아웃 직후엔 자동이동 안 함)
-  if(SB){ var dn=document.querySelector(".demo"); if(dn) dn.style.display="none";
+  // supabase(defer) 로드 이후 실행. submitForm 등 이벤트는 로드 뒤 발생하므로 SB가 보장됨.
+  function bootLogin(){ makeSB(); if(!SB) return; var dn=document.querySelector(".demo"); if(dn) dn.style.display="none";
     var justLoggedOut = /[?&]logout=1/.test(location.search);
     if(justLoggedOut){ try{ SB.auth.signOut(); }catch(e){} try{ localStorage.removeItem("sise-session"); }catch(e){} }
     else { SB.auth.getSession().then(function(r){ var u=r&&r.data&&r.data.session&&r.data.session.user; if(u){ afterAuth(u.email); } }); }
   }
+  if(window.supabase){ bootLogin(); } else { window.addEventListener("DOMContentLoaded", bootLogin); }
 
   // 테마 저장 반영
   try{ var t=localStorage.getItem("aptland-theme"); if(t) document.documentElement.setAttribute("data-theme", t); }catch(e){}

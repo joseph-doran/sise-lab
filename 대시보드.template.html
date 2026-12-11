@@ -6,9 +6,16 @@
 <title>시세플러스 · 온라인 임장</title>
 <meta name="description" content="시세플러스 — 국토부 실거래 기반 서울·경기·인천 온라인 임장 (임장플러스 서비스)" />
 <link rel="icon" type="image/svg+xml" href="favicon.svg" />
-<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<link rel="preconnect" href="https://cdnjs.cloudflare.com" />
+<link rel="preconnect" href="https://cdn.jsdelivr.net" />
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
+<link rel="preconnect" href="https://dapi.kakao.com" />
+<link rel="dns-prefetch" href="https://t1.daumcdn.net" />
+<!-- Chart.js: 상세 차트 렌더 시에만 사용(초기 렌더 불필요) → defer로 파서 비차단 -->
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
 <script src="sb-config.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<!-- supabase: 인증/동기화 전용 → defer(비차단). SB 생성은 로드 이후 지연(makeSB/bootSB) -->
+<script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable.min.css" />
 <style>
   :root{
@@ -1069,7 +1076,9 @@
     setItem:function(k,val){ try{ if(rememberOn()){ window.localStorage.setItem(k,val); window.sessionStorage.removeItem(k); } else { window.sessionStorage.setItem(k,val); window.localStorage.removeItem(k); } }catch(e){} },
     removeItem:function(k){ try{ window.localStorage.removeItem(k); window.sessionStorage.removeItem(k); }catch(e){} }
   };
-  var SB=null; try{ if(window.SB_URL && window.SB_ANON && window.supabase){ SB=window.supabase.createClient(window.SB_URL, window.SB_ANON, { auth:{ storage:hybridStorage, persistSession:true, autoRefreshToken:true } }); } }catch(e){}
+  var SB=null;
+  // supabase는 defer 로드라 파싱 시점엔 아직 없음 → 로드 후 호출되는 지연 생성자. 여러 번 호출해도 1회만 생성.
+  function makeSB(){ if(SB) return SB; try{ if(window.SB_URL && window.SB_ANON && window.supabase){ SB=window.supabase.createClient(window.SB_URL, window.SB_ANON, { auth:{ storage:hybridStorage, persistSession:true, autoRefreshToken:true } }); } }catch(e){} return SB; }
   var FavSync={ uid:null,
     init:function(){ if(!SB) return;
       SB.auth.getSession().then(function(r){ var u=r&&r.data&&r.data.session&&r.data.session.user; if(!u) return; FavSync.uid=u.id;
@@ -1785,8 +1794,9 @@
 
   showTab("home");
   initKakaoMap();
-  FavSync.init();
-  initAdmin();
+  // supabase(defer)가 실행된 뒤 SB를 생성하고 인증/동기화 부팅. 이미 로드돼 있으면 즉시.
+  function bootSB(){ makeSB(); FavSync.init(); initAdmin(); }
+  if(window.supabase){ bootSB(); } else { window.addEventListener("DOMContentLoaded", bootSB); }
 </script>
 </body>
 </html>
