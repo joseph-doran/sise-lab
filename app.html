@@ -37,12 +37,12 @@
   .wrap{max-width:960px; margin:0 auto; padding:0 18px}
 
   nav.bar{position:sticky; top:0; z-index:30; background:var(--nav-bg); backdrop-filter:blur(12px); border-bottom:1px solid var(--line)}
-  .bar-in{max-width:960px; margin:0 auto; padding:11px 18px; display:flex; align-items:center; gap:14px}
-  .brand{display:flex; align-items:center; gap:9px; font-weight:800}
+  .bar-in{max-width:960px; margin:0 auto; padding:11px 18px; display:flex; align-items:center; gap:8px}
+  .brand{display:flex; align-items:center; gap:9px; font-weight:800; flex-shrink:0}
   .mark{width:30px;height:30px;border-radius:9px;display:flex;align-items:center;justify-content:center;color:#fff;font-size:15px;font-weight:900;background:linear-gradient(135deg,#18212E,#3E5676 60%,#5A7BA8)}
-  .brand .nm{font-size:15px}
+  .brand .nm{font-size:15px; white-space:nowrap}
   .spacer{margin-left:auto}
-  .chip{display:inline-flex; align-items:center; gap:8px; font-size:12.5px; font-weight:600; color:var(--sub); background:var(--panel); border:1px solid var(--line); padding:6px 11px; border-radius:999px; max-width:46vw; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+  .chip{display:inline-flex; align-items:center; gap:8px; font-size:12.5px; font-weight:600; color:var(--sub); background:var(--panel); border:1px solid var(--line); padding:6px 11px; border-radius:999px; max-width:28vw; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; flex-shrink:1}
   .role{font-size:10.5px; font-weight:800; padding:2px 7px; border-radius:999px}
   .role.admin{background:linear-gradient(135deg,#8F7B5B,#61533D); color:#fff}
   .role.member{background:rgba(62,86,118,.12); color:var(--brand)}
@@ -222,6 +222,49 @@
   .pyrlab{text-align:center;line-height:1.2;font-weight:800;font-size:13px;text-shadow:0 1px 2px rgba(0,0,0,.3);padding:0 6px}
   .pyrlab small{display:block;font-weight:600;font-size:10.5px;opacity:.92;margin-top:1px}
   .pyrcap{text-align:center;font-size:10.5px;color:var(--mut);margin:-4px 0 10px}
+  /* ⓘ 용어 툴팁 */
+  .tip{position:relative;display:inline-flex;align-items:center;justify-content:center;width:14px;height:14px;margin-left:3px;border-radius:50%;background:var(--bg2);border:1px solid var(--line);color:var(--mut);font-size:9.5px;font-weight:800;cursor:pointer;vertical-align:middle;line-height:1;user-select:none}
+  .tip:hover,.tip:focus{background:var(--brand);color:#fff;border-color:var(--brand);outline:none}
+  .tipbox{display:none;position:absolute;bottom:130%;left:50%;transform:translateX(-50%);width:200px;max-width:70vw;background:var(--ink);color:var(--bg);font-size:11px;font-weight:500;line-height:1.5;padding:8px 10px;border-radius:9px;box-shadow:0 6px 20px rgba(0,0,0,.25);z-index:60;text-align:left;letter-spacing:0}
+  .tipbox b{color:#ffd27a}
+  .tip:hover .tipbox,.tip:focus .tipbox,.tip.on .tipbox{display:block}
+  .tipbox::after{content:"";position:absolute;top:100%;left:50%;transform:translateX(-50%);border:5px solid transparent;border-top-color:var(--ink)}
+  /* 신뢰 배지 */
+  .trustbadge{display:inline-flex;flex-wrap:wrap;gap:5px;align-items:center;font-size:10.5px;color:var(--mut);margin-top:8px}
+  .trustbadge span{display:inline-flex;align-items:center;gap:3px;background:var(--bg2);border:1px solid var(--line);border-radius:20px;padding:2px 8px}
+  .trustbadge .tb-real{color:#2e9e6b;font-weight:700}
+  /* 고점대비 게이지 */
+  .gauge{margin:6px 0 2px}
+  .gaugebar{position:relative;height:9px;border-radius:6px;background:linear-gradient(90deg,#4cc189 0%,#e8c960 55%,#d97a3a 85%,#d4574e 100%);overflow:visible}
+  .gaugemark{position:absolute;top:-3px;width:3px;height:15px;background:var(--ink);border-radius:2px;box-shadow:0 0 0 2px var(--panel)}
+  .gaugescale{display:flex;justify-content:space-between;font-size:9.5px;color:var(--mut);margin-top:3px}
+  /* 입지 칩(역세권 등) */
+  .locchip{display:inline-flex;align-items:center;gap:4px;font-size:11px;color:var(--sub);background:var(--bg2);border:1px solid var(--line);border-radius:20px;padding:3px 9px;margin:6px 6px 0 0}
+  /* 오버레이(온보딩·용어사전) */
+  .ovl{position:fixed;inset:0;background:rgba(20,20,24,.55);backdrop-filter:blur(2px);z-index:200;display:flex;align-items:center;justify-content:center;padding:18px}
+  .ovl[hidden]{display:none}
+  .ovlcard{background:var(--panel);border:1px solid var(--line);border-radius:18px;max-width:440px;width:100%;max-height:86vh;overflow:auto;box-shadow:0 20px 60px rgba(0,0,0,.35);padding:22px 20px}
+  .ovlx{position:sticky;top:0;float:right;background:none;border:0;color:var(--mut);font-size:22px;line-height:1;cursor:pointer;margin:-6px -4px 0 0}
+  .ovlh{font-size:17px;font-weight:800;color:var(--ink);margin:0 0 2px}
+  .ovlsub{font-size:12px;color:var(--mut);margin:0 0 14px}
+  .obstep{display:none}.obstep.on{display:block}
+  .obicon{font-size:38px;text-align:center;margin:10px 0 8px}
+  .obtitle{font-size:16px;font-weight:800;text-align:center;color:var(--ink);margin-bottom:6px}
+  .obtext{font-size:13px;color:var(--sub);line-height:1.6;text-align:center;margin-bottom:16px}
+  .obdots{display:flex;gap:6px;justify-content:center;margin-bottom:14px}
+  .obdots i{width:7px;height:7px;border-radius:50%;background:var(--line)}.obdots i.on{background:var(--brand)}
+  .obnav{display:flex;gap:8px}
+  .obnav button{flex:1;padding:11px;border-radius:11px;border:1px solid var(--line);background:var(--bg2);color:var(--ink);font-weight:700;font-size:13.5px;cursor:pointer}
+  .obnav button.pri{background:var(--brand);color:#fff;border-color:var(--brand)}
+  .glos h4{font-size:12px;font-weight:800;color:var(--brand);margin:16px 0 6px}
+  .glositem{padding:9px 0;border-bottom:1px solid var(--line)}
+  .glositem b{font-size:13.5px;color:var(--ink)}
+  .glositem p{font-size:12px;color:var(--sub);line-height:1.55;margin:3px 0 0}
+  .helpbtn{background:none;border:1px solid var(--line);color:var(--sub);border-radius:50%;width:30px;height:30px;font-size:14px;line-height:1;padding:0;cursor:pointer;flex-shrink:0;display:inline-flex;align-items:center;justify-content:center}
+  .helpbtn:hover{background:var(--bg2)}
+  /* 💰 예산으로 찾기 */
+  .budresult .ldrow{border:1px solid var(--line);margin-bottom:7px}
+  .budcount{font-size:12px;color:var(--mut);margin:4px 2px 10px}
   /* 🔁 갈아타기 — M01 내 집 자산 진단 */
   .swcard{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:13px 14px;margin-bottom:12px}
   .swtop{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
@@ -580,10 +623,38 @@
     <div class="bar-in">
       <span class="brand"><span class="mark"><svg viewBox="0 0 48 48" width="24" height="24" aria-hidden="true"><g transform="translate(24 24) scale(.92) translate(-22.45 -24.57)"><path d="M20 7.2 A12.8 12.8 0 0 1 26.4 31.08 L23.8 26.58 A7.6 7.6 0 0 0 20 12.4 Z" fill="#fff"/><path d="M26.4 31.08 A12.8 12.8 0 0 1 7.39 22.22 L12.52 21.32 A7.6 7.6 0 0 0 23.8 26.58 Z" fill="#cdd9ea"/><path d="M7.39 22.22 A12.8 12.8 0 0 1 20 7.2 L20 12.4 A7.6 7.6 0 0 0 12.52 21.32 Z" fill="#9db4d6"/><rect x="28.5" y="28.5" width="13" height="6" rx="3" transform="rotate(45 28.5 28.5)" fill="#fff"/><rect x="16.3" y="18.6" width="7.4" height="2.8" rx="1.4" fill="#fff"/><rect x="18.6" y="16.3" width="2.8" height="7.4" rx="1.4" fill="#fff"/></g></svg></span><span class="nm">시세플러스<sup style="font-size:.56em;color:var(--brand);font-weight:900;vertical-align:super;margin-left:.5px">+</sup></span></span>
       <span class="spacer"></span>
+      <button class="helpbtn" onclick="glossShow()" aria-label="용어사전" title="용어사전">📖</button>
+      <button class="helpbtn" onclick="obShow()" aria-label="사용법" title="사용법">❓</button>
       <span class="chip" id="userChip">—</span>
       <button class="logout" onclick="logout()">로그아웃</button>
     </div>
   </nav>
+
+  <!-- 온보딩 3스텝 -->
+  <div class="ovl" id="onboard" hidden>
+    <div class="ovlcard">
+      <button class="ovlx" onclick="obClose()" aria-label="닫기">×</button>
+      <div class="ovlh">시세플러스 시작하기</div>
+      <div class="ovlsub">부동산이 처음이어도 괜찮아요. 3가지만 기억하세요.</div>
+      <div id="obBody">
+        <div class="obstep on"><div class="obicon">🗺️</div><div class="obtitle">지도로 시세를 한눈에</div><div class="obtext">핀 색이 진할수록 비싼 단지예요. 단지를 누르면 국토부 <b>실거래</b> 추이와 가격이 바로 보입니다. (호가 아님!)</div></div>
+        <div class="obstep"><div class="obicon">💰</div><div class="obtitle">내 예산부터 정하세요</div><div class="obtext">초보일수록 매물보다 <b>예산을 먼저</b> 정하는 게 중요해요. '예산으로 찾기' 탭에서 금액을 넣으면 그 안에서 갈 수 있는 지역·단지를 보여드립니다.</div></div>
+        <div class="obstep"><div class="obicon">🧗</div><div class="obtitle">급지 피라미드로 지역 비교</div><div class="obtext">어디가 상급지인지 감이 없다면 급지 피라미드부터 보세요. 위로 갈수록 비싼 동네예요. 모르는 용어는 <b>ⓘ</b>를 누르면 설명이 떠요.</div></div>
+      </div>
+      <div class="obdots" id="obDots"><i class="on"></i><i></i><i></i></div>
+      <div class="obnav"><button id="obPrev" onclick="obPrev()" style="visibility:hidden">이전</button><button id="obNext" class="pri" onclick="obNext()">다음</button></div>
+    </div>
+  </div>
+
+  <!-- 용어 사전 -->
+  <div class="ovl" id="glossary" hidden>
+    <div class="ovlcard glos">
+      <button class="ovlx" onclick="glossClose()" aria-label="닫기">×</button>
+      <div class="ovlh">부동산 용어 사전</div>
+      <div class="ovlsub">앱에 나오는 숫자·용어를 쉽게 풀었어요.</div>
+      <div id="glossBody"></div>
+    </div>
+  </div>
 
   <div class="tabwrap"><div class="tabs" id="tabs"></div></div>
 
@@ -626,6 +697,29 @@
       <div id="reportDetail"></div>
     </section>
 
+    <!-- 예산으로 찾기 -->
+    <section class="panel" data-tab="budget">
+      <h2 class="phead">💰 예산으로 찾기</h2>
+      <p class="psub">가진 예산을 먼저 정하고, 그 안에서 갈 수 있는 지역을 봅니다. 초보일수록 <b>예산 먼저</b>가 정답이에요. 입력값은 이 기기에만 저장됩니다.</p>
+      <div class="swfcard">
+        <div class="swfrow">
+          <label class="swflab">① 평형</label>
+          <div class="swfseg" id="budArea"><button data-a="59" class="on">59㎡(25평)</button><button data-a="84">84㎡(34평)</button></div>
+        </div>
+        <div class="swfrow">
+          <label class="swflab">② 내 예산(상한)</label>
+          <div id="budBudget" class="swfbudget"></div>
+        </div>
+        <div class="swfrow">
+          <label class="swflab">③ 지역(선택)</label>
+          <div id="budReg" class="swfreg"></div>
+        </div>
+      </div>
+      <div class="budcount" id="budCount"></div>
+      <div id="budResult" class="list budresult"></div>
+      <p class="swfnote">국토부 실거래 중위가(<span id="budBasis">대표가</span>) 기준 · 지도 핀은 동 중심 좌표(정확한 건물 위치 아님) · 현장 거리·입지는 임장플러스에서 확인하세요.</p>
+    </section>
+
     <!-- 가격대별 추이 -->
     <section class="panel" data-tab="band">
       <h2 class="phead">📈 가격대별 추이</h2>
@@ -645,7 +739,7 @@
     <!-- 급지 사다리 -->
     <section class="panel" data-tab="ladder">
       <h2 class="phead">🧗 급지 사다리</h2>
-      <p class="psub">구/시별 84㎡ 중위 실거래가 순으로, 대표단지(최고 평당가)와 함께 봅니다.</p>
+      <p class="psub">구/시를 84㎡ 대표가(상위 25% 거래의 중위가) 기준으로 피라미드처럼 나눠, 대표단지와 함께 봅니다.</p>
       <div id="ladderList" class="list"></div>
     </section>
 
@@ -776,7 +870,7 @@
 
   // ===== 탭 =====
   var TABS=[
-    {k:"home",label:"🗺️ 지도"},{k:"report",label:"🔎 단지 리포트"},{k:"band",label:"📈 가격대별 추이"},
+    {k:"home",label:"🗺️ 지도"},{k:"report",label:"🔎 단지 리포트"},{k:"budget",label:"💰 예산으로 찾기"},{k:"band",label:"📈 가격대별 추이"},
     {k:"highs",label:"🔥 이달의 신고가"},{k:"ladder",label:"🧗 급지 사다리"},
     {k:"switch",label:"🔁 갈아타기"},{k:"policy",label:"📜 정책"},
     {k:"fav",label:"⭐ 관심 단지"},{k:"admin",label:"🛠️ 데이터 관리",admin:true}
@@ -787,6 +881,7 @@
     document.querySelectorAll(".panel").forEach(function(p){ p.classList.toggle("on", p.dataset.tab===k); });
     tabsEl.querySelectorAll("button").forEach(function(b){ b.classList.toggle("on", b.dataset.k===k); });
     if(k==="switch") swRender();
+    if(k==="budget") budRender();
     if(k==="highs") renderHighs();
     if(k==="policy") renderPolicy();
     if(k==="fav") renderFav();
@@ -856,6 +951,58 @@
   // ===== 단지 리포트 =====
   function goReport(){ var q=document.getElementById("q").value.trim(); document.getElementById("q2").value=q; showTab("report"); searchReport(); }
   function esc(s){ return (s||"").replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];}); }
+
+  // ===== 용어 사전 + ⓘ 툴팁 (초보자용) =====
+  var TERMS={
+    "중위가":{g:"가격",d:"거래가를 작은 값부터 줄 세웠을 때 <b>딱 가운데</b> 값. 평균보다 극단값에 덜 흔들려 '보통 거래가'를 더 잘 나타냅니다."},
+    "현재 중위가":{g:"가격",d:"가장 최근 1년(또는 최신 거래 연도)의 중위 실거래가입니다. 호가가 아니라 <b>실제 계약된 값</b>이에요."},
+    "최고 실거래":{g:"가격",d:"그 단지·평형에서 지금까지 <b>가장 높게 신고된 실거래가</b>. 보통 상승기 고점에서 나옵니다."},
+    "고점 대비":{g:"판단",d:"과거 고점(2021년경) 대비 현재 중위가의 위치(%)입니다. <b>100%면 고점 회복</b>, 낮을수록 고점에서 더 내려와 있다는 뜻이에요. 싸다/비싸다를 단정하는 값은 아닙니다."},
+    "누적 거래":{g:"신뢰",d:"집계 기간 동안 그 단지·평형에서 신고된 실거래 건수. <b>건수가 많을수록</b> 중위가가 더 안정적·신뢰도 높습니다."},
+    "전용면적":{g:"면적",d:"현관문 안쪽, 우리 집만 쓰는 순수 실내 면적(㎡). <b>84㎡ ≈ 국민평형(34평)</b>, 59㎡ ≈ 25평이에요. 분양 평수는 공급면적 기준이라 더 큽니다."},
+    "공급면적":{g:"면적",d:"전용면적 + 계단·복도 등 공용면적. 흔히 말하는 <b>'몇 평'</b>이 이 기준입니다."},
+    "급지":{g:"판단",d:"지역의 가격대 등급. 이 앱은 각 지역 84㎡ 거래 <b>상위 25%의 중위가</b>로 '그 동네 좋은 단지 가격대'를 대표해 급지를 나눕니다."},
+    "대표가":{g:"판단",d:"구 전체 중위가는 구축까지 섞여 낮게 나오므로, <b>상위 25% 거래의 중위가</b>로 그 지역을 대표하는 가격대입니다."},
+    "신고가":{g:"판단",d:"그 단지·평형에서 <b>역대 최고가를 새로 경신</b>한 실거래. 수요가 몰린 신호로 읽힙니다."},
+    "전세가율":{g:"판단",d:"매매가 대비 전세가 비율. <b>높을수록</b> 실수요가 가격을 받치고 갭(매매-전세)이 작다는 뜻입니다."},
+    "입주권":{g:"유형",d:"재건축·재개발로 <b>새 아파트를 받을 권리</b>(조합원 지위). 국토부 실거래로 집계됩니다."},
+    "분양권":{g:"유형",d:"청약에 당첨돼 <b>아직 안 지어진 집을 분양받은 권리</b>. 전매(권리 거래)는 신고가 집계에서 제외합니다."},
+    "세대수":{g:"규모",d:"단지 전체 가구 수. <b>클수록</b> 거래가 잦고 커뮤니티·관리 여건이 유리한 편입니다."}
+  };
+  function tip(term){ var t=TERMS[term]; if(!t) return esc(term);
+    return esc(term)+'<span class="tip" tabindex="0" onclick="tipTap(this,event)" aria-label="'+esc(term)+' 설명"><span class="tipbox"><b>'+esc(term)+'</b> — '+t.d+'</span>ⓘ</span>'; }
+  function tipTap(el,ev){ if(ev){ev.stopPropagation();} var was=el.classList.contains("on");
+    document.querySelectorAll(".tip.on").forEach(function(x){x.classList.remove("on");}); if(!was)el.classList.add("on"); }
+  document.addEventListener("click",function(){ document.querySelectorAll(".tip.on").forEach(function(x){x.classList.remove("on");}); });
+
+  // ===== 도움말: 온보딩 3스텝 + 용어사전 =====
+  var OB_LS="sise.onboard.v2";
+  var OB_STEPS=[
+    {i:"🗺️",t:"지도로 시세를 한눈에",x:"핀 색이 진할수록 비싼 단지예요. 단지를 누르면 국토부 <b>실거래</b> 추이와 가격이 바로 보입니다. (호가 아님!)"},
+    {i:"💰",t:"내 예산부터 정하세요",x:"초보일수록 매물보다 <b>예산을 먼저</b> 정하는 게 중요해요. '예산으로 찾기' 탭에서 금액을 넣으면 그 안에서 갈 수 있는 지역·단지를 보여드립니다."},
+    {i:"🧗",t:"급지 피라미드로 지역 비교",x:"어디가 상급지인지 감이 없다면 급지 피라미드부터 보세요. 위로 갈수록 비싼 동네예요. 모르는 용어는 <b>ⓘ</b>를 누르면 설명이 떠요."}
+  ];
+  var _obStep=0;
+  function obRender(){
+    document.querySelectorAll("#obBody .obstep").forEach(function(e,i){ e.classList.toggle("on",i===_obStep); });
+    document.querySelectorAll("#obDots i").forEach(function(e,i){ e.classList.toggle("on",i===_obStep); });
+    var nx=document.getElementById("obNext"); if(nx) nx.textContent=(_obStep>=OB_STEPS.length-1)?"시작하기":"다음";
+    var pv=document.getElementById("obPrev"); if(pv) pv.style.visibility=_obStep>0?"visible":"hidden";
+  }
+  function obShow(){ _obStep=0; var o=document.getElementById("onboard"); if(o){ o.hidden=false; obRender(); } }
+  function obClose(){ var o=document.getElementById("onboard"); if(o)o.hidden=true; try{localStorage.setItem(OB_LS,"1");}catch(e){} }
+  function obNext(){ if(_obStep>=OB_STEPS.length-1){ obClose(); return; } _obStep++; obRender(); }
+  function obPrev(){ if(_obStep>0){ _obStep--; obRender(); } }
+  function glossShow(){
+    var byg={}; for(var k in TERMS){ (byg[TERMS[k].g]=byg[TERMS[k].g]||[]).push(k); }
+    var order=["가격","면적","판단","유형","규모","신뢰"], h="";
+    order.forEach(function(g){ if(!byg[g])return; h+='<h4>'+g+'</h4>'; byg[g].forEach(function(k){ h+='<div class="glositem"><b>'+esc(k)+'</b><p>'+TERMS[k].d+'</p></div>'; }); });
+    var el=document.getElementById("glossBody"); if(el)el.innerHTML=h;
+    var o=document.getElementById("glossary"); if(o)o.hidden=false;
+  }
+  function glossClose(){ var o=document.getElementById("glossary"); if(o)o.hidden=true; }
+  // 최초 방문 시 온보딩
+  setTimeout(function(){ try{ if(!localStorage.getItem(OB_LS)) obShow(); }catch(e){} }, 700);
   function searchReport(){
     var box=document.getElementById("reportResults");
     if(!REPORTS_LOADED){ if(box) box.innerHTML='<div class="empty">데이터 불러오는 중…</div>'; loadReports(searchReport); return; }
@@ -915,15 +1062,21 @@
       '<button class="favbtn" style="margin-left:0" onclick="toggleFav()">'+(faved?"★ 담김":"☆ 관심")+'</button></div>'+
       '<div class="pyeongs">'+pyeongBtns+'</div>'+
       '<div class="metrics">'+
-        '<div class="m"><div class="v">'+won(eok(cur))+'</div><div class="k">현재 중위가</div></div>'+
-        '<div class="m"><div class="v">'+won(eok(r.m||cur))+'</div><div class="k">최고 실거래</div></div>'+
-        '<div class="m"><div class="v" style="color:'+(recov>=100?"#9c6b4f":"var(--brand)")+'">'+recov.toFixed(0)+'%</div><div class="k">'+SVC.peakYear+' 대비</div></div>'+
-        '<div class="m"><div class="v">'+(r.d||"-")+'</div><div class="k">누적 거래</div></div>'+
+        '<div class="m"><div class="v">'+won(eok(cur))+'</div><div class="k">'+tip("현재 중위가")+'</div></div>'+
+        '<div class="m"><div class="v">'+won(eok(r.m||cur))+'</div><div class="k">'+tip("최고 실거래")+'</div></div>'+
+        '<div class="m"><div class="v" style="color:'+(recov>=100?"#9c6b4f":"var(--brand)")+'">'+recov.toFixed(0)+'%</div><div class="k">'+SVC.peakYear+' 대비'+tip("고점 대비")+'</div></div>'+
+        '<div class="m"><div class="v">'+(r.d||"-")+'</div><div class="k">'+tip("누적 거래")+'</div></div>'+
       '</div>'+
+      '<div class="gauge"><div class="gaugebar"><div class="gaugemark" style="left:'+Math.max(0,Math.min(100,(recov-50)/60*100))+'%"></div></div>'+
+        '<div class="gaugescale"><span>고점 대비 낮음</span><span>고점 회복·돌파</span></div></div>'+
+      '<div style="font-size:11.5px;color:var(--mut);margin-top:3px">현재가는 '+SVC.peakYear+' 고점의 <b style="color:var(--ink)">'+recov.toFixed(0)+'%</b> 수준입니다. (높고 낮음이 곧 저평가/고평가는 아니에요)</div>'+
+      '<div id="detLoc"></div>'+
+      '<div class="trustbadge"><span class="tb-real">● 국토부 실거래</span><span>호가 아님</span><span>기준 '+(SVC.generated||"-")+'</span><span>누적 '+(r.d||0)+'건</span></div>'+
       '<div class="chartbox"><canvas id="repChart"></canvas></div>'+
       '<div style="font-size:11.5px;color:var(--mut);margin-top:10px">※ 국토부 실거래 연도별 중위가(억). 계약해제 건 제외.</div></div>';
     document.getElementById("reportDetail").innerHTML=html;
-    drawChart(years, r.s.map(function(v){return (v/100);}));
+    drawChart(years, r.s.map(function(v){return v>0?(v/100):null;})); // 0(거래 없는 해)은 갭 처리
+    fillLoc("detLoc", r.r, r.u);
   }
   var repChart=null;
   function drawChart(labels, data){
@@ -932,7 +1085,7 @@
     if(repChart) repChart.destroy();
     var dark=document.documentElement.getAttribute("data-theme")==="dark" || (window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches && document.documentElement.getAttribute("data-theme")!=="light");
     var grid=dark?"rgba(255,255,255,.08)":"rgba(56,48,36,.08)", tick=dark?"#c7cdd6":"#6f6456";
-    repChart=new Chart(ctx,{type:"line",data:{labels:labels,datasets:[{data:data,borderColor:"#3E5676",backgroundColor:"rgba(62,86,118,.12)",borderWidth:2.5,pointRadius:3,pointBackgroundColor:"#3E5676",tension:.25,fill:true}]},
+    repChart=new Chart(ctx,{type:"line",data:{labels:labels,datasets:[{data:data,borderColor:"#3E5676",backgroundColor:"rgba(62,86,118,.12)",borderWidth:2.5,pointRadius:3,pointBackgroundColor:"#3E5676",tension:.25,fill:true,spanGaps:true}]},
       options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{callbacks:{label:function(c){return c.parsed.y.toFixed(1)+"억";}}}},
         scales:{x:{grid:{color:grid},ticks:{color:tick}},y:{grid:{color:grid},ticks:{color:tick,callback:function(v){return v+"억";}}}}}});
   }
@@ -1074,7 +1227,18 @@
     swfSyncView();
   }
   // ===== 인라인 단지뷰(지도+리포트) — 갈아타기·신고가 공통 =====
-  function ensureKakaoG(cb,tries){ tries=tries||0; if(window.kakao&&kakao.maps&&kakao.maps.Map){ cb(true); return; } if(tries>25){ cb(false); return; } setTimeout(function(){ ensureKakaoG(cb,tries+1); },200); }
+  function ensureKakaoG(cb,tries){ tries=tries||0; if(window.kakao&&kakao.maps&&kakao.maps.Map){ cb(true); return; }
+    if(tries===0 && typeof initKakaoMap==="function"){ try{ initKakaoMap(); }catch(e){} }
+    if(tries>25){ cb(false); return; } setTimeout(function(){ ensureKakaoG(cb,tries+1); },200); }
+  // 입지 간단 표식 — 가장 가까운 지하철역(도보 추정). 카카오 services 필요, 없으면 조용히 생략.
+  function fillLoc(target,region,umd){ var el=(typeof target==="string")?document.getElementById(target):target; if(!el) return; var g=geoOf(region,umd); if(!g) return;
+    ensureKakaoG(function(ok){ if(!ok||!window.kakao||!kakao.maps||!kakao.maps.services){ return; }
+      try{ var ps=new kakao.maps.services.Places();
+        ps.categorySearch("SW8", function(data,status){ if(status===kakao.maps.services.Status.OK && data && data.length){
+          var d=data[0], dist=d.distance?+d.distance:0, walk=dist?Math.max(1,Math.round(dist/67)):0, nm=(d.place_name||"").replace(/ ?[0-9]+호선$/,"");
+          el.innerHTML='<span class="locchip">🚇 '+esc(nm)+(dist?(' · 약 '+dist.toLocaleString()+'m'+(walk?(' · 도보 '+walk+'분'):'')):'')+'</span><span class="locchip" style="color:var(--mut)">※ 동 중심 기준 추정</span>'; } },
+          { location:new kakao.maps.LatLng(g[0],g[1]), radius:2500, sort:kakao.maps.services.SortBy.DISTANCE }); }catch(e){}
+    }); }
   function drawMiniMap(mapId,lat,lng,name){
     var el=document.getElementById(mapId); if(!el) return;
     if(!lat){ el.innerHTML='<div class="icxmsg">위치 정보가 없어요</div>'; return; }
@@ -1098,8 +1262,12 @@
     var recov=peak?Math.round(cur/peak*100):0;
     var nmJs=esc(name).replace(/\\/g,"\\\\").replace(/'/g,"\\'");
     return '<div class="icxh">'+esc(name)+'<span class="icxsub">'+esc(region)+' '+esc(umd)+' · 대표 '+Math.round(rs[0])+'㎡</span></div>'+
-      '<div class="icxm"><span><i>'+won(eok(cur))+'</i>현재 중위</span><span><i>'+won(eok(repRow.m||cur))+'</i>최고 실거래</span><span><i>'+recov+'%</i>'+SVC.peakYear+' 대비</span></div>'+
+      '<div class="icxm"><span><i>'+won(eok(cur))+'</i>'+tip("현재 중위가")+'</span><span><i>'+won(eok(repRow.m||cur))+'</i>'+tip("최고 실거래")+'</span><span><i>'+recov+'%</i>'+SVC.peakYear+' 대비'+tip("고점 대비")+'</span></div>'+
+      '<div class="gauge"><div class="gaugebar"><div class="gaugemark" style="left:'+Math.max(0,Math.min(100,(recov-50)/60*100))+'%"></div></div>'+
+        '<div class="gaugescale"><span>고점 대비 낮음</span><span>고점 회복·돌파</span></div></div>'+
+      '<div class="icxloc"></div>'+
       '<div class="icxchart">'+(sparkSVG(rs)||'<div class="icxmsg" style="position:static">추이 데이터 부족</div>')+'</div>'+
+      '<div class="trustbadge" style="margin-top:4px"><span class="tb-real">● 국토부 실거래</span><span>호가 아님</span><span>누적 '+(repRow.d||0)+'건</span></div>'+
       '<button class="icxmore" onclick="cxToReport(\''+nmJs+'\')">단지 리포트 자세히 →</button>';
   }
   var _icxSeq=0;
@@ -1118,9 +1286,63 @@
     rowEl.classList.add("icxopen");
     var g=geoOf(region,umd);
     drawMiniMap(id+"_map", g?g[0]:0, g?g[1]:0, name);
+    fillLoc(box.querySelector(".icxloc"), region, umd);
     setTimeout(function(){ try{ box.scrollIntoView({behavior:"smooth",block:"nearest"}); }catch(e){} },60);
   }
   function swGo(rowEl,i){ var r=ROWS[i]; if(!r) return; inlineCxToggle(rowEl,r.n,r.r,r.u); }
+
+  // ===== 💰 예산으로 찾기 (초보자용 진입점 · 로컬 저장) =====
+  var BUD_LS="sise.budget.v1", BUD_BMAX=60;
+  var BUD=(function(){ try{ var v=JSON.parse(localStorage.getItem(BUD_LS)||"{}"); return { area:(+v.area===84?84:59), bMax:(v.bMax===undefined?8:(+v.bMax||0)), regProv:v.regProv||"", regCity:v.regCity||"", regGu:v.regGu||"" }; }catch(e){ return { area:59,bMax:8,regProv:"",regCity:"",regGu:"" }; } })();
+  function saveBud(){ try{ localStorage.setItem(BUD_LS,JSON.stringify(BUD)); }catch(e){} }
+  function budAreaBand(){ return BUD.area===84?[80,88]:[55,63]; }
+  function budBudgetHtml(){ var hi=BUD.bMax>0?BUD.bMax:BUD_BMAX;
+    return '<div class="swfdh" style="margin-bottom:6px">예산 상한 <b>'+hi+'억'+(hi>=BUD_BMAX?'+':'')+'</b></div>'+
+      '<input type="range" min="1" max="'+BUD_BMAX+'" step="1" value="'+hi+'" oninput="budBudgetSet(this.value)" style="width:100%">'; }
+  function budBudgetSet(v){ var mx=+v; BUD.bMax=(mx>=BUD_BMAX?0:mx); saveBud(); var w=document.getElementById("budBudget"); if(w){ var h=w.querySelector('.swfdh'); if(h)h.innerHTML='예산 상한 <b>'+mx+'억'+(mx>=BUD_BMAX?'+':'')+'</b>'; } budResultsOnly(); }
+  function budRegSet(level,val){ if(level==="prov"){ BUD.regProv=val; BUD.regCity=""; BUD.regGu=""; } else if(level==="city"){ BUD.regCity=val; BUD.regGu=""; } else BUD.regGu=val; saveBud(); budRender(); }
+  function budRegHtml(){ var h='<select onchange="budRegSet(\'prov\',this.value)"><option value="">전체</option>'+["서울","인천","경기"].map(function(p){ return '<option'+(BUD.regProv===p?' selected':'')+'>'+p+'</option>'; }).join('')+'</select>';
+    if(BUD.regProv==="경기") h+='<select onchange="budRegSet(\'city\',this.value)"><option value="">시 전체</option>'+regCitiesGG().map(function(c){ return '<option'+(BUD.regCity===c?' selected':'')+'>'+c+'</option>'; }).join('')+'</select>';
+    var showGu=false,gus=[]; if(BUD.regProv==="서울"||BUD.regProv==="인천"){ showGu=true; gus=regGus(BUD.regProv,null); } else if(BUD.regProv==="경기"&&BUD.regCity&&GG_CITY_HAS_GU[BUD.regCity]){ showGu=true; gus=regGus("경기",BUD.regCity); }
+    if(showGu) h+='<select onchange="budRegSet(\'gu\',this.value)"><option value="">구 전체</option>'+gus.map(function(g){ return '<option'+(BUD.regGu===g?' selected':'')+'>'+g+'</option>'; }).join('')+'</select>';
+    return h; }
+  function budRegMatch(k){ if(!BUD.regProv) return true; var m=REGION_MAP[k]; if(!m||m.p!==BUD.regProv) return false;
+    if(BUD.regProv==="경기"){ if(BUD.regCity){ if(GG_CITY_HAS_GU[BUD.regCity]){ if(m.c!==BUD.regCity) return false; return BUD.regGu? m.g===BUD.regGu : true; } return k===BUD.regCity; } return true; }
+    return BUD.regGu? k===BUD.regGu : true; }
+  function budCompute(){ var band=budAreaBand(),lo=band[0],hi=band[1],cap=(BUD.bMax>0?BUD.bMax:999), per={};
+    for(var i=0;i<ROWS.length;i++){ var r=ROWS[i]; if(r.a<lo||r.a>hi) continue; if(!budRegMatch(r.r)) continue; var e=r.c/100; if(!e||e>cap) continue;
+      var o=per[r.r]||(per[r.r]={reg:r.r,prov:(REGION_MAP[r.r]?REGION_MAP[r.r].p:provOf(r.r)),best:0,list:[]});
+      o.list.push({n:r.n,u:r.u,e:e}); if(e>o.best) o.best=e; }
+    return per; }
+  function budRender(){
+    var seg=document.getElementById("budArea"); if(seg){ Array.prototype.forEach.call(seg.querySelectorAll("button"), function(b){ b.classList.toggle("on",+b.dataset.a===BUD.area); b.onclick=function(){ BUD.area=+b.dataset.a; saveBud(); budRender(); }; }); }
+    var bud=document.getElementById("budBudget"); if(bud) bud.innerHTML=budBudgetHtml();
+    var reg=document.getElementById("budReg"); if(reg) reg.innerHTML=budRegHtml();
+    budResultsOnly(); }
+  function budResultsOnly(){
+    var box=document.getElementById("budResult"), cnt=document.getElementById("budCount"); if(!box) return;
+    if(!REPORTS_LOADED){ box.innerHTML='<div class="empty">데이터 불러오는 중…</div>'; if(cnt)cnt.textContent=""; loadReports(function(){ budResultsOnly(); }); return; }
+    var per=budCompute(), regs=Object.keys(per).map(function(k){ return per[k]; });
+    // 지역 대표값 = 예산 내 단지들의 중위가(최고값은 상한에 눌려 무의미 → 중위로 '보통 얼마' 표현)
+    regs.forEach(function(o){ var es=o.list.map(function(x){return x.e;}).sort(function(a,b){return a-b;}); var n=es.length; o.med=n?(n%2?es[(n-1)/2]:(es[n/2-1]+es[n/2])/2):0; });
+    regs.sort(function(a,b){ return (b.med-a.med) || (b.list.length-a.list.length); });
+    var total=regs.reduce(function(s,o){ return s+o.list.length; },0);
+    if(cnt) cnt.textContent='예산 '+(BUD.bMax>0?BUD.bMax+'억 이하':'전체')+' · '+BUD.area+'㎡ · 조건 충족 '+regs.length+'개 지역 · '+total.toLocaleString()+'개 단지';
+    if(!regs.length){ box.innerHTML='<div class="empty">예산 안에 드는 단지가 없어요. 상한을 올리거나 평형·지역을 바꿔보세요.</div>'; return; }
+    var h=''; regs.forEach(function(o,ri){ h+='<div class="ldrow" onclick="budRegion(this,'+ri+')"><div class="ldhead"><div class="ldname">'+esc(o.prov)+' '+esc(o.reg)+'<span class="ldch">예산 내 '+o.list.length+'개</span></div><div class="ldval">보통 '+o.med.toFixed(1)+'억<span class="lds">예산 내 중위</span></div></div></div>'; });
+    box.innerHTML=h; box._regs=regs; }
+  function budRegion(rowEl,ri){ var reBox=document.getElementById("budResult"); if(!reBox||!reBox._regs) return; var o=reBox._regs[ri]; if(!o) return;
+    var scope=rowEl.closest(".panel")||document, key="bud|"+o.reg, nx=rowEl.nextElementSibling;
+    var already=nx&&nx.classList&&nx.classList.contains("hdanji")&&nx.getAttribute("data-k")===key;
+    Array.prototype.forEach.call(scope.querySelectorAll(".hdanji"), function(e){ e.parentNode.removeChild(e); });
+    Array.prototype.forEach.call(scope.querySelectorAll(".inlinecx"), function(e){ e.parentNode.removeChild(e); });
+    if(already) return;
+    var list=o.list.slice().sort(function(a,b){ return b.e-a.e; }).slice(0,30);
+    var box=document.createElement("div"); box.className="hdanji"; box.setAttribute("data-k",key);
+    var h=''; list.forEach(function(x){ var nmJs=esc(x.n).replace(/\\/g,"\\\\").replace(/'/g,"\\'"), uJs=esc(x.u).replace(/\\/g,"\\\\").replace(/'/g,"\\'"), rJs=esc(o.reg).replace(/\\/g,"\\\\").replace(/'/g,"\\'");
+      h+='<div class="hdrow" onclick="budDanji(this,\''+nmJs+'\',\''+rJs+'\',\''+uJs+'\')"><div class="hdu">'+esc(x.n)+'<small> '+esc(x.u)+'</small></div><div class="hdp">'+x.e.toFixed(1)+'억</div></div>'; });
+    box.innerHTML=h; rowEl.parentNode.insertBefore(box,rowEl.nextSibling); }
+  function budDanji(rowEl,name,region,umd){ inlineCxToggle(rowEl,name,region,umd); }
 
   // ===== 🔁 목록/지도 뷰 토글 =====
   function swfSetView(v){ SW.view=(v==="map"?"map":"list"); saveSwitch(); swfSyncView(); }
@@ -1324,7 +1546,7 @@
     groups.forEach(function(g){ g.sort(function(a,b){return (b.med84||0)-(a.med84||0);}); });
     LADDER_G=groups;
     var bounds=[26,40.8,55.6,70.4,85.2,100]; // 피라미드 단별 폭(%) — 위는 좁고 아래로 넓게
-    var html='<div class="psub" style="margin:0 2px 8px">수도권 84㎡ 대표가(상위 거래 기준) 급지 피라미드 · 단을 누르면 그 급지의 대표 단지가 보이고, 단지를 누르면 지도·리포트가 열립니다.</div>';
+    var html='<div class="psub" style="margin:0 2px 8px">수도권 84㎡ '+tip("대표가")+'(상위 거래 기준) '+tip("급지")+' 피라미드 · 단을 누르면 그 급지의 대표 단지가 보이고, 단지를 누르면 지도·리포트가 열립니다.</div>';
     html+='<div class="pyr">';
     var first=-1;
     for(var t=0;t<5;t++){
