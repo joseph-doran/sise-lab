@@ -638,7 +638,7 @@
       <div class="ovlsub">부동산이 처음이어도 괜찮아요. 3가지만 기억하세요.</div>
       <div id="obBody">
         <div class="obstep on"><div class="obicon">🗺️</div><div class="obtitle">지도로 시세를 한눈에</div><div class="obtext">핀 색이 진할수록 비싼 단지예요(<b>전용 84㎡ 실거래</b> 기준이라 평형이 섞여 왜곡되지 않아요). 단지를 누르면 국토부 <b>실거래</b> 추이와 가격이 바로 보입니다. (호가 아님!)</div></div>
-        <div class="obstep"><div class="obicon">💰</div><div class="obtitle">내 예산부터 정하세요</div><div class="obtext">초보일수록 매물보다 <b>예산을 먼저</b> 정하는 게 중요해요. '예산으로 찾기' 탭에서 금액을 넣으면 그 안에서 갈 수 있는 지역·단지를 보여드립니다.</div></div>
+        <div class="obstep"><div class="obicon">💰</div><div class="obtitle">내 예산부터 정하세요</div><div class="obtext">초보일수록 매물보다 <b>예산을 먼저</b> 정하는 게 중요해요. '예산·갈아타기' 탭에서 금액을 넣으면 그 안에서 갈 수 있는 지역·단지를 보여드려요. <b>현 거주지를 넣으면</b> 그보다 상위 급지로 갈아탈 후보도 볼 수 있어요.</div></div>
         <div class="obstep"><div class="obicon">🧗</div><div class="obtitle">급지 피라미드로 지역 비교</div><div class="obtext">어디가 상급지인지 감이 없다면 급지 피라미드부터 보세요. 위로 갈수록 비싼 동네예요. 모르는 용어는 <b>ⓘ</b>를 누르면 설명이 떠요.</div></div>
       </div>
       <div class="obdots" id="obDots"><i class="on"></i><i></i><i></i></div>
@@ -697,29 +697,6 @@
       <div id="reportDetail"></div>
     </section>
 
-    <!-- 예산으로 찾기 -->
-    <section class="panel" data-tab="budget">
-      <h2 class="phead">💰 예산으로 찾기</h2>
-      <p class="psub">가진 예산을 먼저 정하고, 그 안에서 갈 수 있는 지역을 봅니다. 초보일수록 <b>예산 먼저</b>가 정답이에요. 입력값은 이 기기에만 저장됩니다.</p>
-      <div class="swfcard">
-        <div class="swfrow">
-          <label class="swflab">① 평형</label>
-          <div class="swfseg" id="budArea"><button data-a="59" class="on">59㎡(25평)</button><button data-a="84">84㎡(34평)</button></div>
-        </div>
-        <div class="swfrow">
-          <label class="swflab">② 내 예산(상한)</label>
-          <div id="budBudget" class="swfbudget"></div>
-        </div>
-        <div class="swfrow">
-          <label class="swflab">③ 지역(선택)</label>
-          <div id="budReg" class="swfreg"></div>
-        </div>
-      </div>
-      <div class="budcount" id="budCount"></div>
-      <div id="budResult" class="list budresult"></div>
-      <p class="swfnote">국토부 실거래 중위가(<span id="budBasis">대표가</span>) 기준 · 지도 핀은 동 중심 좌표(정확한 건물 위치 아님) · 현장 거리·입지는 임장플러스에서 확인하세요.</p>
-    </section>
-
     <!-- 가격대별 추이 -->
     <section class="panel" data-tab="band">
       <h2 class="phead">📈 가격대별 추이</h2>
@@ -743,13 +720,13 @@
       <div id="ladderList" class="list"></div>
     </section>
 
-    <!-- 갈아타기 — 급지 갈아타기 파인더 -->
+    <!-- 예산·갈아타기 (통합) -->
     <section class="panel" data-tab="switch">
-      <h2 class="phead">🔁 갈아타기</h2>
-      <p class="psub">현 거주지보다 <b>상위 급지</b>로 올라타되, 예산 안에서 그 급지의 <b>대장아파트에 가격상 가장 가까운</b> 단지를 찾아드립니다. 입력값은 <b>이 기기에만</b> 저장됩니다.</p>
+      <h2 class="phead">💰 예산·갈아타기</h2>
+      <p class="psub">예산·평형으로 <b>전 지역</b>에서 갈 수 있는 단지를 찾습니다. <b>현 거주지를 넣으면</b> 그보다 <b>상위 급지</b>로 갈아탈 후보(대장 대비 근접도)만 보여줍니다. 입력값은 <b>이 기기에만</b> 저장됩니다.</p>
       <div class="swfcard">
         <div class="swfrow">
-          <label class="swflab">① 현 거주지</label>
+          <label class="swflab">① 현 거주지 <span style="font-weight:600;color:var(--mut)">(선택 — 안 하면 전 지역)</span></label>
           <div id="swfReg" class="swfreg"></div>
           <span id="swfRank" class="swfrank"></span>
         </div>
@@ -760,7 +737,7 @@
           </div>
         </div>
         <div class="swfrow">
-          <label class="swflab">③ 예산 X</label>
+          <label class="swflab">③ 예산 (하한~상한)</label>
           <div id="swfBudget" class="swfbudget"></div>
         </div>
       </div>
@@ -870,9 +847,9 @@
 
   // ===== 탭 =====
   var TABS=[
-    {k:"home",label:"🗺️ 지도"},{k:"report",label:"🔎 단지 리포트"},{k:"budget",label:"💰 예산으로 찾기"},{k:"band",label:"📈 가격대별 추이"},
+    {k:"home",label:"🗺️ 지도"},{k:"report",label:"🔎 단지 리포트"},{k:"switch",label:"💰 예산·갈아타기"},{k:"band",label:"📈 가격대별 추이"},
     {k:"highs",label:"🔥 이달의 신고가"},{k:"ladder",label:"🧗 급지 사다리"},
-    {k:"switch",label:"🔁 갈아타기"},{k:"policy",label:"📜 정책"},
+    {k:"policy",label:"📜 정책"},
     {k:"fav",label:"⭐ 관심 단지"},{k:"admin",label:"🛠️ 데이터 관리",admin:true}
   ];
   var tabsEl=document.getElementById("tabs");
@@ -881,7 +858,6 @@
     document.querySelectorAll(".panel").forEach(function(p){ p.classList.toggle("on", p.dataset.tab===k); });
     tabsEl.querySelectorAll("button").forEach(function(b){ b.classList.toggle("on", b.dataset.k===k); });
     if(k==="switch") swRender();
-    if(k==="budget") budRender();
     if(k==="highs") renderHighs();
     if(k==="policy") renderPolicy();
     if(k==="fav") renderFav();
@@ -979,7 +955,7 @@
   var OB_LS="sise.onboard.v2";
   var OB_STEPS=[
     {i:"🗺️",t:"지도로 시세를 한눈에",x:"핀 색이 진할수록 비싼 단지예요(<b>전용 84㎡ 실거래</b> 기준이라 평형이 섞여 왜곡되지 않아요). 단지를 누르면 국토부 <b>실거래</b> 추이와 가격이 바로 보입니다. (호가 아님!)"},
-    {i:"💰",t:"내 예산부터 정하세요",x:"초보일수록 매물보다 <b>예산을 먼저</b> 정하는 게 중요해요. '예산으로 찾기' 탭에서 금액을 넣으면 그 안에서 갈 수 있는 지역·단지를 보여드립니다."},
+    {i:"💰",t:"내 예산부터 정하세요",x:"초보일수록 매물보다 <b>예산을 먼저</b> 정하는 게 중요해요. '예산·갈아타기' 탭에서 금액을 넣으면 그 안에서 갈 수 있는 지역·단지를 보여드려요. <b>현 거주지를 넣으면</b> 그보다 상위 급지로 갈아탈 후보도 볼 수 있어요."},
     {i:"🧗",t:"급지 피라미드로 지역 비교",x:"어디가 상급지인지 감이 없다면 급지 피라미드부터 보세요. 위로 갈수록 비싼 동네예요. 모르는 용어는 <b>ⓘ</b>를 누르면 설명이 떠요."}
   ];
   var _obStep=0;
@@ -1190,20 +1166,20 @@
     var rankEl=document.getElementById("swfRank");
     if(rankEl) rankEl.textContent = (curKey&&curIdx>=0)? ("현재 "+(curIdx+1)+"번째 급지 / "+LADDER.length) : "";
     swfMapData=[];
-    if(!curKey || curIdx<0){ box.innerHTML='<div class="swfempty">① 현 거주지를 <b>구 단위</b>까지 선택하면<br>상위 급지의 갈아타기 후보를 보여드립니다.</div>'; swfSyncView(); return; }
     if(!REPORTS_LOADED){ box.innerHTML='<div class="swfempty">데이터 불러오는 중…</div>'; loadReports(function(){ swResultsOnly(); }); return; }
     var per=swCompute();
     var lo=bMinV(), hi=bMaxV(), capped=(hi>=BMAX);
-    var atTop=(curIdx<=0);
-    var targets = atTop ? [LADDER[curIdx]] : LADDER.slice(0,curIdx);
-    var sections=[], nreg=0;
+    var hasHome=!!(curKey && curIdx>=0);          // 현 거주지 선택 여부 = 갈아타기 모드 / 전 지역 탐색 모드
+    var atTop=(hasHome && curIdx<=0);
+    var targets = hasHome ? (atTop ? [LADDER[curIdx]] : LADDER.slice(0,curIdx)) : LADDER.slice(); // 선택 시 상위 급지만, 미선택 시 전 급지
+    var sections=[], nreg=0, nmax=hasHome?12:20;
     for(var g=0; g<targets.length; g++){
       var reg=targets[g].region, o=per[reg]; if(!o) continue;
       var cands=o.list.filter(function(c){ return c.e>=lo && (capped || c.e<=hi); });
       if(!cands.length) continue;
       cands.sort(function(a,b){ return b.e-a.e; });
       cands=cands.slice(0,8);
-      var rIdx=ladderIdx(reg), up=curIdx-rIdx;
+      var rIdx=ladderIdx(reg), up=hasHome?(curIdx-rIdx):0;
       // 대장 핀
       var dg=geoOf(reg,o.daeU); if(dg) swfMapData.push({lat:dg[0],lng:dg[1],n:o.daeN,reg:reg,pct:100,dae:true});
       var rows=cands.map(function(c){
@@ -1214,15 +1190,17 @@
           '<div class="swfcp">'+won(c.e)+'</div>'+
           '<div class="swfpct"><span class="swfbar">'+Array(dots+1).join("●")+Array(5-dots+1).join("○")+'</span> 대장 대비 '+pct+'%</div></div>';
       }).join("");
-      var upTxt = up>0? ('↑'+up+'칸 위') : '현 급지';
+      var grTxt = hasHome ? ((rIdx+1)+'번째 급지 · '+(up>0?('↑'+up+'칸 위'):'현 급지')) : ((rIdx+1)+'번째 급지');
       sections.push('<div class="swfsec"><div class="swfsech"><span class="swfg">📍 '+esc(reg)+'</span>'+
-        '<span class="swfgr">'+(rIdx+1)+'번째 급지 · '+upTxt+'</span></div>'+
+        '<span class="swfgr">'+grTxt+'</span></div>'+
         '<div class="swfdae">👑 대장 '+esc(o.daeN||"-")+' <b>'+won(o.daeE)+'</b></div>'+
         rows+'</div>');
-      nreg++; if(nreg>=12) break;
+      nreg++; if(nreg>=nmax) break;
     }
-    var head = atTop ? '<div class="swfempty" style="margin-bottom:12px">🏆 이미 <b>최상위 급지</b>에 계십니다. 같은 급지 내 대장 근접 후보를 참고하세요.</div>' : '';
-    if(!sections.length){ box.innerHTML = head + '<div class="swfempty">예산('+lo+'억 ~ '+(capped?(BMAX+'억+'):(hi+'억'))+') 안에서 '+(atTop?'후보가':'상위 급지 후보가')+' 없습니다.<br>예산을 높이거나 평형을 바꿔보세요.</div>'; swfSyncView(); return; }
+    var head = hasHome
+      ? (atTop ? '<div class="swfempty" style="margin-bottom:12px">🏆 이미 <b>최상위 급지</b>에 계십니다. 같은 급지 내 대장 근접 후보를 참고하세요.</div>' : '')
+      : '<div class="swfempty" style="margin-bottom:12px">🔎 <b>전 지역</b>에서 예산 내 단지입니다(비싼 급지순). <b>현 거주지를 넣으면</b> 그보다 상위 급지로 갈아탈 후보만 보여드립니다.</div>';
+    if(!sections.length){ box.innerHTML = head + '<div class="swfempty">예산('+lo+'억 ~ '+(capped?(BMAX+'억+'):(hi+'억'))+') 안에서 '+(hasHome?(atTop?'후보가':'상위 급지 후보가'):'후보가')+' 없습니다.<br>예산을 높이거나 평형을 바꿔보세요.</div>'; swfSyncView(); return; }
     box.innerHTML = head + sections.join("");
     swfSyncView();
   }
