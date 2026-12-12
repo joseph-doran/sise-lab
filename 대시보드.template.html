@@ -170,6 +170,13 @@
   .swfpct{grid-area:pct;font-size:11.5px;font-weight:700;color:var(--sub)}
   .swfbar{letter-spacing:1px;color:var(--brand);margin-right:5px}
   .swfnote{margin-top:16px;font-size:12px;color:var(--mut);line-height:1.6}
+  .swfcount{font-size:12.5px;color:var(--sub);margin:2px 0 8px}
+  .bandlegend{margin-top:14px;display:flex;flex-direction:column}
+  .bandlegrow{display:grid;grid-template-columns:14px 58px 1fr auto;align-items:center;gap:9px;padding:8px 4px;border-top:1px solid var(--line);font-size:13px}
+  .bandsw{width:12px;height:12px;border-radius:3px;display:inline-block}
+  .bandln{font-weight:800;color:var(--ink)}
+  .bandrg{color:var(--sub);font-size:12px}
+  .bandchg{font-weight:800;font-size:12.5px;white-space:nowrap}
   .swfview{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;margin-bottom:14px}
   .swfview button{border:0;background:var(--panel);color:var(--sub);font-size:13px;font-weight:800;padding:8px 16px;cursor:pointer;font-family:inherit}
   .swfview button.on{background:var(--brand);color:#fff}
@@ -700,8 +707,29 @@
     <!-- 가격대별 추이 -->
     <section class="panel" data-tab="band">
       <h2 class="phead">📈 가격대별 추이</h2>
-      <p class="psub">비슷한 가격대에서 함께 움직여 온 단지들의 흐름입니다. (쌍둥이 분석)</p>
-      <div class="ph"><span class="big">📈</span><div><b>가격대별 추이 — 다음 단계</b><br>쌍둥이 동행 차트(용량 큼)는 별도로 이어서 채웁니다</div></div>
+      <p class="psub">지금 가격대로 단지를 <b>5개 구간</b>으로 나눠, 각 구간의 국토부 실거래 중위가가 해마다 어떻게 움직였는지 한 화면에서 비교합니다. 고가권과 중저가권이 <b>함께 올랐는지, 따로 움직였는지</b>를 봅니다.</p>
+      <div class="swfcard">
+        <div class="swfrow">
+          <label class="swflab">지역</label>
+          <div id="bandReg" class="swfreg"></div>
+        </div>
+        <div class="swfrow">
+          <label class="swflab">평형</label>
+          <div class="swfseg" id="bandArea">
+            <button data-a="0" class="on">전체</button><button data-a="59">59㎡</button><button data-a="84">84㎡</button>
+          </div>
+        </div>
+        <div class="swfrow">
+          <label class="swflab">보기</label>
+          <div class="swfseg" id="bandView">
+            <button data-v="idx" class="on">지수(기준=100)</button><button data-v="abs">절대가(억)</button>
+          </div>
+        </div>
+      </div>
+      <div id="bandCount" class="swfcount"></div>
+      <div class="chartbox" style="height:330px"><canvas id="bandChart"></canvas></div>
+      <div id="bandLegend" class="bandlegend"></div>
+      <p class="swfnote">국토부 공개 실거래 중위가 기반 · 구간은 선택 범위 단지를 <b>현재가 5분위</b>로 나눈 참고치입니다. 지수는 각 구간의 <b>공통 기준연도=100</b> 기준 상대 추이이며, 높고 낮음이 곧 저평가/고평가는 아닙니다.</p>
     </section>
 
     <!-- 이달의 신고가 -->
@@ -858,6 +886,7 @@
     document.querySelectorAll(".panel").forEach(function(p){ p.classList.toggle("on", p.dataset.tab===k); });
     tabsEl.querySelectorAll("button").forEach(function(b){ b.classList.toggle("on", b.dataset.k===k); });
     if(k==="switch") swRender();
+    if(k==="band") bandRender();
     if(k==="highs") renderHighs();
     if(k==="policy") renderPolicy();
     if(k==="fav") renderFav();
@@ -1268,6 +1297,85 @@
     setTimeout(function(){ try{ box.scrollIntoView({behavior:"smooth",block:"nearest"}); }catch(e){} },60);
   }
   function swGo(rowEl,i){ var r=ROWS[i]; if(!r) return; inlineCxToggle(rowEl,r.n,r.r,r.u); }
+
+  // ===== 📈 가격대별 추이 (현재가 5분위 동행 차트 · 국토부 공개 실거래만 · 로컬 저장) =====
+  var BAND_LS="sise.band.v1";
+  var BAND=(function(){ try{ var v=JSON.parse(localStorage.getItem(BAND_LS)||"{}"); return { regProv:v.regProv||"", regCity:v.regCity||"", regGu:v.regGu||"", area:(+v.area||0), view:(v.view==="abs"?"abs":"idx") }; }catch(e){ return { regProv:"",regCity:"",regGu:"",area:0,view:"idx" }; } })();
+  function bandSave(){ try{ localStorage.setItem(BAND_LS,JSON.stringify(BAND)); }catch(e){} }
+  function bandAreaBand(){ return BAND.area===84?[80,88]:(BAND.area===59?[55,63]:null); }
+  function bandRegMatch(k){ if(!BAND.regProv) return true; var m=REGION_MAP[k]; if(!m||m.p!==BAND.regProv) return false;
+    if(BAND.regProv==="경기"){ if(BAND.regCity){ if(GG_CITY_HAS_GU[BAND.regCity]){ if(m.c!==BAND.regCity) return false; return BAND.regGu? m.g===BAND.regGu : true; } return k===BAND.regCity; } return true; }
+    return BAND.regGu? k===BAND.regGu : true; }
+  function bandRegHtml(){ var h='<select onchange="bandRegSet(\'prov\',this.value)"><option value="">전국</option>'+["서울","인천","경기"].map(function(p){ return '<option'+(BAND.regProv===p?' selected':'')+'>'+p+'</option>'; }).join('')+'</select>';
+    if(BAND.regProv==="경기") h+='<select onchange="bandRegSet(\'city\',this.value)"><option value="">시 전체</option>'+regCitiesGG().map(function(c){ return '<option'+(BAND.regCity===c?' selected':'')+'>'+c+'</option>'; }).join('')+'</select>';
+    var showGu=false,gus=[]; if(BAND.regProv==="서울"||BAND.regProv==="인천"){ showGu=true; gus=regGus(BAND.regProv,null); } else if(BAND.regProv==="경기"&&BAND.regCity&&GG_CITY_HAS_GU[BAND.regCity]){ showGu=true; gus=regGus("경기",BAND.regCity); }
+    if(showGu) h+='<select onchange="bandRegSet(\'gu\',this.value)"><option value="">구 전체</option>'+gus.map(function(g){ return '<option'+(BAND.regGu===g?' selected':'')+'>'+g+'</option>'; }).join('')+'</select>';
+    return h; }
+  function bandRegSet(level,val){ if(level==="prov"){ BAND.regProv=val; BAND.regCity=""; BAND.regGu=""; } else if(level==="city"){ BAND.regCity=val; BAND.regGu=""; } else BAND.regGu=val; bandSave(); bandRender(); }
+  var BAND_COLORS=["#AEC2D6","#7FA0BE","#5480A6","#3E5676","#27374D"];
+  var BAND_NAMES=["중저가","중가","중상","상위","최상위"];
+  var bandChart=null;
+  function bandRender(){
+    var reg=document.getElementById("bandReg"); if(reg) reg.innerHTML=bandRegHtml();
+    var seg=document.getElementById("bandArea"); if(seg){ Array.prototype.forEach.call(seg.querySelectorAll("button"), function(b){ b.classList.toggle("on",+b.dataset.a===BAND.area); b.onclick=function(){ BAND.area=+b.dataset.a; bandSave(); bandRender(); }; }); }
+    var vseg=document.getElementById("bandView"); if(vseg){ Array.prototype.forEach.call(vseg.querySelectorAll("button"), function(b){ b.classList.toggle("on",b.dataset.v===BAND.view); b.onclick=function(){ BAND.view=b.dataset.v; bandSave(); bandDraw(); }; }); }
+    if(!REPORTS_LOADED){ var c=document.getElementById("bandCount"); if(c)c.textContent="데이터 불러오는 중…"; loadReports(function(){ bandRender(); }); return; }
+    bandDraw();
+  }
+  function bandMedian(a){ var m=a.length; return m%2? a[(m-1)/2] : (a[m/2-1]+a[m/2])/2; }
+  function bandCompute(){
+    var ab=bandAreaBand(), lo=ab?ab[0]:0, hi=ab?ab[1]:1e9, rows=[];
+    for(var i=0;i<ROWS.length;i++){ var r=ROWS[i]; if(ab&&(r.a<lo||r.a>hi)) continue; if(!bandRegMatch(r.r)) continue; if(!r.c||!r.s||!r.s.length) continue; rows.push(r); }
+    if(rows.length<25) return null;
+    rows.sort(function(a,b){ return a.c-b.c; });
+    var n=rows.length, groups=[]; for(var g=0;g<5;g++){ groups.push(rows.slice(Math.floor(g*n/5), Math.floor((g+1)*n/5))); }
+    var ymin=9999,ymax=0; rows.forEach(function(r){ var y1=r.y0+r.s.length-1; if(r.y0<ymin)ymin=r.y0; if(y1>ymax)ymax=y1; });
+    if(ymax-ymin>20) ymin=ymax-20;
+    var years=[]; for(var y=ymin;y<=ymax;y++) years.push(y);
+    var series=groups.map(function(grp){
+      var vals=years.map(function(y){ var v=[]; for(var k=0;k<grp.length;k++){ var r=grp[k], idx=y-r.y0; if(idx>=0&&idx<r.s.length&&r.s[idx]>0) v.push(r.s[idx]); }
+        if(v.length<Math.max(3,Math.round(grp.length*0.12))) return null; v.sort(function(a,b){return a-b;}); return bandMedian(v)/100; });
+      var cs=grp.map(function(r){return r.c/100;});
+      return { vals:vals, n:grp.length, cmin:cs[0], cmax:cs[cs.length-1] };
+    });
+    return { years:years, series:series };
+  }
+  function bandDraw(){
+    var data=bandCompute(), cnt=document.getElementById("bandCount"), leg=document.getElementById("bandLegend"), ctx=document.getElementById("bandChart");
+    if(!window.Chart){ setTimeout(bandDraw,120); return; }
+    if(bandChart){ bandChart.destroy(); bandChart=null; }
+    if(!data){ if(cnt)cnt.textContent="이 조건에 표본이 부족합니다. 지역을 넓히거나 평형을 '전체'로 바꿔보세요."; if(leg)leg.innerHTML=""; return; }
+    var years=data.years, labels=years.map(function(y){return "'"+String(y).slice(2);});
+    var idxMode=(BAND.view!=="abs");
+    var baseYi=-1; for(var yi=0;yi<years.length;yi++){ var ok=true; for(var s=0;s<data.series.length;s++){ if(data.series[s].vals[yi]==null){ ok=false; break; } } if(ok){ baseYi=yi; break; } }
+    var firstNN=function(a){ for(var i=0;i<a.length;i++){ if(a[i]!=null) return a[i]; } return null; };
+    var dark=document.documentElement.getAttribute("data-theme")==="dark" || (window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches && document.documentElement.getAttribute("data-theme")!=="light");
+    var grid=dark?"rgba(255,255,255,.08)":"rgba(56,48,36,.08)", tick=dark?"#c7cdd6":"#6f6456";
+    var datasets=data.series.map(function(se,si){
+      var base=(baseYi>=0?se.vals[baseYi]:firstNN(se.vals));
+      var d=se.vals.map(function(v){ if(v==null) return null; return (idxMode&&base)? Math.round(v/base*1000)/10 : v; });
+      return { label:BAND_NAMES[si], data:d, borderColor:BAND_COLORS[si], backgroundColor:BAND_COLORS[si], borderWidth:2.3, pointRadius:0, pointHoverRadius:4, tension:.25, spanGaps:true };
+    });
+    bandChart=new Chart(ctx,{type:"line",data:{labels:labels,datasets:datasets},
+      options:{responsive:true,maintainAspectRatio:false,interaction:{mode:"index",intersect:false},
+        plugins:{legend:{display:true,position:"top",labels:{color:tick,font:{size:11},boxWidth:14,usePointStyle:true,pointStyle:"line"}},
+          tooltip:{callbacks:{label:function(c){ return c.dataset.label+": "+(idxMode? c.parsed.y.toFixed(1) : c.parsed.y.toFixed(1)+"억"); }}}},
+        scales:{x:{grid:{color:grid},ticks:{color:tick,maxRotation:0,autoSkip:true,maxTicksLimit:12}},y:{grid:{color:grid},ticks:{color:tick,callback:function(v){return idxMode? v : v+"억";}}}}}});
+    var baseY=(baseYi>=0?years[baseYi]:null);
+    if(cnt){ var tot=data.series.reduce(function(a,s){return a+s.n;},0);
+      cnt.innerHTML='<b>'+tot.toLocaleString()+'개 단지·평형</b>을 현재가 5분위로 나눔 · '+years[0]+'~'+years[years.length-1]+(idxMode&&baseY?' · 기준 '+baseY+'년=100':''); }
+    if(leg){ var h='';
+      for(var li=0;li<data.series.length;li++){ var se2=data.series[li];
+        var b2=(baseYi>=0?se2.vals[baseYi]:firstNN(se2.vals)), last=null; for(var k2=se2.vals.length-1;k2>=0;k2--){ if(se2.vals[k2]!=null){ last=se2.vals[k2]; break; } }
+        var chg=(b2&&last)?Math.round((last/b2-1)*100):null;
+        h+='<div class="bandlegrow"><span class="bandsw" style="background:'+BAND_COLORS[li]+'"></span>'+
+          '<span class="bandln">'+BAND_NAMES[li]+'</span>'+
+          '<span class="bandrg">'+se2.cmin.toFixed(1)+'~'+se2.cmax.toFixed(1)+'억</span>'+
+          '<span class="bandchg"'+(chg!=null?' style="color:'+(chg>=0?"#9c6b4f":"var(--brand)")+'"':'')+'>'+(chg!=null?((baseY?baseY+' 대비 ':'')+(chg>=0?'+':'')+chg+'%'):'–')+'</span></div>';
+      }
+      leg.innerHTML=h;
+    }
+  }
 
   // ===== 💰 예산으로 찾기 (초보자용 진입점 · 로컬 저장) =====
   var BUD_LS="sise.budget.v1", BUD_BMAX=60;
