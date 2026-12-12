@@ -91,9 +91,11 @@ const stats = {
 writeFileSync(join(__dir, "reports.json"), JSON.stringify(reports));
 writeFileSync(join(__dir, "highs.json"), JSON.stringify(highs || null));
 
+const APPVER = String(Date.now()); // 배포마다 바뀌는 빌드 버전(정적 데이터 캐시 무효화에 사용)
 const payload = {
   generated: cr.generated || (mh && mh.generated) || "",
   peakYear: cr.peakYear || "2021",
+  appver: APPVER,
   ladder, presale, pins, kakaoKey, dongGeo, stats,
 };
 
@@ -103,7 +105,6 @@ const html = tpl.replace("__SVC_DATA__", JSON.stringify(payload).replace(/</g, "
 writeFileSync(OUT, html);
 
 // login.html에 배포 버전 스탬프(브라우저 캐시 무효화) — app.html?v=<버전>로 로그인 리다이렉트
-const APPVER = String(Date.now());
 const LOGIN = join(__dir, "login.html");
 if (existsSync(LOGIN)) {
   const lg = readFileSync(LOGIN, "utf8").replace(/var APPVER = "[^"]*";/, `var APPVER = "${APPVER}";`);

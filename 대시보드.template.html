@@ -1659,7 +1659,7 @@
     if(CXLIST){ if(cb) cb(CXLIST); return; }
     if(cb) CXCBS.push(cb);           // 로딩 중 들어온 콜백도 보관 → 완료 시 모두 호출
     if(CXLOADING){ return; } CXLOADING=true;
-    fetch("complexes.json").then(function(r){ if(!r.ok) throw 0; return r.json(); }).then(function(d){
+    fetch("complexes.json?v="+encodeURIComponent(SVC.appver||SVC.generated||"")).then(function(r){ if(!r.ok) throw 0; return r.json(); }).then(function(d){
       CXLIST=d.c.map(function(row){
         var gi=row[0],u=row[1],n=decodeHtml(row[2]),b=row[3],h=row[4],lat=row[5],lng=row[6],t=row[7],hi=row[8],pre=row[9],mv=row[10],pk=row[11],tc=row[12],rt=row[13],pr=row[14],dm=row[15],al=row[16];
         var g=d.gu[gi],p=d.prov[gi];
