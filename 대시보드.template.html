@@ -170,19 +170,7 @@
   .swfpct{grid-area:pct;font-size:11.5px;font-weight:700;color:var(--sub)}
   .swfbar{letter-spacing:1px;color:var(--brand);margin-right:5px}
   .swfnote{margin-top:16px;font-size:12px;color:var(--mut);line-height:1.6}
-  .swfcount{font-size:12.5px;color:var(--sub);margin:2px 0 8px}
-  .twinbase{background:var(--panel);border:1px solid var(--line);border-radius:14px;box-shadow:var(--card-shadow);padding:13px 15px;margin:2px 0 12px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
-  .twinbase .tb-nm{font-weight:800;font-size:16px;color:var(--ink)}
-  .twinbase .tb-nm span{font-weight:600;font-size:12.5px;color:var(--mut);margin-left:7px}
-  .twinbase .tb-pr{font-weight:800;font-size:17px;color:var(--brand)}
-  .twinlist{margin-top:14px;display:flex;flex-direction:column}
-  .twinrow{display:grid;grid-template-columns:14px 1fr auto auto;align-items:center;gap:11px;padding:10px 4px;border-top:1px solid var(--line);font-size:13.5px;cursor:pointer}
-  .twinrow:hover{background:var(--bg2)}
   .twinsw{width:11px;height:11px;border-radius:3px;display:inline-block}
-  .twinnm{font-weight:700;color:var(--ink);line-height:1.35}
-  .twinnm span{display:block;font-weight:600;font-size:11.5px;color:var(--mut)}
-  .twinpr{font-weight:800;color:var(--sub);white-space:nowrap}
-  .twinsim{font-weight:800;font-size:12.5px;color:#9c6b4f;white-space:nowrap}
   .swfview{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;margin-bottom:14px}
   .swfview button{border:0;background:var(--panel);color:var(--sub);font-size:13px;font-weight:800;padding:8px 16px;cursor:pointer;font-family:inherit}
   .swfview button.on{background:var(--brand);color:#fff}
@@ -704,19 +692,10 @@
     <!-- 단지 리포트 -->
     <section class="panel" data-tab="report">
       <h2 class="phead">🔎 단지 리포트</h2>
-      <p class="psub">단지명을 검색하면 국토부 10년 실거래 중위가 추이와 2021 고점 대비 회복률을 봅니다.</p>
+      <p class="psub"><b>세대수에 상관없이 모든 단지</b>를 검색합니다. 단지를 누르면 지도·국토부 실거래 중위가 추이·고점 대비 회복률과 함께 <b>👯 가격이 닮게 움직인 쌍둥이 단지</b>까지 한 화면에서 봅니다.</p>
       <div class="search"><input id="q2" placeholder="단지명으로 검색" onkeydown="if(event.key==='Enter')searchReport()" /><button onclick="searchReport()">검색</button></div>
       <div id="reportResults" class="list"></div>
       <div id="reportDetail"></div>
-    </section>
-
-    <!-- 쌍둥이 단지 -->
-    <section class="panel" data-tab="twin">
-      <h2 class="phead">👯 쌍둥이 단지</h2>
-      <p class="psub">한 단지를 고르면 지난 10여 년간 <b>가격이 가장 닮게 움직인 단지</b>들을 전국에서 찾아 함께 보여줍니다. 비슷한 대안을 비교하거나 갈아탈 후보를 찾을 때 쓰세요.</p>
-      <div class="search"><input id="twinQ" placeholder="기준 단지명으로 검색 (예: 은마, 올림픽선수촌)" onkeydown="if(event.key==='Enter')twinSearch()" /><button onclick="twinSearch()">검색</button></div>
-      <div id="twinResults" class="list"></div>
-      <div id="twinDetail"></div>
     </section>
 
     <!-- 이달의 신고가 -->
@@ -738,7 +717,7 @@
     <!-- 예산·갈아타기 (통합) -->
     <section class="panel" data-tab="switch">
       <h2 class="phead">💰 예산·갈아타기</h2>
-      <p class="psub">예산·평형으로 <b>전 지역</b>에서 갈 수 있는 단지를 찾습니다. <b>현 거주지를 넣으면</b> 그보다 <b>상위 급지</b>로 갈아탈 후보(대장 대비 근접도)만 보여줍니다. 입력값은 <b>이 기기에만</b> 저장됩니다.</p>
+      <p class="psub">예산·평형으로 <b>전 지역</b>에서 갈 수 있는 단지를 찾습니다. <b>현 거주지를 넣으면</b> 그보다 <b>상위 급지</b>로 갈아탈 후보(대장 대비 근접도)만 보여줍니다. 이 탭은 <b>400세대 이상 단지</b>만 다룹니다(소규모 단지는 🔎 단지 리포트에서 검색). 입력값은 <b>이 기기에만</b> 저장됩니다.</p>
       <div class="swfcard">
         <div class="swfrow">
           <label class="swflab">① 현 거주지 <span style="font-weight:600;color:var(--mut)">(선택 — 안 하면 전 지역)</span></label>
@@ -756,7 +735,7 @@
           <div id="swfBudget" class="swfbudget"></div>
         </div>
         <div class="swfrow">
-          <label class="swflab">④ 세대수 (하한)</label>
+          <label class="swflab">④ 세대수 (400세대 이상~)</label>
           <div id="swfHouse" class="swfbudget"></div>
         </div>
       </div>
@@ -866,7 +845,7 @@
 
   // ===== 탭 =====
   var TABS=[
-    {k:"home",label:"🗺️ 지도"},{k:"report",label:"🔎 단지 리포트"},{k:"switch",label:"💰 예산·갈아타기"},{k:"twin",label:"👯 쌍둥이 단지"},
+    {k:"home",label:"🗺️ 지도"},{k:"report",label:"🔎 단지 리포트"},{k:"switch",label:"💰 예산·갈아타기"},
     {k:"highs",label:"🔥 이달의 신고가"},{k:"ladder",label:"🧗 급지 사다리"},
     {k:"policy",label:"📜 정책"},
     {k:"fav",label:"⭐ 관심 단지"},{k:"admin",label:"🛠️ 데이터 관리",admin:true}
@@ -877,7 +856,6 @@
     document.querySelectorAll(".panel").forEach(function(p){ p.classList.toggle("on", p.dataset.tab===k); });
     tabsEl.querySelectorAll("button").forEach(function(b){ b.classList.toggle("on", b.dataset.k===k); });
     if(k==="switch") swRender();
-    if(k==="twin") twinRender();
     if(k==="highs") renderHighs();
     if(k==="policy") renderPolicy();
     if(k==="fav") renderFav();
@@ -1040,22 +1018,46 @@
   }
   function openComplex(key){
     var groups=JSON.parse(document.getElementById("reportResults").dataset.groups||"{}");
-    var rows=groups[key]; if(!rows||!rows.length)return;
+    var rows=groups[key]; if(!rows||!rows.length){ openComplexKey(key); return; }
     rows.sort(function(a,b){return a.a-b.a;});
     CUR.key=key; CUR.rows=rows; CUR.sel=0;
+    renderComplexShell();
+  }
+  // 임의 단지키(지역|동|단지명)로 리포트 상세 열기 — 쌍둥이 드릴다운·cxToReport 공용
+  function openComplexKey(key){
+    if(!REPORTS_LOADED){ loadReports(function(){ openComplexKey(key); }); return; }
+    var parts=String(key).split("|"), g=parts[0], u=parts[1], n=parts.slice(2).join("|");
+    var rows=[]; for(var i=0;i<ROWS.length;i++){ var r=ROWS[i]; if(r.r===g&&r.u===u&&r.n===n) rows.push(r); }
+    if(!rows.length) return;
+    rows.sort(function(a,b){return a.a-b.a;});
+    CUR.key=key; CUR.rows=rows; CUR.sel=0;
+    renderComplexShell();
+    try{ document.getElementById("reportDetail").scrollIntoView({behavior:"smooth",block:"start"}); }catch(e){}
+  }
+  // 단지 공통 틀(상단·지도·쌍둥이) — 평형이 바뀌어도 유지, 평형별 리포트는 #detRep 안에서만 갱신
+  function renderComplexShell(){
+    var rows=CUR.rows, r=rows[0], faved=CUR.fav[CUR.key]?true:false, g=geoOf(r.r,r.u);
+    var html=''+
+      '<div class="detail"><div class="top"><div><h3>'+esc(r.n)+'</h3><div class="addr">'+esc(r.r)+' '+esc(r.u)+' · 준공 '+(r.b||"-")+' · '+(r.h?r.h.toLocaleString()+"세대":"세대미상")+'</div></div>'+
+      '<button class="mapbtn" onclick="reportToMap()">🗺️ 지도에서 보기</button>'+
+      '<button class="favbtn" style="margin-left:0" onclick="toggleFav()">'+(faved?"★ 담김":"☆ 관심")+'</button></div>'+
+      '<div class="icxmap" id="detMap" style="height:210px;margin:4px 0 12px"><div class="icxmsg">지도 불러오는 중…</div></div>'+
+      '<div id="detRep"></div>'+
+      '<div class="cxtwins" id="detTwins" style="margin-top:16px"></div>'+
+      '</div>';
+    document.getElementById("reportDetail").innerHTML=html;
+    drawMiniMap("detMap", g?g[0]:0, g?g[1]:0, r.n);
     renderDetail();
+    renderReportTwins(CUR.key, document.getElementById("detTwins"));
   }
   function renderDetail(){
+    var host=document.getElementById("detRep"); if(!host) return;
     var rows=CUR.rows, r=rows[CUR.sel];
     var years=[]; for(var i=0;i<r.s.length;i++) years.push((r.y0+i));
     var cur=r.s[r.s.length-1], peakIdx=(SVC.peakYear-r.y0), peak=(peakIdx>=0&&peakIdx<r.s.length)?r.s[peakIdx]:Math.max.apply(null,r.s);
     var recov=peak? (cur/peak*100):0;
-    var faved=CUR.fav[CUR.key]?true:false;
     var pyeongBtns=rows.map(function(x,i){ return '<button class="'+(i===CUR.sel?"on":"")+'" onclick="selPy('+i+')">'+supplyPy(x.a)+'평('+x.a+'㎡)</button>'; }).join("");
     var html=''+
-      '<div class="detail"><div class="top"><div><h3>'+esc(r.n)+'</h3><div class="addr">'+esc(r.r)+' '+esc(r.u)+' · 준공 '+(r.b||"-")+' · '+(r.h?r.h+"세대":"세대미상")+'</div></div>'+
-      '<button class="mapbtn" onclick="reportToMap()">🗺️ 지도에서 보기</button>'+
-      '<button class="favbtn" style="margin-left:0" onclick="toggleFav()">'+(faved?"★ 담김":"☆ 관심")+'</button></div>'+
       '<div class="pyeongs">'+pyeongBtns+'</div>'+
       '<div class="metrics">'+
         '<div class="m"><div class="v">'+won(eok(cur))+'</div><div class="k">'+tip("현재 중위가")+'</div></div>'+
@@ -1069,8 +1071,8 @@
       '<div id="detLoc"></div>'+
       '<div class="trustbadge"><span class="tb-real">● 국토부 실거래</span><span>호가 아님</span><span>기준 '+(SVC.generated||"-")+'</span><span>누적 '+(r.d||0)+'건</span></div>'+
       '<div class="chartbox"><canvas id="repChart"></canvas></div>'+
-      '<div style="font-size:11.5px;color:var(--mut);margin-top:10px">※ 국토부 실거래 연도별 중위가(억). 계약해제 건 제외.</div></div>';
-    document.getElementById("reportDetail").innerHTML=html;
+      '<div style="font-size:11.5px;color:var(--mut);margin-top:10px">※ 국토부 실거래 연도별 중위가(억). 계약해제 건 제외.</div>';
+    host.innerHTML=html;
     drawChart(years, r.s.map(function(v){return v>0?(v/100):null;})); // 0(거래 없는 해)은 갭 처리
     fillLoc("detLoc", r.r, r.u);
   }
@@ -1089,8 +1091,9 @@
 
   // ===== 🔁 갈아타기 — 급지 갈아타기 파인더 (국토부 공개 실거래·급지·대장가 산출 · 기기 로컬 저장·외부 전송 없음) =====
   var SW_LS="sise.switch.v1";
+  var HFLOOR=400, HMAX=3000, HSTEP=100;   // 세대수 하한: 예산·갈아타기는 400세대 이상만(대단지 위주)
   var SW=loadSwitch();
-  function loadSwitch(){ try{ var v=JSON.parse(localStorage.getItem(SW_LS)||"{}"); return { regProv:v.regProv||"", regCity:v.regCity||"", regGu:v.regGu||"", area:(+v.area===84?84:59), bMin:+v.bMin||0, bMax:+v.bMax||0, hMin:+v.hMin||0 }; }catch(e){ return { regProv:"",regCity:"",regGu:"",area:59,bMin:0,bMax:0,hMin:0 }; } }
+  function loadSwitch(){ try{ var v=JSON.parse(localStorage.getItem(SW_LS)||"{}"); return { regProv:v.regProv||"", regCity:v.regCity||"", regGu:v.regGu||"", area:(+v.area===84?84:59), bMin:+v.bMin||0, bMax:+v.bMax||0, hMin:Math.max(HFLOOR,+v.hMin||HFLOOR) }; }catch(e){ return { regProv:"",regCity:"",regGu:"",area:59,bMin:0,bMax:0,hMin:HFLOOR }; } }
   function saveSwitch(){ try{ localStorage.setItem(SW_LS, JSON.stringify(SW)); }catch(e){} }
 
   // 지역 계층: REGION_MAP 키 = ROWS.r = ladder.region (73개 지역 일치 확인) — r:구/시 → {p:시도, c:시(경기), g:구}
@@ -1158,18 +1161,17 @@
     swResultsOnly();
   }
 
-  // ④ 세대수 하한 슬라이더 (N세대 이상)
-  var HMAX=3000, HSTEP=100;
-  function hMinV(){ return SW.hMin||0; }
-  function houseLabel(v){ return v>0 ? (v.toLocaleString()+'세대 이상'+(v>=HMAX?' (대단지)':'')) : '전체'; }
-  function houseHtml(){ var v=hMinV(), vp=v/HMAX*100;
+  // ④ 세대수 하한 슬라이더 (400세대 이상 고정 하한 ~ 조절 가능)
+  function hMinV(){ return Math.max(HFLOOR, SW.hMin||HFLOOR); }
+  function houseLabel(v){ return v.toLocaleString()+'세대 이상'+(v<=HFLOOR?' (기본)':'')+(v>=HMAX?' · 대단지':''); }
+  function houseHtml(){ var v=hMinV(), vp=(v-HFLOOR)/(HMAX-HFLOOR)*100;
     return '<div class="swfdh">세대수 <b>'+houseLabel(v)+'</b></div>'+
       '<div class="swfdtrack"><div class="swfdrail"></div><div class="swfdfill" style="left:0;width:'+vp+'%"></div>'+
-      '<input type="range" class="swfdmin" min="0" max="'+HMAX+'" step="'+HSTEP+'" value="'+v+'" oninput="houseSet()"></div>'; }
+      '<input type="range" class="swfdmin" min="'+HFLOOR+'" max="'+HMAX+'" step="'+HSTEP+'" value="'+v+'" oninput="houseSet()"></div>'; }
   function houseSet(){ var w=document.getElementById("swfHouse"); if(!w) return;
-    var v=+w.querySelector('.swfdmin').value; SW.hMin=v; saveSwitch();
+    var v=Math.max(HFLOOR,+w.querySelector('.swfdmin').value); SW.hMin=v; saveSwitch();
     var h=w.querySelector('.swfdh'); if(h) h.innerHTML='세대수 <b>'+houseLabel(v)+'</b>';
-    var f=w.querySelector('.swfdfill'); if(f){ f.style.left='0'; f.style.width=(v/HMAX*100)+'%'; }
+    var f=w.querySelector('.swfdfill'); if(f){ f.style.left='0'; f.style.width=((v-HFLOOR)/(HMAX-HFLOOR)*100)+'%'; }
     swResultsOnly();
   }
 
@@ -1274,7 +1276,7 @@
     var cur=0; for(var j=repRow.s.length-1;j>=0;j--){ if(repRow.s[j]>0){ cur=repRow.s[j]; break; } }
     var pk=(SVC.peakYear-repRow.y0), peak=(pk>=0&&pk<repRow.s.length&&repRow.s[pk])?repRow.s[pk]:Math.max.apply(null,repRow.s.concat([0]));
     var recov=peak?Math.round(cur/peak*100):0;
-    var nmJs=esc(name).replace(/\\/g,"\\\\").replace(/'/g,"\\'");
+    var nmJs=esc(name).replace(/\\/g,"\\\\").replace(/'/g,"\\'"), keyJs=jsstr(region+"|"+umd+"|"+name);
     return '<div class="icxh">'+esc(name)+'<span class="icxsub">'+esc(region)+' '+esc(umd)+' · 대표 '+Math.round(rs[0])+'㎡</span></div>'+
       '<div class="icxm"><span><i>'+won(eok(cur))+'</i>'+tip("현재 중위가")+'</span><span><i>'+won(eok(repRow.m||cur))+'</i>'+tip("최고 실거래")+'</span><span><i>'+recov+'%</i>'+SVC.peakYear+' 대비'+tip("고점 대비")+'</span></div>'+
       '<div class="gauge"><div class="gaugebar"><div class="gaugemark" style="left:'+Math.max(0,Math.min(100,(recov-50)/60*100))+'%"></div></div>'+
@@ -1282,7 +1284,7 @@
       '<div class="icxloc"></div>'+
       '<div class="icxchart">'+(sparkSVG(rs)||'<div class="icxmsg" style="position:static">추이 데이터 부족</div>')+'</div>'+
       '<div class="trustbadge" style="margin-top:4px"><span class="tb-real">● 국토부 실거래</span><span>호가 아님</span><span>누적 '+(repRow.d||0)+'건</span></div>'+
-      '<button class="icxmore" onclick="cxToReport(\''+nmJs+'\')">단지 리포트 자세히 →</button>';
+      '<button class="icxmore" onclick="cxToReport(\''+nmJs+'\',\''+keyJs+'\')">단지 리포트 자세히 →</button>';
   }
   var _icxSeq=0;
   function inlineCxToggle(rowEl,name,region,umd){
@@ -1305,60 +1307,47 @@
   }
   function swGo(rowEl,i){ var r=ROWS[i]; if(!r) return; inlineCxToggle(rowEl,r.n,r.r,r.u); }
 
-  // ===== 👯 쌍둥이 단지 (가격 동행 · twins.json 사전계산 재사용 + CX 시계열 오버레이) =====
+  // ===== 👯 쌍둥이 단지 (단지 리포트 상세 내 표시 · twins.json 사전계산 재사용 + ROWS 시계열 오버레이) =====
   var TWIN_COLORS=["#C58A4E","#5E9E8F","#9B6FA0","#6E8CA8","#B5894F","#7FA06A","#A86B6B","#4E7FA6"];
   var TWIN_BASE_COLOR="#27374D";
-  var twinChart=null, TWIN_SEL=null;
-  function twinNorm(s){ return decodeHtml(s||"").replace(/\s+/g,"").toLowerCase(); }
+  var detTwinChart=null;
   function jsstr(s){ return esc(s).replace(/\\/g,"\\\\").replace(/'/g,"\\'"); }
   function twinSeriesMap(s){ var m={}; if(!s||s.length<3) return m; var y0=s[1]; for(var i=2;i<s.length;i++){ if(s[i]>0) m[y0+(i-2)]=s[i]/100; } return m; }
-  function twinRender(){
-    if(!CXLIST){ var rb=document.getElementById("twinResults"); if(rb&&!TWIN_SEL) rb.innerHTML='<div class="empty">데이터 불러오는 중…</div>'; loadCX(function(){ var r2=document.getElementById("twinResults"); if(r2&&!TWIN_SEL) r2.innerHTML=''; if(TWIN_SEL) twinAnalyze(); }); return; }
-    if(TWIN_SEL) twinAnalyze();
+  // 특정 단지(지역|동|단지명)의 ROWS 시계열 → baseA 평형 근접 대표 시계열 [a,y0,...중위]
+  function twinSeriesFromRows(g,u,n,baseA){
+    var t=[]; for(var i=0;i<ROWS.length;i++){ var r=ROWS[i]; if(r.r===g&&r.u===u&&r.n===n) t.push([r.a,r.y0].concat(r.s)); }
+    if(!t.length) return null; return bandOf(t, baseA) || repSeries(t) || t[0];
   }
-  function twinSearch(){
-    var q=((document.getElementById("twinQ")||{}).value||"").trim();
-    var box=document.getElementById("twinResults"), det=document.getElementById("twinDetail"); if(det) det.innerHTML="";
-    if(!box) return;
-    if(q.length<2){ box.innerHTML='<div class="empty">두 글자 이상 입력해 주세요.</div>'; return; }
-    if(!CXLIST){ box.innerHTML='<div class="empty">데이터 불러오는 중…</div>'; loadCX(twinSearch); return; }
-    var nq=twinNorm(q), out=[];
-    for(var i=0;i<CXLIST.length;i++){ var c=CXLIST[i]; if(twinNorm(c.dn).indexOf(nq)<0 && twinNorm(c.n).indexOf(nq)<0) continue; out.push({ c:c, cur:curEok(repSeries(c.t)) }); }
-    if(!out.length){ box.innerHTML='<div class="empty">검색 결과가 없어요. 국토부 등록명(예: 올림픽선수기자촌)으로 다시 검색해 보세요.</div>'; return; }
-    out.sort(function(a,b){ return (b.cur||0)-(a.cur||0); });
-    var h=''; out.slice(0,40).forEach(function(o){ var c=o.c;
-      h+='<div class="swfrowc" onclick="twinPick(\''+jsstr(c.key)+'\')">'+
-        '<div class="swfcn">'+esc(c.dn)+' <span class="swfcu">'+esc(c.g)+' '+esc(c.u)+'</span></div>'+
-        '<div class="swfcp">'+(o.cur?won(o.cur):'–')+'</div>'+
-        '<div class="swfpct">'+(c.h?c.h.toLocaleString()+'세대':'세대수 미상')+(c.b?' · '+c.b+'년':'')+'</div></div>';
+  // 단지 리포트 상세에 쌍둥이 블록(동행 차트 + 목록) 렌더
+  function renderReportTwins(key, host){
+    if(!host) return;
+    host.innerHTML='<div class="lab">👯 쌍둥이 단지</div><div class="tw-none">쌍둥이 찾는 중…</div>';
+    loadTwins(function(tw){
+      if(CUR.key!==key) return;
+      var list=(tw[key]||[]).slice(0,6);
+      if(!list.length){ host.innerHTML='<div class="lab">👯 쌍둥이 단지</div><div class="tw-none">가격이 함께 움직인 쌍둥이 데이터가 없습니다.</div>'; return; }
+      var bt=CUR.rows.map(function(r){ return [r.a,r.y0].concat(r.s); });
+      var bS=repSeries(bt)||bt[0], baseA=bS?Math.round(bS[0]):0;
+      var twins=list.map(function(x){ return { x:x, key:x.g+"|"+x.u+"|"+x.n, s:twinSeriesFromRows(x.g,x.u,x.n,baseA) }; });
+      var cid="detTwinChart";
+      host.innerHTML='<div class="lab">👯 쌍둥이 단지 · 가격 동행 상위 '+twins.length+'곳</div>'+
+        '<div class="chartbox" style="height:230px;margin:2px 0 10px"><canvas id="'+cid+'"></canvas></div>'+
+        twins.map(function(t,ti){ var col=TWIN_COLORS[ti%TWIN_COLORS.length], cur=t.s?curEok(t.s):(t.x.price||null);
+          return '<div class="tw-row" onclick="openComplexKey(\''+jsstr(t.key)+'\')">'+
+            '<div class="tw-nm"><span class="twinsw" style="background:'+col+';margin-right:7px;vertical-align:middle"></span>'+esc(t.x.n)+'<span class="tw-loc">'+esc(t.x.g)+' '+esc(t.x.u)+(t.x.a?' · 전용 '+t.x.a+'㎡':'')+'</span></div>'+
+            '<div class="tw-right"><div class="tw-p">'+(cur?cur.toFixed(1)+'억':'-')+'</div><div class="tw-r">동행 '+Math.round((t.x.r||0)*100)+'%'+(t.x.strong?' <b class="tw-ok">정식</b>':'')+'</div></div></div>'; }).join("")+
+        '<div class="tw-note">※ 같은 평형군·비슷한 가격대에서 국토부 공개 실거래가 <b>함께 움직인 순</b>. 선이 겹칠수록 비슷하게 움직였어요(각 선 시작=100). <b>정식</b>=동행 95%+격차 안정. 행을 누르면 그 단지로 이동합니다. 높고 낮음이 곧 저평가/고평가는 아닙니다.</div>';
+      drawReportTwinChart(cid, bS, twins);
     });
-    box.innerHTML=h;
   }
-  function twinPick(key){ TWIN_SEL=key; var box=document.getElementById("twinResults"); if(box) box.innerHTML=""; twinAnalyze(); try{ document.getElementById("twinDetail").scrollIntoView({behavior:"smooth",block:"start"}); }catch(e){} }
-  function twinAnalyze(){
-    var det=document.getElementById("twinDetail"); if(!det) return;
-    if(!CXLIST){ det.innerHTML='<div class="empty">데이터 불러오는 중…</div>'; loadCX(twinAnalyze); return; }
-    var base=CXBYKEY[TWIN_SEL]; if(!base){ det.innerHTML='<div class="empty">기준 단지 데이터를 찾지 못했어요.</div>'; return; }
-    det.innerHTML='<div class="empty">쌍둥이 찾는 중…</div>';
-    loadTwins(function(tw){ if(TWIN_SEL!==base.key) return; twinDraw(base, (tw[base.key]||[]).slice(0,8)); });
-  }
-  function twinDraw(base, list){
-    var det=document.getElementById("twinDetail"); if(!det) return;
-    var bS=repSeries(base.t), baseA=bS?Math.round(bS[0]):0, bCur=curEok(bS);
-    var twins=[]; for(var i=0;i<list.length;i++){ var x=list[i], tk=x.g+"|"+x.u+"|"+x.n, tc=CXBYKEY[tk], tS=tc?bandOf(tc.t, baseA):null;
-      twins.push({ x:x, key:tk, c:tc, s:tS, cur:(tS?curEok(tS):(x.price||null)) }); }
-    det.innerHTML=
-      '<div class="twinbase"><div class="tb-nm">'+esc(base.dn)+'<span>'+esc(base.g)+' '+esc(base.u)+(baseA?' · 전용 '+baseA+'㎡':'')+(base.h?' · '+base.h.toLocaleString()+'세대':'')+'</span></div><div class="tb-pr">'+(bCur?won(bCur):'–')+'</div></div>'+
-      (twins.length? '<div class="swfcount">가격이 함께 움직인 <b>쌍둥이 '+twins.length+'곳</b>입니다 · 선이 겹칠수록 비슷하게 움직였어요 (각 선 시작=100 지수). 행을 누르면 그 단지로 다시 찾습니다.</div>'
-        : '<div class="empty">가격이 함께 움직인 쌍둥이 데이터가 없습니다. 다른 단지로 시도해 보세요.</div>')+
-      (twins.length? '<div class="chartbox" style="height:330px"><canvas id="twinChart"></canvas></div><div id="twinList" class="twinlist"></div>' : '')+
-      '<p class="swfnote">같은 평형군·비슷한 가격대에서 국토부 공개 실거래 흐름이 <b>함께 움직인 순</b>입니다. <b>동행률</b>은 가격 궤적이 닮은 정도, <b>정식</b>은 동행 95%+격차 안정을 뜻하는 참고 지표이며, 높고 낮음이 곧 저평가/고평가는 아닙니다.</p>';
-    if(twinChart){ twinChart.destroy(); twinChart=null; }
-    if(!twins.length) return;
-    var series=[{nm:base.dn, map:twinSeriesMap(bS), base:true}];
-    twins.forEach(function(t){ series.push({nm:(t.c?t.c.dn:t.x.n), map:twinSeriesMap(t.s)}); });
+  function drawReportTwinChart(cid, bS, twins){
+    if(!window.Chart){ setTimeout(function(){ drawReportTwinChart(cid,bS,twins); },150); return; }
+    var ctx=document.getElementById(cid); if(!ctx) return;
+    var series=[{nm:'기준', map:twinSeriesMap(bS), base:true}];
+    twins.forEach(function(t){ series.push({nm:t.x.n, map:twinSeriesMap(t.s)}); });
     var ymin=9999,ymax=0; series.forEach(function(s){ for(var y in s.map){ y=+y; if(y<ymin)ymin=y; if(y>ymax)ymax=y; } });
-    if(ymax<ymin){ var cb0=det.querySelector(".chartbox"); if(cb0) cb0.style.display="none"; return; }
+    if(detTwinChart){ try{ detTwinChart.destroy(); }catch(e){} detTwinChart=null; }
+    if(ymax<ymin){ var cb=ctx.parentNode; if(cb) cb.style.display="none"; return; }
     if(ymax-ymin>20) ymin=ymax-20;
     var years=[]; for(var yy=ymin;yy<=ymax;yy++) years.push(yy);
     var labels=years.map(function(y){return "'"+String(y).slice(2);});
@@ -1369,23 +1358,12 @@
       var b0=firstNN(s.map);
       var d=years.map(function(y){ var v=s.map[y]; if(v==null) return null; return b0? Math.round(v/b0*1000)/10 : null; });
       var col=s.base?TWIN_BASE_COLOR:TWIN_COLORS[(si-1)%TWIN_COLORS.length];
-      return { label:s.nm, data:d, borderColor:col, backgroundColor:col, borderWidth:s.base?3.4:2, pointRadius:0, pointHoverRadius:4, tension:.25, spanGaps:true, order:s.base?0:1 };
+      return { label:s.nm, data:d, borderColor:col, backgroundColor:col, borderWidth:s.base?3.2:1.8, pointRadius:0, pointHoverRadius:4, tension:.25, spanGaps:true, order:s.base?0:1 };
     });
-    var ctx=document.getElementById("twinChart");
-    if(ctx) twinChart=new Chart(ctx,{type:"line",data:{labels:labels,datasets:datasets},
+    detTwinChart=new Chart(ctx,{type:"line",data:{labels:labels,datasets:datasets},
       options:{responsive:true,maintainAspectRatio:false,interaction:{mode:"index",intersect:false},
         plugins:{legend:{display:false},tooltip:{callbacks:{label:function(c){ return c.dataset.label+": "+c.parsed.y.toFixed(0); }}}},
         scales:{x:{grid:{color:grid},ticks:{color:tick,maxRotation:0,autoSkip:true,maxTicksLimit:12}},y:{grid:{color:grid},ticks:{color:tick}}}}});
-    var listEl=document.getElementById("twinList"); if(listEl){ var h='';
-      twins.forEach(function(t,ti){ var col=TWIN_COLORS[ti%TWIN_COLORS.length], nm=(t.c?t.c.dn:t.x.n);
-        h+='<div class="twinrow"'+(t.c?' onclick="twinPick(\''+jsstr(t.key)+'\')"':' style="cursor:default"')+'>'+
-          '<span class="twinsw" style="background:'+col+'"></span>'+
-          '<span class="twinnm">'+esc(nm)+'<span>'+esc(t.x.g)+' '+esc(t.x.u)+(t.x.a?' · 전용 '+t.x.a+'㎡':'')+'</span></span>'+
-          '<span class="twinpr">'+(t.cur?won(t.cur):'–')+'</span>'+
-          '<span class="twinsim">동행 '+Math.round((t.x.r||0)*100)+'%'+(t.x.strong?' · 정식':'')+'</span></div>';
-      });
-      listEl.innerHTML=h;
-    }
   }
 
   // ===== 💰 예산으로 찾기 (초보자용 진입점 · 로컬 저장) =====
@@ -1570,7 +1548,7 @@
     box.innerHTML=arr.map(function(x,i){ var parts=x.k.split("|"); var nm=(x.d.n)||parts[2]||x.k; var loc=(x.d.r||parts[0]||"")+" "+(x.d.u||parts[1]||"");
       return '<div class="row" style="cursor:default"><div><div class="nm">'+(i+1)+'. '+esc(nm)+'</div><div class="meta">'+esc(loc.trim())+'</div></div><div class="right"><div class="val">'+x.n+'명</div><div class="sub">담음</div></div></div>'; }).join("");
   }
-  function toggleFav(){ var r=CUR.rows[0]; if(CUR.fav[CUR.key]){ delete CUR.fav[CUR.key]; if(window.FavSync) FavSync.remove(CUR.key); } else { CUR.fav[CUR.key]={n:r.n,r:r.r,u:r.u,c:r.c,a:r.a}; if(window.FavSync) FavSync.add(CUR.key, CUR.fav[CUR.key]); } saveFavLocal(); renderDetail(); if(CXDIV[CUR.key]) refreshPinStar({key:CUR.key,n:r.n}); }
+  function toggleFav(){ var r=CUR.rows[0]; if(CUR.fav[CUR.key]){ delete CUR.fav[CUR.key]; if(window.FavSync) FavSync.remove(CUR.key); } else { CUR.fav[CUR.key]={n:r.n,r:r.r,u:r.u,c:r.c,a:r.a}; if(window.FavSync) FavSync.add(CUR.key, CUR.fav[CUR.key]); } saveFavLocal(); var fb=document.querySelector('#reportDetail .favbtn'); if(fb) fb.textContent=(CUR.fav[CUR.key]?"★ 담김":"☆ 관심"); if(CXDIV[CUR.key]) refreshPinStar({key:CUR.key,n:r.n}); }
   function renderFav(){
     var keys=Object.keys(CUR.fav); var box=document.getElementById("favList");
     if(!keys.length){ box.innerHTML='<div class="empty">아직 담은 단지가 없어요. 지도에서 단지를 눌러 ☆ 관심 담기, 또는 단지 리포트에서 담아보세요.</div>'; return; }
@@ -2322,7 +2300,7 @@
         '</div>'+
         '<div class="cxvisits" id="cxVisits"></div>'+
         '<div class="cxtwins" id="cxTwins"></div>'+
-        '<button class="cxbtn" onclick="cxToReport('+"'"+esc(c.n).replace(/'/g,"\\'")+"'"+')">단지 리포트 자세히 보기 →</button>'+
+        '<button class="cxbtn" onclick="cxToReport('+"'"+esc(c.n).replace(/'/g,"\\'")+"','"+esc(c.key).replace(/'/g,"\\'")+"'"+')">단지 리포트 자세히 보기 →</button>'+
         '<div class="cxnote">⭐ <b>관심 담기</b>를 누르면 <b>임장플러스 \'임장 계획\'</b>에도 담겨요 — 현장 갈 때 임장플러스를 열어 바로 임장하면 됩니다. <a href="https://joseph-doran.github.io/imjangplus/#/c/'+encodeURIComponent(c.key)+'" target="_blank" rel="noopener" style="color:var(--brand);font-weight:700;white-space:nowrap">임장플러스에서 열기 →</a><br>※ 세대수·준공·주차·시세는 국토부 공공데이터 기준.</div>'+
       '</div>';
     p.classList.add("on");
@@ -2337,7 +2315,7 @@
   }
   function closeCxPanel(){ var p=document.getElementById("cxPanel"); if(p) p.classList.remove("on"); if(cxChart){ try{ cxChart.destroy(); }catch(e){} cxChart=null; } if(prChart){ try{ prChart.destroy(); }catch(e){} prChart=null; } closeCompare();
     var all=document.querySelectorAll(".imj-cx.sel"); for(var i=0;i<all.length;i++) all[i].classList.remove("sel"); }
-  function cxToReport(name){ document.getElementById("q2").value=name; showTab("report"); searchReport(); }
+  function cxToReport(name, key){ showTab("report"); var q=document.getElementById("q2"); if(q) q.value=name; searchReport(); if(key) openComplexKey(key); }
 
   showTab("home");
   initKakaoMap();
