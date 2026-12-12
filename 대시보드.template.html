@@ -1770,6 +1770,7 @@
   function saveGeo(key,v){ GEO[key]=v; try{ var cache=readGeo(); cache[key]=v; localStorage.setItem(GEO_LS,JSON.stringify(cache)); }catch(e){} }
   // 단지 한 곳만 즉석 보정(장소검색). 이미 보정됐으면 그대로, 서비스 미로드면 null → 동중심 폴백.
   function geocodeOne(c,cb){
+    if(c.pr){ cb([c.lat,c.lng]); return; }            // VWorld 정밀좌표 보유 → 카카오 검색 없이 그 좌표 사용
     var g=GEO[c.key];
     if(Array.isArray(g)){ cb(g); return; }           // 이미 보정됨
     if(!window.kakao || !kakao.maps.services){ cb(null); return; } // 서비스 미로드 → 동중심 폴백(이전 실패 0이어도 클릭 시 재시도)
@@ -1829,13 +1830,14 @@
     var thisY=new Date().getFullYear(), nowYM=curYM();
     var render=[],toGeo=[];
     for(var i=0;i<CXLIST.length;i++){ var c=CXLIST[i]; if(!c.lat||c.noise||c.dm) continue; // c.dm=멸실/재건축 추정 → 지도핀 제외(검색·리포트는 유지)
-      var gc=GEO[c.key]; var lat=Array.isArray(gc)?gc[0]:c.lat, lng=Array.isArray(gc)?gc[1]:c.lng;
+      var gc=c.pr?null:GEO[c.key]; // 정밀좌표(VWorld) 보유 단지는 카카오 재검색 안 함 — 카카오가 재건축 단지를 엉뚱한 위치로 보내는 문제 방지
+      var lat=(c.pr||!Array.isArray(gc))?c.lat:gc[0], lng=(c.pr||!Array.isArray(gc))?c.lng:gc[1];
       if(lat<sw.getLat()||lat>ne.getLat()||lng<sw.getLng()||lng>ne.getLng()) continue;
       if(!passFilter(c)) continue; // 화면 표시 단지 필터
-      if(Array.isArray(gc)) render.push({c:c,lat:lat,lng:lng});        // 카카오 보정됨 → 그 위치
-      else if(gc===undefined) toGeo.push(c);                            // 미시도 → 지오코딩 대기
-      else if(gc===0 && c.pr) render.push({c:c,lat:lat,lng:lng});       // 카카오 실패지만 VWorld 정밀좌표 보유 → 그 좌표로 표시(재건축 등 POI 소멸 단지)
-      // gc===0 && 동centroid만: 숨김(겹침 방지)
+      if(c.pr) render.push({c:c,lat:c.lat,lng:c.lng});                  // VWorld 정밀좌표 → 그 좌표(카카오 무시)
+      else if(Array.isArray(gc)) render.push({c:c,lat:lat,lng:lng});    // pr0: 카카오 보정됨 → 그 위치
+      else if(gc===undefined) toGeo.push(c);                            // pr0: 미시도 → 지오코딩 대기
+      // pr0 && gc===0(카카오 실패): 숨김(겹침 방지)
     }
     render.sort(function(a,z){ return ((a.lat-clat)*(a.lat-clat)+(a.lng-clng)*(a.lng-clng))-((z.lat-clat)*(z.lat-clat)+(z.lng-clng)*(z.lng-clng)); });
     var preHi=!!FILTER.pre; // 입주예정 필터가 켜졌을 때만 입주예정 강조색
