@@ -1661,9 +1661,9 @@
     if(CXLOADING){ return; } CXLOADING=true;
     fetch("complexes.json").then(function(r){ if(!r.ok) throw 0; return r.json(); }).then(function(d){
       CXLIST=d.c.map(function(row){
-        var gi=row[0],u=row[1],n=decodeHtml(row[2]),b=row[3],h=row[4],lat=row[5],lng=row[6],t=row[7],hi=row[8],pre=row[9],mv=row[10],pk=row[11],tc=row[12],rt=row[13],pr=row[14];
+        var gi=row[0],u=row[1],n=decodeHtml(row[2]),b=row[3],h=row[4],lat=row[5],lng=row[6],t=row[7],hi=row[8],pre=row[9],mv=row[10],pk=row[11],tc=row[12],rt=row[13],pr=row[14],dm=row[15],al=row[16];
         var g=d.gu[gi],p=d.prov[gi];
-        return { key:g+"|"+u+"|"+n, gi:gi, g:g, p:p, u:u, n:n, b:b, h:h, lat:lat, lng:lng, t:t||[], hi:hi||[], pre:pre||[], mv:mv||0, pk:pk||0, tc:(Array.isArray(tc)?tc:0), rt:(Array.isArray(rt)?rt:0), pr:pr?1:0 };
+        return { key:g+"|"+u+"|"+n, gi:gi, g:g, p:p, u:u, n:n, dn:(al?decodeHtml(al):n), b:b, h:h, lat:lat, lng:lng, t:t||[], hi:hi||[], pre:pre||[], mv:mv||0, pk:pk||0, tc:(Array.isArray(tc)?tc:0), rt:(Array.isArray(rt)?rt:0), pr:pr?1:0, dm:dm?1:0 };
       });
       CXBYKEY={}; for(var ci=0;ci<CXLIST.length;ci++) CXBYKEY[CXLIST[ci].key]=CXLIST[ci];
       // 아파트 아닌 노이즈 표시 제외: 빌라/연립/다세대·주택·무세대 빌리지·기본단지 있는 '(N동)' 중복
@@ -1828,7 +1828,7 @@
     var c0=map.getCenter(),clat=c0.getLat(),clng=c0.getLng();
     var thisY=new Date().getFullYear(), nowYM=curYM();
     var render=[],toGeo=[];
-    for(var i=0;i<CXLIST.length;i++){ var c=CXLIST[i]; if(!c.lat||c.noise) continue;
+    for(var i=0;i<CXLIST.length;i++){ var c=CXLIST[i]; if(!c.lat||c.noise||c.dm) continue; // c.dm=멸실/재건축 추정 → 지도핀 제외(검색·리포트는 유지)
       var gc=GEO[c.key]; var lat=Array.isArray(gc)?gc[0]:c.lat, lng=Array.isArray(gc)?gc[1]:c.lng;
       if(lat<sw.getLat()||lat>ne.getLat()||lng<sw.getLng()||lng>ne.getLng()) continue;
       if(!passFilter(c)) continue; // 화면 표시 단지 필터
@@ -1875,7 +1875,7 @@
       var c=it.c, isPre=isPreOf(c), isFav=!!CUR.fav[c.key];
       var showPre=isPre&&preHi, named=isFav||showPre||nameMode;
       var cls = named ? ("imj-cx"+(showPre?" pre":"")+(isFav?" fav":"")) : "imj-dot"; // 확대·관심·입주예정(필터 ON)=이름 알약 / 그 외=색 점
-      var html = named ? ((isFav?'<b class="pinstar">★</b>':'')+esc(c.n)) : "";
+      var html = named ? ((isFav?'<b class="pinstar">★</b>':'')+esc(c.dn)) : "";
       var color = (isFav||showPre) ? "" : (it._pe!=null?relColor(it._pe):NEUTRAL); // 관심=골드·입주예정강조=갈색(클래스색), 그 외 알약·점은 가격색(무실거래=중립색)
       var selOn = !!(CXCUR&&CXCUR.c&&CXCUR.c.key===c.key); // 패널 열린 단지 선택 유지
       var div=CXDIV[c.key];
@@ -2207,7 +2207,7 @@
       if(pr&&pr[2]) preHtml='<div class="cxcell wide"><div class="k">🎟️ 분양권 호가 (전용 '+Math.round(pr[1])+'㎡, '+pr[0]+')</div><div class="v">'+(pr[2]/100).toFixed(1)+'억'+(pr[3]?' <span style="font-size:11px;color:var(--mut)">입주권 '+(pr[3]).toFixed(1)+'억</span>':'')+'</div></div>'; }
     var faved=!!CUR.fav[c.key];
     p.innerHTML='<div class="cxph"><button class="cxclose" onclick="closeCxPanel()" aria-label="닫기">✕</button>'+
-        '<div class="nm">'+esc(c.n)+(isPre?'<span class="pre-badge">🏗️ 입주예정</span>':'')+'</div><div class="loc">'+esc((c.p||"")+" "+c.g+" "+c.u)+'</div>'+
+        '<div class="nm">'+esc(c.dn)+(isPre?'<span class="pre-badge">🏗️ 입주예정</span>':'')+'</div><div class="loc">'+esc((c.p||"")+" "+c.g+" "+c.u)+'</div>'+
         '<button id="cxStar" class="cxstar'+(faved?' on':'')+'" onclick="toggleCxFav()">'+(faved?'★ 관심단지':'☆ 관심 담기')+'</button></div>'+
       '<div class="cxbody">'+
         ((!(s)&&!c.h&&!c.b&&!(c.pre&&c.pre.length)&&!c.mv)?'<div class="cxempty">ℹ️ 아직 국토부에 등록된 실거래·단지 정보가 없어요.<br>신축·분양/입주 전후 단지일 수 있어요. 자료가 등록되면 자동으로 표시됩니다.</div>':'')+
