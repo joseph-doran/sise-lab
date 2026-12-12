@@ -637,7 +637,7 @@
       <div class="ovlh">시세플러스 시작하기</div>
       <div class="ovlsub">부동산이 처음이어도 괜찮아요. 3가지만 기억하세요.</div>
       <div id="obBody">
-        <div class="obstep on"><div class="obicon">🗺️</div><div class="obtitle">지도로 시세를 한눈에</div><div class="obtext">핀 색이 진할수록 비싼 단지예요. 단지를 누르면 국토부 <b>실거래</b> 추이와 가격이 바로 보입니다. (호가 아님!)</div></div>
+        <div class="obstep on"><div class="obicon">🗺️</div><div class="obtitle">지도로 시세를 한눈에</div><div class="obtext">핀 색이 진할수록 비싼 단지예요(<b>전용 84㎡ 실거래</b> 기준이라 평형이 섞여 왜곡되지 않아요). 단지를 누르면 국토부 <b>실거래</b> 추이와 가격이 바로 보입니다. (호가 아님!)</div></div>
         <div class="obstep"><div class="obicon">💰</div><div class="obtitle">내 예산부터 정하세요</div><div class="obtext">초보일수록 매물보다 <b>예산을 먼저</b> 정하는 게 중요해요. '예산으로 찾기' 탭에서 금액을 넣으면 그 안에서 갈 수 있는 지역·단지를 보여드립니다.</div></div>
         <div class="obstep"><div class="obicon">🧗</div><div class="obtitle">급지 피라미드로 지역 비교</div><div class="obtext">어디가 상급지인지 감이 없다면 급지 피라미드부터 보세요. 위로 갈수록 비싼 동네예요. 모르는 용어는 <b>ⓘ</b>를 누르면 설명이 떠요.</div></div>
       </div>
@@ -677,7 +677,7 @@
           <button type="button" id="fFav" class="fchip" onclick="toggleFChip('fav')">⭐ 관심</button>
           <span class="fcount" id="fCount"></span>
         </div>
-        <div class="maphint2">📍 점 = 단지(색이 진할수록 고가) · 확대하면 단지명 표시 · 클릭 시 정보 · ⭐관심·🏗️입주예정(필터)</div>
+        <div class="maphint2">📍 점 = 단지(색이 진할수록 고가, <b>전용 84㎡ 기준</b>) · 확대하면 단지명 표시 · 클릭 시 정보 · ⭐관심·🏗️입주예정(필터)</div>
         <div class="pricelegend" id="priceLegend" hidden><span class="pl-cap">저가</span><span class="pl-lo">–</span><i class="plbar"></i><span class="pl-hi">–</span><span class="pl-cap">고가</span></div>
         <div class="topdeals" id="topDeals" hidden></div>
         <div class="cxpanel" id="cxPanel"></div>
@@ -978,7 +978,7 @@
   // ===== 도움말: 온보딩 3스텝 + 용어사전 =====
   var OB_LS="sise.onboard.v2";
   var OB_STEPS=[
-    {i:"🗺️",t:"지도로 시세를 한눈에",x:"핀 색이 진할수록 비싼 단지예요. 단지를 누르면 국토부 <b>실거래</b> 추이와 가격이 바로 보입니다. (호가 아님!)"},
+    {i:"🗺️",t:"지도로 시세를 한눈에",x:"핀 색이 진할수록 비싼 단지예요(<b>전용 84㎡ 실거래</b> 기준이라 평형이 섞여 왜곡되지 않아요). 단지를 누르면 국토부 <b>실거래</b> 추이와 가격이 바로 보입니다. (호가 아님!)"},
     {i:"💰",t:"내 예산부터 정하세요",x:"초보일수록 매물보다 <b>예산을 먼저</b> 정하는 게 중요해요. '예산으로 찾기' 탭에서 금액을 넣으면 그 안에서 갈 수 있는 지역·단지를 보여드립니다."},
     {i:"🧗",t:"급지 피라미드로 지역 비교",x:"어디가 상급지인지 감이 없다면 급지 피라미드부터 보세요. 위로 갈수록 비싼 동네예요. 모르는 용어는 <b>ⓘ</b>를 누르면 설명이 떠요."}
   ];
@@ -1661,9 +1661,9 @@
     if(CXLOADING){ return; } CXLOADING=true;
     fetch("complexes.json").then(function(r){ if(!r.ok) throw 0; return r.json(); }).then(function(d){
       CXLIST=d.c.map(function(row){
-        var gi=row[0],u=row[1],n=decodeHtml(row[2]),b=row[3],h=row[4],lat=row[5],lng=row[6],t=row[7],hi=row[8],pre=row[9],mv=row[10],pk=row[11],tc=row[12],rt=row[13];
+        var gi=row[0],u=row[1],n=decodeHtml(row[2]),b=row[3],h=row[4],lat=row[5],lng=row[6],t=row[7],hi=row[8],pre=row[9],mv=row[10],pk=row[11],tc=row[12],rt=row[13],pr=row[14];
         var g=d.gu[gi],p=d.prov[gi];
-        return { key:g+"|"+u+"|"+n, gi:gi, g:g, p:p, u:u, n:n, b:b, h:h, lat:lat, lng:lng, t:t||[], hi:hi||[], pre:pre||[], mv:mv||0, pk:pk||0, tc:(Array.isArray(tc)?tc:0), rt:(Array.isArray(rt)?rt:0) };
+        return { key:g+"|"+u+"|"+n, gi:gi, g:g, p:p, u:u, n:n, b:b, h:h, lat:lat, lng:lng, t:t||[], hi:hi||[], pre:pre||[], mv:mv||0, pk:pk||0, tc:(Array.isArray(tc)?tc:0), rt:(Array.isArray(rt)?rt:0), pr:pr?1:0 };
       });
       CXBYKEY={}; for(var ci=0;ci<CXLIST.length;ci++) CXBYKEY[CXLIST[ci].key]=CXLIST[ci];
       // 아파트 아닌 노이즈 표시 제외: 빌라/연립/다세대·주택·무세대 빌리지·기본단지 있는 '(N동)' 중복
@@ -1706,13 +1706,17 @@
   var LATEST=null;
   function loadLatest(cb){ if(LATEST){ cb&&cb(); return; }
     fetch("deals/_latest.json").then(function(r){ return r.ok?r.json():{}; }).then(function(d){ LATEST=d||{}; cb&&cb(); }).catch(function(){ LATEST={}; cb&&cb(); }); }
-  // 단지 최신 실거래가(억 숫자) — 핀 색 인코딩용. 없으면 null.
+  // 단지 색 인코딩용 가격(억) — '전용 84㎡에 가장 가까운 평형'의 현재 중위가 기준.
+  // (과거엔 최신 실거래 1건=면적 무관이라, 대형 평형이 최근 거래되면 단지가 비싸 보이는 왜곡이 있었음.
+  //  면적을 84㎡급으로 통일해 단지 간 색 비교가 공정하도록 변경.)
   function pinPriceEok(c){
-    if(LATEST){ var v=LATEST[c.gi+"|"+c.u+"|"+c.n]; if(v&&v[0]) return v[0]/10000; }
-    if(c.t&&c.t.length){ var e=curEok(repSeries(c.t)); if(e) return e; }
+    if(c.t&&c.t.length){ var best=null,bd=1e9;
+      for(var i=0;i<c.t.length;i++){ var s=c.t[i]; if(curEok(s)==null) continue; var dd=Math.abs((s[0]||0)-84); if(dd<bd){ bd=dd; best=s; } }
+      if(best){ var e=curEok(best); if(e) return e; }
+    }
     // 매매 실거래가 없으면 분양권/입주권 전매(국토부) 최신가로 색 산정 — 신축/입주예정 단지 대응
     if(c.pre&&c.pre.length){ var bestD="",bestP=0;
-      for(var i=0;i<c.pre.length;i++){ var p=c.pre[i], d=String(p[0]); if(d>bestD||(d===bestD&&p[2]>bestP)){ bestD=d; bestP=p[2]; } }
+      for(var j=0;j<c.pre.length;j++){ var p=c.pre[j], d=String(p[0]); if(d>bestD||(d===bestD&&p[2]>bestP)){ bestD=d; bestP=p[2]; } }
       if(bestP>0) return bestP/100; // 백만원→억
     }
     return null;
@@ -1828,8 +1832,10 @@
       var gc=GEO[c.key]; var lat=Array.isArray(gc)?gc[0]:c.lat, lng=Array.isArray(gc)?gc[1]:c.lng;
       if(lat<sw.getLat()||lat>ne.getLat()||lng<sw.getLng()||lng>ne.getLng()) continue;
       if(!passFilter(c)) continue; // 화면 표시 단지 필터
-      if(Array.isArray(gc)) render.push({c:c,lat:lat,lng:lng});
-      else if(gc===undefined) toGeo.push(c);
+      if(Array.isArray(gc)) render.push({c:c,lat:lat,lng:lng});        // 카카오 보정됨 → 그 위치
+      else if(gc===undefined) toGeo.push(c);                            // 미시도 → 지오코딩 대기
+      else if(gc===0 && c.pr) render.push({c:c,lat:lat,lng:lng});       // 카카오 실패지만 VWorld 정밀좌표 보유 → 그 좌표로 표시(재건축 등 POI 소멸 단지)
+      // gc===0 && 동centroid만: 숨김(겹침 방지)
     }
     render.sort(function(a,z){ return ((a.lat-clat)*(a.lat-clat)+(a.lng-clng)*(a.lng-clng))-((z.lat-clat)*(z.lat-clat)+(z.lng-clng)*(z.lng-clng)); });
     var preHi=!!FILTER.pre; // 입주예정 필터가 켜졌을 때만 입주예정 강조색
