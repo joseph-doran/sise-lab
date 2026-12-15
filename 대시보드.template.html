@@ -591,6 +591,25 @@
   .trk-tgt:hover{border-color:var(--brand); color:var(--brand)}
   .trk-tgt.hit{background:#dcf2e4; color:#1a7f46; border-color:#bfe8cc}
   .dark .trk-tgt.hit{background:#1e3a2a; color:#7fe0a8; border-color:#2b5a3f}
+  .trk-actions{display:flex; gap:7px; justify-content:flex-end; padding-top:9px; border-top:1px dashed var(--line); flex-wrap:wrap}
+  .trk-home{flex:none; font-size:10px; font-weight:800; padding:4px 9px; border-radius:999px; border:1px solid var(--line); background:var(--bg2); color:var(--mut); cursor:pointer; white-space:nowrap; letter-spacing:-.01em}
+  .trk-home:hover{border-color:var(--brand); color:var(--brand)}
+  .trk-home.on{background:rgba(62,86,118,.13); color:var(--brand); border-color:var(--brand)}
+  .trk-chip.home{background:rgba(62,86,118,.13); color:var(--brand)}
+  .trk-tools{display:flex; justify-content:flex-end; margin:0 0 12px}
+  .trk-share{font-size:12px; font-weight:800; padding:7px 13px; border-radius:999px; border:1px solid var(--line); background:var(--panel); color:var(--brand); cursor:pointer; box-shadow:var(--card-shadow); letter-spacing:-.01em}
+  .trk-share:hover{background:var(--bg2)}
+  .trk-switch{display:grid; gap:7px; margin-bottom:6px}
+  .trk-swrow{display:flex; align-items:center; justify-content:space-between; gap:10px; padding:11px 13px; border-radius:13px; border:1px solid var(--line); background:var(--panel); cursor:pointer; box-shadow:var(--card-shadow)}
+  .trk-swrow:hover{transform:translateY(-1px); transition:transform .12s}
+  .sw-nm{font-size:13.5px; font-weight:800; color:var(--ink); letter-spacing:-.02em; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+  .sw-r{flex:none; display:flex; align-items:center; gap:8px}
+  .sw-sp{font-size:14px; font-weight:800; color:var(--accent); letter-spacing:-.02em}
+  .sw-d{font-size:10.5px; font-weight:800; padding:2px 7px; border-radius:999px; white-space:nowrap}
+  .sw-d.up{background:#dcf2e4; color:#1a7f46} .dark .sw-d.up{background:#1e3a2a; color:#7fe0a8}
+  .sw-d.dn{background:rgba(156,107,79,.15); color:#9c6b4f}
+  .trk-swnote{font-size:11px; color:var(--mut); margin:2px 2px 16px; line-height:1.5}
+  .trk-swhint{padding:12px 14px; border-radius:13px; background:var(--bg2); color:var(--sub); font-size:12px; font-weight:600; margin-bottom:16px; line-height:1.55}
   /* 단지 비교 in-box (왼쪽) */
   .cxcompare{position:absolute; top:12px; left:12px; bottom:12px; z-index:15; width:min(340px,86vw); background:var(--panel); border:1px solid var(--line); border-radius:16px; box-shadow:0 14px 40px rgba(0,0,0,.24); overflow:auto; transform:translateX(calc(-100% - 20px)); transition:transform .22s cubic-bezier(.2,.8,.2,1); opacity:0; pointer-events:none}
   .cxcompare.on{transform:none; opacity:1; pointer-events:auto}
@@ -1653,6 +1672,22 @@
     if(v===""){ delete t[key]; } else { var n=parseFloat(v.replace(/[^0-9.]/g,"")); if(isNaN(n)||n<=0) return; t[key]=n; }
     saveTrkTargets(t); renderTrack();
   }
+  // 갈아타기 기준('내 집') — 한 단지. 나머지 관심단지와의 '가격 격차'를 추적.
+  var TRKHOME="sise-trk-home::"+((session&&session.email)||"anon");
+  function loadTrkHome(){ try{ return localStorage.getItem(TRKHOME)||""; }catch(e){ return ""; } }
+  function saveTrkHome(k){ try{ if(k) localStorage.setItem(TRKHOME,k); else localStorage.removeItem(TRKHOME); }catch(e){} }
+  function trkSetHome(key, ev){ if(ev&&ev.stopPropagation) ev.stopPropagation();
+    var cur=loadTrkHome(); saveTrkHome(cur===key?"":key); renderTrack();
+  }
+  // 📤 추적 요약 다이제스트 — 열었을 때 받아 카톡·메모로 내보내기(진짜 서버 푸시는 백엔드 필요)
+  var TRK_DIGEST="";
+  function trkShare(){
+    if(!TRK_DIGEST){ alert("요약할 추적 단지가 없어요."); return; }
+    if(navigator.share){ navigator.share({ title:"시세더하기 추적 요약", text:TRK_DIGEST }).catch(function(){}); return; }
+    var done=function(){ alert("요약을 복사했어요. 카톡·메모에 붙여넣으세요.\n\n"+TRK_DIGEST); };
+    if(navigator.clipboard&&navigator.clipboard.writeText){ navigator.clipboard.writeText(TRK_DIGEST).then(done, function(){ alert(TRK_DIGEST); }); }
+    else{ alert(TRK_DIGEST); }
+  }
   function trkMiniSpark(s){
     if(!s) return "";
     var vals=[]; for(var i=2;i<s.length;i++){ if(s[i]>0) vals.push(s[i]/100); }
@@ -1679,13 +1714,18 @@
     if(!keys.length){ feedEl.innerHTML=""; listEl.innerHTML='<div class="empty">추적할 단지가 없어요. 🗺️ 지도나 🔎 단지 리포트에서 <b>⭐ 관심 담기</b>를 하면, 담은 단지의 시세 변화를 여기서 자동으로 추적해 드려요.</div>'; return; }
     if(!CXLIST){ feedEl.innerHTML=""; listEl.innerHTML='<div class="empty">시세 데이터를 불러오는 중…</div>'; loadCX(function(){ renderTrack(); }); return; }
     if(LATEST==null){ feedEl.innerHTML=""; listEl.innerHTML='<div class="empty">시세 데이터를 불러오는 중…</div>'; loadLatest(function(){ renderTrack(); }); return; }
-    var snap=loadTrackSnap(), targets=loadTrkTargets(), firstTime=!Object.keys(snap).length, newSnap={}, items=[], events=[];
+    var snap=loadTrackSnap(), targets=loadTrkTargets(), homeKey=loadTrkHome();
+    if(homeKey && !CUR.fav[homeKey]) homeKey=""; // 기준이 관심에서 빠졌으면 해제
+    var firstTime=!Object.keys(snap).length, newSnap={}, items=[], events=[], spreads=[];
+    var homeC=homeKey?CXBYKEY[homeKey]:null, homeM=homeC?trkMetric(homeC):null, homeCur=homeM?homeM.cur:null; // 기준(내 집) 현재가
     keys.forEach(function(k){
       var c=CXBYKEY[k], f=CUR.fav[k];
       if(!c){ items.push({ k:k, f:f, c:null }); return; } // 데이터에 없는 항목(임장계획 등) → 최소 표시, 추적 제외
       var m=trkMetric(c); var prev=snap[k];
       var base=(prev&&prev.base&&prev.base.cur)?prev.base:(m.cur!=null?{cur:m.cur,at:TRK_TODAY}:null); // 추적 시작가(1회 고정)
-      items.push({ k:k, f:f, c:c, m:m, base:base });
+      var spread=(homeCur!=null && k!==homeKey && m.cur!=null)? +(m.cur-homeCur).toFixed(1) : null; // 갈아타기 격차(기준 대비)
+      items.push({ k:k, f:f, c:c, m:m, base:base, spread:spread, isHome:(k===homeKey) });
+      if(spread!=null) spreads.push({ k:k, dn:c.dn, cur:m.cur, spread:spread, dSp:(prev&&prev.sp!=null)?+(spread-prev.sp).toFixed(1):null });
       if(prev){
         if(m.ldDate && prev.d && m.ldDate>prev.d){
           var dir=""; if(m.ldMan!=null&&prev.p!=null){ dir=m.ldMan>prev.p?" ▲":(m.ldMan<prev.p?" ▼":""); }
@@ -1695,9 +1735,26 @@
         if(m.isHigh && !prev.high){
           events.push({ date:(m.ldDate||99999999), ic:"🔥", t:esc(c.dn)+" 신고가 경신", d:"현재 중위 "+(m.cur!=null?won(m.cur):"-")+" · 역대 최고 실거래", k:k });
         }
+        if(spread!=null && prev.sp!=null && homeC){ var dd=+(spread-prev.sp).toFixed(1);
+          if(Math.abs(dd)>=0.3){ events.push({ date:(m.ldDate||TRK_TODAY), ic:"🔄", t:esc(c.dn)+" 갈아타기 격차 "+(dd<0?"좁혀짐":"벌어짐"), d:"기준 "+esc(homeC.dn)+" 대비 "+prev.sp+"억 → "+spread+"억 ("+(dd<0?"▼":"▲")+Math.abs(dd).toFixed(1)+"억)", k:k }); }
+        }
       }
-      newSnap[k]={ d:m.ldDate, p:m.ldMan, cur:m.cur, high:m.isHigh, base:base };
+      newSnap[k]={ d:m.ldDate, p:m.ldMan, cur:m.cur, high:m.isHigh, base:base, sp:spread };
     });
+    // 📤 다이제스트(현재 상태 요약) 생성
+    (function(){
+      var dt=String(TRK_TODAY), md=dt.slice(4,6)+"."+dt.slice(6,8), L=["📈 시세더하기 추적 요약 ("+md+" 기준)","· 관심 "+keys.length+"단지"];
+      var his=items.filter(function(x){return x.m&&x.m.isHigh;}).map(function(x){return x.c.dn;});
+      if(his.length) L.push("🔥 신고가: "+his.join(", "));
+      var ups=items.filter(function(x){return x.m&&!x.m.isHigh&&x.m.trend==="up";}).map(function(x){return x.c.dn;});
+      if(ups.length) L.push("▲ 상승: "+ups.join(", "));
+      var hits=items.filter(function(x){return x.m&&targets[x.k]!=null&&x.m.cur!=null&&x.m.cur<=targets[x.k];}).map(function(x){return x.c.dn+"(목표 "+targets[x.k]+"억)";});
+      if(hits.length) L.push("🎯 목표가 도달: "+hits.join(", "));
+      if(homeC&&spreads.length){ var sp2=spreads.slice().sort(function(a,b){return a.spread-b.spread;}).slice(0,3).map(function(x){return x.dn+" +"+x.spread+"억";});
+        L.push("🔄 갈아타기(기준 "+homeC.dn+" "+(homeCur!=null?homeCur.toFixed(1)+"억":"")+"): "+sp2.join(" · ")); }
+      L.push("— joseph-doran.github.io/sise-lab");
+      TRK_DIGEST=L.join("\n");
+    })();
     var changedKeys={}; events.forEach(function(e){ changedKeys[e.k]=1; });
     items.sort(function(a,b){ return (changedKeys[b.k]?1:0)-(changedKeys[a.k]?1:0); }); // 변화 있는 단지 위로
     var feedHtml="";
@@ -1707,7 +1764,18 @@
       feedHtml='<div class="trk-shead">🔔 지난 방문 이후 '+events.length+'건</div><div class="trk-feed">'+events.map(function(e){
         return '<div class="trk-fcard" onclick="fromFav(\''+e.k.replace(/'/g,"")+'\')"><div class="trk-fic">'+e.ic+'</div><div class="trk-ftx"><div class="t">'+e.t+'</div><div class="d">'+e.d+'</div></div></div>';
       }).join("")+'</div>'; }
-    feedEl.innerHTML=feedHtml;
+    // 🔄 갈아타기 격차 섹션
+    var swHtml="";
+    if(homeC){
+      if(spreads.length){ var sr=spreads.slice().sort(function(a,b){ return a.spread-b.spread; });
+        swHtml='<div class="trk-shead">🔄 갈아타기 격차 · 기준 <b>'+esc(homeC.dn)+'</b>'+(homeCur!=null?' '+won(homeCur):'')+'</div><div class="trk-switch">'+sr.map(function(x){
+          var dchip=(x.dSp!=null&&Math.abs(x.dSp)>=0.1)?'<span class="sw-d '+(x.dSp<0?"up":"dn")+'">'+(x.dSp<0?"▼":"▲")+Math.abs(x.dSp).toFixed(1)+' '+(x.dSp<0?"좁혀짐":"벌어짐")+'</span>':'';
+          return '<div class="trk-swrow" onclick="fromFav(\''+x.k.replace(/'/g,"")+'\')"><div class="sw-nm">'+esc(x.dn)+'</div><div class="sw-r"><span class="sw-sp">'+(x.spread>=0?'+':'')+x.spread.toFixed(1)+'억</span>'+dchip+'</div></div>';
+        }).join("")+'</div><div class="trk-swnote">갈아탈 집(목표)과 내 집의 중위가 격차예요. 격차가 좁혀질수록 갈아타기 부담이 줄어요. 단지를 누르면 상세로 이동.</div>'; }
+      else { swHtml='<div class="trk-quiet">기준(내 집)만 지정돼 있어요. 다른 관심단지를 담으면 격차를 비교해 드려요.</div>'; }
+    } else if(keys.length>=2){ swHtml='<div class="trk-swhint">🔄 <b>갈아타기 격차</b>를 추적하려면, 아래 목록에서 기준이 될 <b>내 집</b>을 🏠로 지정하세요.</div>'; }
+    var tools='<div class="trk-tools"><button class="trk-share" onclick="trkShare()">📤 요약 공유</button></div>';
+    feedEl.innerHTML=tools+feedHtml+swHtml;
     var listHtml='<div class="trk-shead">관심 단지 '+keys.length+'곳 · 시세 흐름</div>'+items.map(function(it){
       if(!it.c){ var f=it.f; return '<div class="trk-row" onclick="fromFav(\''+it.k.replace(/'/g,"")+'\')"><div class="trk-l"><div class="trk-nm">'+esc(f&&f.n||it.k)+(f&&f.src==="imjang"?' <span class="trk-chip new">📸 임장</span>':'')+'</div><div class="trk-loc">'+esc((f&&f.r||"")+" "+(f&&f.u||""))+'</div></div><div class="trk-r"><div class="trk-cur">-</div></div></div>'; }
       var m=it.m, c=it.c;
@@ -1722,15 +1790,19 @@
         if(Math.abs(bd)>=0.5) baseTxt='<div class="trk-recov trk-base '+(bd>0?"up":"dn")+'">추적 후 '+(bd>0?"▲":"▼")+Math.abs(bd).toFixed(1)+'%</div>';
         else if(days>=1) baseTxt='<div class="trk-recov">추적 '+days+'일째</div>'; }
       var locLine = esc(c.g+" "+c.u)+(m.area?' · 전용 '+m.area+'㎡':'');
-      var tgt=targets[it.k], ek=it.k.replace(/'/g,"");
+      var tgt=targets[it.k], ek=it.k.replace(/'/g,""), isHome=it.isHome;
       var tgtBtn = (tgt!=null)
         ? '<button class="trk-tgt'+((m.cur!=null&&m.cur<=tgt)?' hit':'')+'" onclick="trkSetTarget(\''+ek+'\',event)">🎯 목표 '+tgt+'억'+((m.cur!=null&&m.cur<=tgt)?' 도달':'')+'</button>'
         : '<button class="trk-tgt off" onclick="trkSetTarget(\''+ek+'\',event)">🎯 목표가 알림</button>';
+      var homeBtn = '<button class="trk-home'+(isHome?' on':'')+'" onclick="trkSetHome(\''+ek+'\',event)">'+(isHome?'🏠 내 집':'🏠 기준 지정')+'</button>';
+      var homeChip = isHome?' <span class="trk-chip home">🏠 내 집</span>':'';
+      var spTxt = (it.spread!=null)?'<div class="trk-recov trk-base '+(it.spread<=0?"up":"dn")+'">기준 대비 '+(it.spread>=0?'+':'')+it.spread.toFixed(1)+'억</div>':'';
       return '<div class="trk-row" onclick="fromFav(\''+ek+'\')">'+
-        '<div class="trk-top"><div class="trk-l"><div class="trk-nm">'+esc(c.dn)+tchip+newChip+'</div>'+
+        '<div class="trk-top"><div class="trk-l"><div class="trk-nm">'+esc(c.dn)+homeChip+tchip+newChip+'</div>'+
         '<div class="trk-loc">'+locLine+'</div></div>'+
-        '<div class="trk-r"><div class="trk-cur">'+(m.cur!=null?won(m.cur):'-')+'</div>'+(recovTxt?'<div class="trk-recov">'+recovTxt+'</div>':'')+baseTxt+'</div></div>'+
-        '<div class="trk-sparkrow">'+(m.s?trkMiniSpark(m.s):'<span class="trk-ld" style="flex:1">'+ldTxt+'</span>')+(m.s?'<span class="trk-ld">'+ldTxt+'</span>':'')+tgtBtn+'</div>'+
+        '<div class="trk-r"><div class="trk-cur">'+(m.cur!=null?won(m.cur):'-')+'</div>'+(recovTxt?'<div class="trk-recov">'+recovTxt+'</div>':'')+baseTxt+spTxt+'</div></div>'+
+        (m.s?'<div class="trk-sparkrow">'+trkMiniSpark(m.s)+'<span class="trk-ld">'+ldTxt+'</span></div>':'')+
+        '<div class="trk-actions">'+homeBtn+tgtBtn+'</div>'+
       '</div>';
     }).join("");
     listEl.innerHTML=listHtml;
