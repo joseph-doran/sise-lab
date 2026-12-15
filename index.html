@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>임장플러스 · 온라인 임장부터 현장 임장까지</title>
-<meta name="description" content="임장플러스 — 집에서 하는 온라인 임장(국토부 실거래)과 발로 뛰는 현장 임장을 하나로. 서울·경기·인천 아파트." />
+<title>임장더하기 · 온라인 임장부터 현장 임장까지</title>
+<meta name="description" content="임장더하기 — 집에서 하는 온라인 임장(국토부 실거래)과 발로 뛰는 현장 임장을 하나로. 서울·경기·인천 아파트." />
 <link rel="icon" type="image/svg+xml" href="favicon.svg" />
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable.min.css" />
 <style>
@@ -120,7 +120,7 @@
   .feat p{margin:0; font-size:13.5px; color:var(--sub)}
   .feat .tag{display:inline-block; margin-top:14px; font-size:11.5px; font-weight:700; color:var(--brand); background:rgba(62,86,118,.08); padding:4px 10px; border-radius:999px}
 
-  /* 임장플러스 */
+  /* 임장더하기 */
   .imj-grid{display:grid; grid-template-columns:1fr 300px; gap:48px; align-items:center}
   @media(max-width:860px){ .imj-grid{grid-template-columns:1fr; gap:34px} }
   .imj-list{list-style:none; padding:0; margin:4px 0 24px; display:grid; gap:11px}
@@ -253,7 +253,7 @@
   .mapwrap{position:relative; aspect-ratio:4/3; background:var(--bg2)}
   #heroMap{position:absolute; inset:0; width:100%; height:100%}
   .mapfb{position:absolute; inset:0; display:flex; align-items:center; justify-content:center; text-align:center; padding:18px; color:var(--mut); font-size:12.5px; font-weight:600; line-height:1.6; background:var(--bg2)}
-  /* 임장플러스 '단지 임장' 라벨 (실제 앱과 동일) */
+  /* 임장더하기 '단지 임장' 라벨 (실제 앱과 동일) */
   .imj-pin{display:flex; align-items:center; gap:4px; padding:7px 11px; border-radius:999px; background:#3E5676; color:#fff; font-size:12.5px; font-weight:700; line-height:1; box-shadow:0 2px 8px rgba(0,0,0,.28); white-space:nowrap; position:relative}
   .imj-pin::after{content:""; position:absolute; left:50%; bottom:-6px; transform:translateX(-50%); border:6px solid transparent; border-top-color:#3E5676; border-bottom:0}
   .imj-pin .s{color:#fde047; font-size:11.5px}
@@ -265,10 +265,10 @@
 <!-- NAV -->
 <nav class="bar">
   <div class="bar-in">
-    <a class="brand" href="#top"><span class="mark"><svg viewBox="0 0 48 48" width="24" height="24" aria-hidden="true"><g transform="translate(24 24) scale(.92) translate(-22.45 -24.57)"><path d="M20 7.2 A12.8 12.8 0 0 1 26.4 31.08 L23.8 26.58 A7.6 7.6 0 0 0 20 12.4 Z" fill="#fff"/><path d="M26.4 31.08 A12.8 12.8 0 0 1 7.39 22.22 L12.52 21.32 A7.6 7.6 0 0 0 23.8 26.58 Z" fill="#cdd9ea"/><path d="M7.39 22.22 A12.8 12.8 0 0 1 20 7.2 L20 12.4 A7.6 7.6 0 0 0 12.52 21.32 Z" fill="#9db4d6"/><rect x="28.5" y="28.5" width="13" height="6" rx="3" transform="rotate(45 28.5 28.5)" fill="#fff"/><rect x="16.3" y="18.6" width="7.4" height="2.8" rx="1.4" fill="#fff"/><rect x="18.6" y="16.3" width="2.8" height="7.4" rx="1.4" fill="#fff"/></g></svg></span><span class="nm">임장플러스<sup style="font-size:.56em;color:var(--brand);font-weight:900;vertical-align:super;margin-left:.5px">+</sup></span></a>
+    <a class="brand" href="#top"><span class="mark"><svg viewBox="0 0 48 48" width="24" height="24" aria-hidden="true"><g transform="translate(24 24) scale(.92) translate(-22.45 -24.57)"><path d="M20 7.2 A12.8 12.8 0 0 1 26.4 31.08 L23.8 26.58 A7.6 7.6 0 0 0 20 12.4 Z" fill="#fff"/><path d="M26.4 31.08 A12.8 12.8 0 0 1 7.39 22.22 L12.52 21.32 A7.6 7.6 0 0 0 23.8 26.58 Z" fill="#cdd9ea"/><path d="M7.39 22.22 A12.8 12.8 0 0 1 20 7.2 L20 12.4 A7.6 7.6 0 0 0 12.52 21.32 Z" fill="#9db4d6"/><rect x="28.5" y="28.5" width="13" height="6" rx="3" transform="rotate(45 28.5 28.5)" fill="#fff"/><rect x="16.3" y="18.6" width="7.4" height="2.8" rx="1.4" fill="#fff"/><rect x="18.6" y="16.3" width="2.8" height="7.4" rx="1.4" fill="#fff"/></g></svg></span><span class="nm">임장더하기</span></a>
     <div class="bar-links">
       <a class="hidem" href="#features">시세플러스</a>
-      <a class="hidem" href="#imjang">임장플러스</a>
+      <a class="hidem" href="#imjang">임장더하기</a>
       <a class="hidem" href="#data">데이터</a>
       <a class="hidem" href="#about">소개</a>
       <a class="go" href="login.html">시작하기</a>
@@ -281,7 +281,7 @@
 <header id="top" class="hero"><div class="wrap">
   <div class="hero-grid">
     <div>
-      <span class="badge">온라인 임장 + 현장 임장 = 임장플러스<sup style="color:var(--brand);font-weight:900;font-size:.72em">+</sup></span>
+      <span class="badge">온라인 임장 + 현장 임장 = 임장더하기</span>
       <h1>좋은 집을 알아보는 <span class="hl">가장 확실한 방법</span></h1>
       <p class="lead">집에서 온라인 임장을 하고, 마음에 든 단지는 현장에서 기록하세요.</p>
 
@@ -354,7 +354,7 @@
   </div>
 </div></section>
 
-<!-- 임장플러스 -->
+<!-- 임장더하기 -->
 <section id="imjang" class="alt"><div class="wrap"><div class="imj-grid">
   <div>
     <span class="newtag">NEW</span>
@@ -369,7 +369,7 @@
     </ul>
     <a class="btn btn-p" href="https://joseph-doran.github.io/imjangplus/" target="_blank" rel="noopener">현장 임장 앱 열기 →</a>
   </div>
-  <a class="phone" href="https://joseph-doran.github.io/imjangplus/" target="_blank" rel="noopener" style="text-decoration:none"><span class="big">📸</span><div><b>임장플러스 모바일</b><br>현장 임장 기록 앱<br><span style="color:var(--brand);font-weight:700">지금 사용하기 →</span></div></a>
+  <a class="phone" href="https://joseph-doran.github.io/imjangplus/" target="_blank" rel="noopener" style="text-decoration:none"><span class="big">📸</span><div><b>임장더하기 모바일</b><br>현장 임장 기록 앱<br><span style="color:var(--brand);font-weight:700">지금 사용하기 →</span></div></a>
 </div></div></section>
 
 <!-- DATA -->
@@ -412,7 +412,7 @@
     <div class="p"><div class="num">01</div><div class="ico">✉️</div><h3>회원가입</h3><p>이메일로 간단히 가입하고 로그인합니다. 설치가 필요 없습니다.</p></div>
     <div class="p"><div class="num">02</div><div class="ico">🗺️</div><h3>지도·검색</h3><p>카카오 지도와 검색으로 관심 단지를 찾습니다.</p></div>
     <div class="p"><div class="num">03</div><div class="ico">📊</div><h3>데이터 확인</h3><p>국토부 10년 실거래·회복률·신고가를 한눈에 봅니다.</p></div>
-    <div class="p"><div class="num">04</div><div class="ico">📸</div><h3>현장 임장</h3><p>임장플러스로 사진·별점·메모를 현장에서 기록합니다.</p></div>
+    <div class="p"><div class="num">04</div><div class="ico">📸</div><h3>현장 임장</h3><p>임장더하기로 사진·별점·메모를 현장에서 기록합니다.</p></div>
   </div>
 </div></section>
 
@@ -424,7 +424,7 @@
     <div>
       <h3>김팀장</h3><div class="role">부동산 시장 거시분석 · 데이터 트래커</div>
       <p>서울·경기·인천 부동산을 '분위기'가 아니라 '데이터'로 읽습니다. 매주 발행하는 [김팀장] 주간 리포트가 바로 시세플러스의 실거래 지표에서 나옵니다.</p>
-      <p>임장플러스는 그 리포트를 쓰기 위해 직접 만들고 매주 갱신하는 도구이자, 같은 질문을 가진 분들을 위한 공개 창입니다.</p>
+      <p>임장더하기는 그 리포트를 쓰기 위해 직접 만들고 매주 갱신하는 도구이자, 같은 질문을 가진 분들을 위한 공개 창입니다.</p>
     </div>
   </div>
 </div></section>
@@ -453,17 +453,17 @@
 <footer>
   <div class="foot">
     <div>
-      <div class="fbrand"><span class="fm"><svg viewBox="0 0 48 48" width="22" height="22" aria-hidden="true"><g transform="translate(24 24) scale(.92) translate(-22.45 -24.57)"><path d="M20 7.2 A12.8 12.8 0 0 1 26.4 31.08 L23.8 26.58 A7.6 7.6 0 0 0 20 12.4 Z" fill="#fff"/><path d="M26.4 31.08 A12.8 12.8 0 0 1 7.39 22.22 L12.52 21.32 A7.6 7.6 0 0 0 23.8 26.58 Z" fill="#cdd9ea"/><path d="M7.39 22.22 A12.8 12.8 0 0 1 20 7.2 L20 12.4 A7.6 7.6 0 0 0 12.52 21.32 Z" fill="#9db4d6"/><rect x="28.5" y="28.5" width="13" height="6" rx="3" transform="rotate(45 28.5 28.5)" fill="#fff"/><rect x="16.3" y="18.6" width="7.4" height="2.8" rx="1.4" fill="#fff"/><rect x="18.6" y="16.3" width="2.8" height="7.4" rx="1.4" fill="#fff"/></g></svg></span>임장플러스<sup style="font-size:.56em;color:#9DB4D6;font-weight:900;vertical-align:super;margin-left:.5px">+</sup></div>
+      <div class="fbrand"><span class="fm"><svg viewBox="0 0 48 48" width="22" height="22" aria-hidden="true"><g transform="translate(24 24) scale(.92) translate(-22.45 -24.57)"><path d="M20 7.2 A12.8 12.8 0 0 1 26.4 31.08 L23.8 26.58 A7.6 7.6 0 0 0 20 12.4 Z" fill="#fff"/><path d="M26.4 31.08 A12.8 12.8 0 0 1 7.39 22.22 L12.52 21.32 A7.6 7.6 0 0 0 23.8 26.58 Z" fill="#cdd9ea"/><path d="M7.39 22.22 A12.8 12.8 0 0 1 20 7.2 L20 12.4 A7.6 7.6 0 0 0 12.52 21.32 Z" fill="#9db4d6"/><rect x="28.5" y="28.5" width="13" height="6" rx="3" transform="rotate(45 28.5 28.5)" fill="#fff"/><rect x="16.3" y="18.6" width="7.4" height="2.8" rx="1.4" fill="#fff"/><rect x="18.6" y="16.3" width="2.8" height="7.4" rx="1.4" fill="#fff"/></g></svg></span>임장더하기</div>
       <div class="ftag">온라인으로 둘러보고, 현장에서 확인하다 — 임장을 잇는 +</div>
     </div>
     <div class="links">
       <a href="login.html">📊 시세플러스</a>
-      <a href="https://joseph-doran.github.io/imjangplus/" target="_blank" rel="noopener">📸 임장플러스</a>
+      <a href="https://joseph-doran.github.io/imjangplus/" target="_blank" rel="noopener">📸 임장더하기</a>
       <a href="#" data-fill="report">📰 [김팀장] 주간 리포트</a>
       <a href="#" data-fill="blog">✍️ 블로그</a>
     </div>
   </div>
-  <div class="cp">© 2026 임장플러스 · 국토부 공개 실거래 기반</div>
+  <div class="cp">© 2026 임장더하기 · 국토부 공개 실거래 기반</div>
 </footer>
 
 <a class="fab" href="login.html">✦ <span class="t">임장 시작하기</span></a>
@@ -481,7 +481,7 @@
         var map=new kakao.maps.Map(el, { center:new kakao.maps.LatLng(37.52,127.0), level:9 });
         map.setZoomable(true); // 홈 화면 지도 확대/축소 허용
         map.addControl(new kakao.maps.ZoomControl(), kakao.maps.ControlPosition.RIGHT);
-        // 임장플러스에서 '단지 임장' 기록 시 뜨는 라벨(단지명 + ★별점) — 데모 표시
+        // 임장더하기에서 '단지 임장' 기록 시 뜨는 라벨(단지명 + ★별점) — 데모 표시
         var PINS=[
           { lat:37.5096, lng:127.1010, name:"헬리오시티",        avg:4.6, sel:true },
           { lat:37.5045, lng:127.0098, name:"반포자이",          avg:4.7 },

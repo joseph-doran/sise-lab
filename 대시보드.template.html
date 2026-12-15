@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>시세플러스 · 온라인 임장</title>
-<meta name="description" content="시세플러스 — 국토부 실거래 기반 서울·경기·인천 온라인 임장 (임장플러스 서비스)" />
+<title>시세더하기 · 온라인 임장</title>
+<meta name="description" content="시세더하기 — 국토부 실거래 기반 서울·경기·인천 온라인 임장 (임장더하기 서비스)" />
 <link rel="icon" type="image/svg+xml" href="favicon.svg" />
 <link rel="preconnect" href="https://cdnjs.cloudflare.com" />
 <link rel="preconnect" href="https://cdn.jsdelivr.net" />
@@ -457,7 +457,7 @@
   .swrep-prev ul,.swrep-prev ol{margin:4px 0;padding-left:20px}
   .swempty{padding:22px 14px;text-align:center;color:var(--mut);font-size:12.5px;line-height:1.7}
   @media(max-width:640px){ .topdeals{width:min(200px,46vw); top:104px; right:8px} .topdeals .td-list{max-height:40vh} }
-  /* 단지 알약 핀 (임장플러스와 동일 규칙: 카카오 장소검색으로 정확 위치 보정) */
+  /* 단지 알약 핀 (임장더하기와 동일 규칙: 카카오 장소검색으로 정확 위치 보정) */
   .imj-cx{display:inline-block; white-space:nowrap; font-size:11.5px; font-weight:800; line-height:1; color:#fff; background:#3E5676; border:1.5px solid #fff; padding:4px 8px; border-radius:999px; box-shadow:0 2px 7px rgba(24,33,46,.34); cursor:pointer; letter-spacing:-.02em; transition:transform .08s}
   .imj-cx:hover{transform:scale(1.06); z-index:5}
   .imj-cx.pre{background:#8F7B5B; box-shadow:0 2px 7px rgba(97,83,61,.4)}
@@ -546,6 +546,8 @@
   .cxtrade tr:last-child td{border-bottom:0}
   .cxbtn{display:block; width:100%; text-align:center; border:0; background:linear-gradient(135deg,#3E5676,#5A7BA8); color:#fff; font-size:14px; font-weight:800; padding:12px; border-radius:12px; cursor:pointer; letter-spacing:-.01em}
   .cxbtn.alt{margin-top:8px; background:var(--panel); color:var(--brand); border:1.5px solid var(--brand); text-decoration:none; box-sizing:border-box}
+  .cxbtn.naver{color:#03c75a; border-color:#03c75a; display:flex; align-items:center; justify-content:center; gap:7px}
+  .cxbtn.naver .nmark{display:inline-flex; align-items:center; justify-content:center; width:18px; height:18px; border-radius:4px; background:#03c75a; color:#fff; font-size:12px; font-weight:900; line-height:1}
   .cxnote{font-size:11px; color:var(--mut); margin-top:10px; line-height:1.5}
   @media(max-width:640px){ .cxpanel{top:auto; right:8px; left:8px; bottom:8px; width:auto; max-height:56%} }
   /* 단지 비교 in-box (왼쪽) */
@@ -625,7 +627,7 @@
 <body>
   <nav class="bar">
     <div class="bar-in">
-      <span class="brand"><span class="mark"><svg viewBox="0 0 48 48" width="24" height="24" aria-hidden="true"><g transform="translate(24 24) scale(.92) translate(-22.45 -24.57)"><path d="M20 7.2 A12.8 12.8 0 0 1 26.4 31.08 L23.8 26.58 A7.6 7.6 0 0 0 20 12.4 Z" fill="#fff"/><path d="M26.4 31.08 A12.8 12.8 0 0 1 7.39 22.22 L12.52 21.32 A7.6 7.6 0 0 0 23.8 26.58 Z" fill="#cdd9ea"/><path d="M7.39 22.22 A12.8 12.8 0 0 1 20 7.2 L20 12.4 A7.6 7.6 0 0 0 12.52 21.32 Z" fill="#9db4d6"/><rect x="28.5" y="28.5" width="13" height="6" rx="3" transform="rotate(45 28.5 28.5)" fill="#fff"/><rect x="16.3" y="18.6" width="7.4" height="2.8" rx="1.4" fill="#fff"/><rect x="18.6" y="16.3" width="2.8" height="7.4" rx="1.4" fill="#fff"/></g></svg></span><span class="nm">시세플러스<sup style="font-size:.56em;color:var(--brand);font-weight:900;vertical-align:super;margin-left:.5px">+</sup></span></span>
+      <span class="brand"><span class="mark"><svg viewBox="0 0 48 48" width="24" height="24" aria-hidden="true"><g transform="translate(24 24) scale(.92) translate(-22.45 -24.57)"><path d="M20 7.2 A12.8 12.8 0 0 1 26.4 31.08 L23.8 26.58 A7.6 7.6 0 0 0 20 12.4 Z" fill="#fff"/><path d="M26.4 31.08 A12.8 12.8 0 0 1 7.39 22.22 L12.52 21.32 A7.6 7.6 0 0 0 23.8 26.58 Z" fill="#cdd9ea"/><path d="M7.39 22.22 A12.8 12.8 0 0 1 20 7.2 L20 12.4 A7.6 7.6 0 0 0 12.52 21.32 Z" fill="#9db4d6"/><rect x="28.5" y="28.5" width="13" height="6" rx="3" transform="rotate(45 28.5 28.5)" fill="#fff"/><rect x="16.3" y="18.6" width="7.4" height="2.8" rx="1.4" fill="#fff"/><rect x="18.6" y="16.3" width="2.8" height="7.4" rx="1.4" fill="#fff"/></g></svg></span><span class="nm">시세더하기</span></span>
       <span class="spacer"></span>
       <button class="helpbtn" onclick="glossShow()" aria-label="용어사전" title="용어사전">📖</button>
       <button class="helpbtn" onclick="obShow()" aria-label="사용법" title="사용법">❓</button>
@@ -638,7 +640,7 @@
   <div class="ovl" id="onboard" hidden>
     <div class="ovlcard">
       <button class="ovlx" onclick="obClose()" aria-label="닫기">×</button>
-      <div class="ovlh">시세플러스 시작하기</div>
+      <div class="ovlh">시세더하기 시작하기</div>
       <div class="ovlsub">부동산이 처음이어도 괜찮아요. 3가지만 기억하세요.</div>
       <div id="obBody">
         <div class="obstep on"><div class="obicon">🗺️</div><div class="obtitle">지도로 시세를 한눈에</div><div class="obtext">핀 색이 진할수록 비싼 단지예요(<b>전용 84㎡ 실거래</b> 기준이라 평형이 섞여 왜곡되지 않아요). 단지를 누르면 국토부 <b>실거래</b> 추이와 가격이 바로 보입니다. (호가 아님!)</div></div>
@@ -747,7 +749,7 @@
       </div>
       <div id="swfResult" class="swfresult"></div>
       <div id="swfMapWrap" class="swfmapwrap" style="display:none"><div id="swfMap" class="swfmap"></div></div>
-      <p class="swfnote">국토부 실거래 중위가 기반 · 급지·대장은 공개 데이터로 산출한 참고치 · <b>지리적 인접이 아닌 가격 근접도</b>입니다. 지도 핀은 <b>동 중심 좌표</b>(정확한 건물 위치 아님)이며, 현장 거리·입지는 임장플러스에서 확인하세요.</p>
+      <p class="swfnote">국토부 실거래 중위가 기반 · 급지·대장은 공개 데이터로 산출한 참고치 · <b>지리적 인접이 아닌 가격 근접도</b>입니다. 지도 핀은 <b>동 중심 좌표</b>(정확한 건물 위치 아님)이며, 현장 거리·입지는 임장더하기에서 확인하세요.</p>
     </section>
 
     <!-- 정책 브리핑 -->
@@ -780,9 +782,9 @@
   </div>
 
   <footer>
-    <div class="fbrand"><span class="fm"><svg viewBox="0 0 48 48" width="21" height="21" aria-hidden="true"><g transform="translate(24 24) scale(.92) translate(-22.45 -24.57)"><path d="M20 7.2 A12.8 12.8 0 0 1 26.4 31.08 L23.8 26.58 A7.6 7.6 0 0 0 20 12.4 Z" fill="#fff"/><path d="M26.4 31.08 A12.8 12.8 0 0 1 7.39 22.22 L12.52 21.32 A7.6 7.6 0 0 0 23.8 26.58 Z" fill="#cdd9ea"/><path d="M7.39 22.22 A12.8 12.8 0 0 1 20 7.2 L20 12.4 A7.6 7.6 0 0 0 12.52 21.32 Z" fill="#9db4d6"/><rect x="28.5" y="28.5" width="13" height="6" rx="3" transform="rotate(45 28.5 28.5)" fill="#fff"/><rect x="16.3" y="18.6" width="7.4" height="2.8" rx="1.4" fill="#fff"/><rect x="18.6" y="16.3" width="2.8" height="7.4" rx="1.4" fill="#fff"/></g></svg></span>시세플러스<sup style="font-size:.56em;color:#9DB4D6;font-weight:900;vertical-align:super;margin-left:.5px">+</sup></div>
+    <div class="fbrand"><span class="fm"><svg viewBox="0 0 48 48" width="21" height="21" aria-hidden="true"><g transform="translate(24 24) scale(.92) translate(-22.45 -24.57)"><path d="M20 7.2 A12.8 12.8 0 0 1 26.4 31.08 L23.8 26.58 A7.6 7.6 0 0 0 20 12.4 Z" fill="#fff"/><path d="M26.4 31.08 A12.8 12.8 0 0 1 7.39 22.22 L12.52 21.32 A7.6 7.6 0 0 0 23.8 26.58 Z" fill="#cdd9ea"/><path d="M7.39 22.22 A12.8 12.8 0 0 1 20 7.2 L20 12.4 A7.6 7.6 0 0 0 12.52 21.32 Z" fill="#9db4d6"/><rect x="28.5" y="28.5" width="13" height="6" rx="3" transform="rotate(45 28.5 28.5)" fill="#fff"/><rect x="16.3" y="18.6" width="7.4" height="2.8" rx="1.4" fill="#fff"/><rect x="18.6" y="16.3" width="2.8" height="7.4" rx="1.4" fill="#fff"/></g></svg></span>시세더하기</div>
     <div class="fline">국토교통부 실거래가 기반(계약해제 건 제외) · 참고용 · 투자 판단의 책임은 이용자 본인에게 있습니다</div>
-    <div class="fcp">© 2026 임장플러스</div>
+    <div class="fcp">© 2026 임장더하기</div>
   </footer>
 
 <script id="svc-data" type="application/json">__SVC_DATA__</script>
@@ -804,7 +806,7 @@
   try{ var t=localStorage.getItem("aptland-theme"); if(t) document.documentElement.setAttribute("data-theme", t); }catch(e){}
 
   // ===== 로그인 게이트 =====
-  // 임장플러스 등에서 들어온 단지 딥링크(?cx=구|동|단지명) 보관 — 로그인 리다이렉트 뒤에도 유지
+  // 임장더하기 등에서 들어온 단지 딥링크(?cx=구|동|단지명) 보관 — 로그인 리다이렉트 뒤에도 유지
   try{ var _cx=new URLSearchParams(location.search).get("cx"); if(_cx) localStorage.setItem("sise-pending-cx",_cx); }catch(e){}
   var session=null; try{ session=JSON.parse(localStorage.getItem("sise-session")||sessionStorage.getItem("sise-session")||"null"); }catch(e){}
   if(!session || !session.email){ window.location.replace("login.html"); }
@@ -1710,7 +1712,7 @@
     };
     document.head.appendChild(s);
   }
-  // ===== 단지 데이터(국토부, 임장플러스와 동일 소스) 지연 로드 + 지오코딩 =====
+  // ===== 단지 데이터(국토부, 임장더하기와 동일 소스) 지연 로드 + 지오코딩 =====
   var CXLIST=null, CXLOADING=false;
   function nrm(s){ return String(s||"").replace(/\s/g,"").toLowerCase(); }
   function cnorm(s){ return nrm(s).replace(/\(.*?\)/g,"").replace(/아파트/g,""); }
@@ -2223,7 +2225,7 @@
   var cmpChart=null;
   function curEok(s){ if(!s) return null; for(var j=s.length-1;j>=2;j--){ if(s[j]>0) return s[j]/100; } return null; }
   function bandOf(t, area){ if(!t) return null; for(var i=0;i<t.length;i++){ if(Math.round(t[i][0])===area) return t[i]; } return repSeries(t); }
-  // 내 현장 임장 기록(임장플러스에서 저장 → 서버) 조회
+  // 내 현장 임장 기록(임장더하기에서 저장 → 서버) 조회
   function avgRate(r){ var v=[]; for(var k in (r||{})){ if(r[k]>0) v.push(r[k]); } return v.length? (v.reduce(function(a,b){return a+b;},0)/v.length):0; }
   function renderVisits(c){
     var box=document.getElementById("cxVisits"); if(!box) return; box.innerHTML="";
@@ -2325,7 +2327,8 @@
         '<div class="cxvisits" id="cxVisits"></div>'+
         '<div class="cxtwins" id="cxTwins"></div>'+
         '<button class="cxbtn" onclick="cxToReport('+"'"+esc(c.n).replace(/'/g,"\\'")+"','"+esc(c.key).replace(/'/g,"\\'")+"'"+')">단지 리포트 자세히 보기 →</button>'+
-        '<div class="cxnote">⭐ <b>관심 담기</b>를 누르면 <b>임장플러스 \'임장 계획\'</b>에도 담겨요 — 현장 갈 때 임장플러스를 열어 바로 임장하면 됩니다. <a href="https://joseph-doran.github.io/imjangplus/#/c/'+encodeURIComponent(c.key)+'" target="_blank" rel="noopener" style="color:var(--brand);font-weight:700;white-space:nowrap">임장플러스에서 열기 →</a><br>※ 세대수·준공·주차·시세는 국토부 공공데이터 기준.</div>'+
+        '<a class="cxbtn alt naver" href="https://m.land.naver.com/search/result/'+encodeURIComponent(((c.u||"")+" "+(c.dn||c.n||"")).trim())+'" target="_blank" rel="noopener"><span class="nmark">N</span>네이버 부동산에서 보기 →</a>'+
+        '<div class="cxnote">⭐ <b>관심 담기</b>를 누르면 <b>임장더하기 \'임장 계획\'</b>에도 담겨요 — 현장 갈 때 임장더하기를 열어 바로 임장하면 됩니다. <a href="https://joseph-doran.github.io/imjangplus/#/c/'+encodeURIComponent(c.key)+'" target="_blank" rel="noopener" style="color:var(--brand);font-weight:700;white-space:nowrap">임장더하기에서 열기 →</a><br>※ 세대수·준공·주차·시세는 국토부 공공데이터 기준.</div>'+
       '</div>';
     p.classList.add("on");
     renderVisits(c);
