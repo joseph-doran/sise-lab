@@ -551,6 +551,46 @@
   .cxph .cxnaver .nmark{display:inline-flex; align-items:center; justify-content:center; width:16px; height:16px; border-radius:4px; background:#03c75a; color:#fff; font-size:11px; font-weight:900; line-height:1}
   .cxnote{font-size:11px; color:var(--mut); margin-top:10px; line-height:1.5}
   @media(max-width:640px){ .cxpanel{top:auto; right:8px; left:8px; bottom:8px; width:auto; max-height:56%} }
+  /* 📈 추적 탭 */
+  .trk-shead{font-size:12.5px; font-weight:800; color:var(--mut); letter-spacing:.01em; margin:4px 2px 9px}
+  .trk-start{padding:13px 15px; border-radius:14px; background:linear-gradient(135deg,#eef2f8,#e4ecf6); color:var(--brand); font-size:12.5px; font-weight:700; border:1px solid var(--line); margin-bottom:16px; line-height:1.6}
+  .dark .trk-start{background:linear-gradient(135deg,#1f2a3a,#1a2432); color:#cdd9ea}
+  .trk-quiet{padding:13px 15px; border-radius:14px; background:var(--bg2); color:var(--sub); font-size:12.5px; font-weight:600; text-align:center; margin-bottom:16px; line-height:1.55}
+  .trk-feed{display:grid; gap:9px; margin:0 0 20px}
+  .trk-fcard{display:flex; align-items:flex-start; gap:11px; padding:12px 14px; border-radius:14px; border:1px solid var(--line); background:var(--panel); box-shadow:var(--card-shadow); cursor:pointer; transition:transform .12s}
+  .trk-fcard:hover{transform:translateY(-1px)}
+  .trk-fic{font-size:18px; line-height:1.15; flex:none; margin-top:1px}
+  .trk-ftx{flex:1; min-width:0}
+  .trk-ftx .t{font-size:13.5px; font-weight:800; color:var(--ink); letter-spacing:-.01em}
+  .trk-ftx .d{font-size:12px; color:var(--sub); margin-top:3px; line-height:1.5}
+  .trk-list{display:grid; gap:9px}
+  .trk-row{display:flex; flex-direction:column; gap:10px; padding:12px 14px; border-radius:15px; border:1px solid var(--line); background:var(--panel); cursor:pointer; box-shadow:var(--card-shadow); transition:transform .12s}
+  .trk-row:hover{transform:translateY(-1px)}
+  .trk-top{display:flex; align-items:center; gap:12px}
+  .trk-l{flex:1; min-width:0}
+  .trk-nm{font-size:14.5px; font-weight:800; color:var(--ink); letter-spacing:-.02em; display:flex; align-items:center; gap:6px; flex-wrap:wrap}
+  .trk-loc{font-size:11.5px; color:var(--mut); margin-top:3px}
+  .trk-chip{font-size:10.5px; font-weight:800; padding:2px 7px; border-radius:999px; letter-spacing:-.01em; white-space:nowrap}
+  .trk-chip.up{background:rgba(62,86,118,.13); color:var(--brand)}
+  .trk-chip.dn{background:rgba(156,107,79,.15); color:#9c6b4f}
+  .trk-chip.flat{background:var(--bg2); color:var(--sub)}
+  .trk-chip.hi{background:#ffe6a7; color:#8a5a00}
+  .dark .trk-chip.hi{background:#5a4a1e; color:#ffd45e}
+  .trk-chip.new{background:#dcf2e4; color:#1a7f46}
+  .dark .trk-chip.new{background:#1e3a2a; color:#7fe0a8}
+  .trk-r{flex:none; text-align:right; min-width:66px}
+  .trk-cur{font-size:15px; font-weight:800; color:var(--ink); letter-spacing:-.02em}
+  .trk-recov{font-size:10.5px; color:var(--sub); margin-top:2px; font-weight:600; line-height:1.3}
+  .trk-base{margin-top:1px}
+  .trk-base.up{color:var(--brand)} .trk-base.dn{color:#9c6b4f}
+  .trk-sparkrow{display:flex; align-items:center; gap:10px; padding-top:9px; border-top:1px dashed var(--line)}
+  svg.trk-spark{flex:1; width:100%; height:38px; display:block}
+  .trk-ld{font-size:10.5px; color:var(--mut); font-weight:600; white-space:nowrap; flex:none}
+  .trk-tgt{flex:none; font-size:10px; font-weight:800; padding:4px 9px; border-radius:999px; border:1px solid var(--line); background:var(--bg2); color:var(--sub); cursor:pointer; white-space:nowrap; letter-spacing:-.01em}
+  .trk-tgt.off{color:var(--mut)}
+  .trk-tgt:hover{border-color:var(--brand); color:var(--brand)}
+  .trk-tgt.hit{background:#dcf2e4; color:#1a7f46; border-color:#bfe8cc}
+  .dark .trk-tgt.hit{background:#1e3a2a; color:#7fe0a8; border-color:#2b5a3f}
   /* 단지 비교 in-box (왼쪽) */
   .cxcompare{position:absolute; top:12px; left:12px; bottom:12px; z-index:15; width:min(340px,86vw); background:var(--panel); border:1px solid var(--line); border-radius:16px; box-shadow:0 14px 40px rgba(0,0,0,.24); overflow:auto; transform:translateX(calc(-100% - 20px)); transition:transform .22s cubic-bezier(.2,.8,.2,1); opacity:0; pointer-events:none}
   .cxcompare.on{transform:none; opacity:1; pointer-events:auto}
@@ -762,6 +802,14 @@
       <p class="polnote" id="polNote"></p>
     </section>
 
+    <!-- 📈 추적 -->
+    <section class="panel" data-tab="track">
+      <h2 class="phead">📈 추적</h2>
+      <p class="psub">관심 단지의 <b>국토부 실거래 변화</b>를 자동으로 추적합니다. 들어올 때마다 <b>지난 방문 이후 무슨 일이 있었는지</b>(새 실거래·신고가)를 먼저 보여드려요. 매일 갱신 · 호가 아닌 체결가.</p>
+      <div id="trkFeed"></div>
+      <div id="trkList" class="trk-list"></div>
+    </section>
+
     <!-- 관심 단지 -->
     <section class="panel" data-tab="fav">
       <h2 class="phead">⭐ 관심 단지</h2>
@@ -851,7 +899,7 @@
 
   // ===== 탭 =====
   var TABS=[
-    {k:"home",label:"🗺️ 지도"},{k:"report",label:"🔎 단지 리포트"},{k:"switch",label:"💰 예산·갈아타기"},
+    {k:"home",label:"🗺️ 지도"},{k:"track",label:"📈 추적"},{k:"report",label:"🔎 단지 리포트"},{k:"switch",label:"💰 예산·갈아타기"},
     {k:"highs",label:"🔥 이달의 신고가"},{k:"ladder",label:"🧗 급지 사다리"},
     {k:"policy",label:"📜 정책"},
     {k:"fav",label:"⭐ 관심 단지"},{k:"admin",label:"🛠️ 데이터 관리",admin:true}
@@ -861,6 +909,7 @@
   function showTab(k){
     document.querySelectorAll(".panel").forEach(function(p){ p.classList.toggle("on", p.dataset.tab===k); });
     tabsEl.querySelectorAll("button").forEach(function(b){ b.classList.toggle("on", b.dataset.k===k); });
+    if(k==="track") renderTrack();
     if(k==="switch") swRender();
     if(k==="highs") renderHighs();
     if(k==="policy") renderPolicy();
@@ -1491,7 +1540,7 @@
 
   // ===== 관심 단지 =====
   var FAVK="sise-fav::"+((session&&session.email)||"anon"); // 계정별 분리 저장
-  function loadFav(){ try{ var v=localStorage.getItem(FAVK); if(v==null) v=localStorage.getItem("sise-fav"); return JSON.parse(v||"{}"); }catch(e){ return {}; } }
+  function loadFav(){ try{ var fk="sise-fav::"+((session&&session.email)||"anon"); var v=localStorage.getItem(fk); if(v==null) v=localStorage.getItem("sise-fav"); return JSON.parse(v||"{}"); }catch(e){ return {}; } }
   function saveFav(){ saveFavLocal(); }
   function saveFavLocal(){ try{ localStorage.setItem(FAVK, JSON.stringify(CUR.fav)); }catch(e){} }
   // 지도 in-box ★ 토글
@@ -1586,6 +1635,107 @@
     }).join("");
   }
   function fromFav(key){ document.getElementById("q2").value=CUR.fav[key]?CUR.fav[key].n:""; showTab("report"); searchReport(); }
+
+  // ===== 📈 추적 (관심단지 국토부 실거래 변화 자동 추적 · 인프라 없이 방문 diff) =====
+  var TRKK="sise-track::"+((session&&session.email)||"anon"); // 방문 스냅샷(기기 로컬): 단지별 최신 실거래일·가격·신고가 여부
+  function loadTrackSnap(){ try{ return JSON.parse(localStorage.getItem(TRKK)||"{}"); }catch(e){ return {}; } }
+  function saveTrackSnap(s){ try{ localStorage.setItem(TRKK, JSON.stringify(s)); }catch(e){} }
+  var TRK_TODAY=(function(){ var d=new Date(); return d.getFullYear()*10000+(d.getMonth()+1)*100+d.getDate(); })();
+  function trkDaysSince(ymd){ if(!ymd) return 0; var s=String(ymd); var d=new Date(+s.slice(0,4), (+s.slice(4,6))-1, +s.slice(6,8)); return Math.max(0, Math.round((Date.now()-d.getTime())/86400000)); }
+  // 목표가(억) — 단지별. 실거래가 이 값 이하로 들어오면 추적 피드에서 🎯 알림.
+  var TRKTGT="sise-trk-target::"+((session&&session.email)||"anon");
+  function loadTrkTargets(){ try{ return JSON.parse(localStorage.getItem(TRKTGT)||"{}"); }catch(e){ return {}; } }
+  function saveTrkTargets(t){ try{ localStorage.setItem(TRKTGT, JSON.stringify(t)); }catch(e){} }
+  function trkSetTarget(key, ev){ if(ev&&ev.stopPropagation) ev.stopPropagation();
+    var t=loadTrkTargets(), cur=t[key], nm=(CXBYKEY[key]?CXBYKEY[key].dn:key);
+    var v=window.prompt("‘"+nm+"’ 목표가(억)를 입력하세요.\n실거래가 이 값 이하로 들어오면 추적 피드에서 알려드려요.\n(비우고 확인하면 알림 해제)", cur!=null?String(cur):"");
+    if(v===null) return; v=String(v).trim();
+    if(v===""){ delete t[key]; } else { var n=parseFloat(v.replace(/[^0-9.]/g,"")); if(isNaN(n)||n<=0) return; t[key]=n; }
+    saveTrkTargets(t); renderTrack();
+  }
+  function trkMiniSpark(s){
+    if(!s) return "";
+    var vals=[]; for(var i=2;i<s.length;i++){ if(s[i]>0) vals.push(s[i]/100); }
+    if(vals.length<2) return "";
+    var mn=Math.min.apply(null,vals), mx=Math.max.apply(null,vals), W=120,H=34,pad=3,rng=(mx-mn)||1;
+    var pts=vals.map(function(v,i){ var x=pad+i*(W-2*pad)/(vals.length-1); var y=H-pad-(v-mn)/rng*(H-2*pad); return x.toFixed(1)+","+y.toFixed(1); });
+    var up=vals[vals.length-1]>=vals[0], col=up?"#3E5676":"#9c6b4f", lxy=pts[pts.length-1].split(",");
+    return '<svg class="trk-spark" viewBox="0 0 '+W+' '+H+'" preserveAspectRatio="none"><polyline fill="none" stroke="'+col+'" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" points="'+pts.join(" ")+'"/><circle cx="'+lxy[0]+'" cy="'+lxy[1]+'" r="2.6" fill="'+col+'"/></svg>';
+  }
+  function trkMetric(c){
+    var s=repSeries(c.t), cur=s?curEok(s):null, mx=0,mxy=0,vals=[];
+    if(s){ for(var j=2;j<s.length;j++){ if(s[j]>0){ var v=s[j]/100; vals.push(v); if(v>mx){ mx=v; mxy=s[1]+(j-2); } } } }
+    var isHigh=(cur!=null&&mx>0&&cur>=mx-0.005);
+    var trend="flat",pct=0;
+    if(vals.length>=2){ var a=vals[vals.length-1], b=vals[Math.max(0,vals.length-3)]; pct=b?((a-b)/b*100):0; trend=pct>=2?"up":(pct<=-2?"down":"flat"); }
+    var recov=(mx&&cur!=null)?Math.round(cur/mx*100):null;
+    var lk=c.gi+"|"+c.u+"|"+c.n, ld=(LATEST&&LATEST[lk])?LATEST[lk]:null;
+    return { s:s, cur:cur, mx:mx, isHigh:isHigh, trend:trend, recov:recov, area:(s?Math.round(s[0]):0), ldMan:ld?ld[0]:null, ldDate:ld?ld[1]:null };
+  }
+  function renderTrack(){
+    var feedEl=document.getElementById("trkFeed"), listEl=document.getElementById("trkList");
+    if(!listEl) return;
+    var keys=Object.keys(CUR.fav);
+    if(!keys.length){ feedEl.innerHTML=""; listEl.innerHTML='<div class="empty">추적할 단지가 없어요. 🗺️ 지도나 🔎 단지 리포트에서 <b>⭐ 관심 담기</b>를 하면, 담은 단지의 시세 변화를 여기서 자동으로 추적해 드려요.</div>'; return; }
+    if(!CXLIST){ feedEl.innerHTML=""; listEl.innerHTML='<div class="empty">시세 데이터를 불러오는 중…</div>'; loadCX(function(){ renderTrack(); }); return; }
+    if(LATEST==null){ feedEl.innerHTML=""; listEl.innerHTML='<div class="empty">시세 데이터를 불러오는 중…</div>'; loadLatest(function(){ renderTrack(); }); return; }
+    var snap=loadTrackSnap(), targets=loadTrkTargets(), firstTime=!Object.keys(snap).length, newSnap={}, items=[], events=[];
+    keys.forEach(function(k){
+      var c=CXBYKEY[k], f=CUR.fav[k];
+      if(!c){ items.push({ k:k, f:f, c:null }); return; } // 데이터에 없는 항목(임장계획 등) → 최소 표시, 추적 제외
+      var m=trkMetric(c); var prev=snap[k];
+      var base=(prev&&prev.base&&prev.base.cur)?prev.base:(m.cur!=null?{cur:m.cur,at:TRK_TODAY}:null); // 추적 시작가(1회 고정)
+      items.push({ k:k, f:f, c:c, m:m, base:base });
+      if(prev){
+        if(m.ldDate && prev.d && m.ldDate>prev.d){
+          var dir=""; if(m.ldMan!=null&&prev.p!=null){ dir=m.ldMan>prev.p?" ▲":(m.ldMan<prev.p?" ▼":""); }
+          var tgt=targets[k], hitTgt=(tgt!=null && m.ldMan!=null && (m.ldMan/10000)<=tgt);
+          events.push({ date:m.ldDate, ic:hitTgt?"🎯":"🆕", t:esc(c.dn)+(hitTgt?" 목표가 도달!":" 새 실거래"), d:"계약 "+fmtD(m.ldDate)+" · "+fmtEok(m.ldMan)+dir+(hitTgt?" · 목표 "+tgt+"억 이하 👈":"")+(m.area?" · 전용 "+m.area+"㎡":""), k:k, hit:hitTgt });
+        }
+        if(m.isHigh && !prev.high){
+          events.push({ date:(m.ldDate||99999999), ic:"🔥", t:esc(c.dn)+" 신고가 경신", d:"현재 중위 "+(m.cur!=null?won(m.cur):"-")+" · 역대 최고 실거래", k:k });
+        }
+      }
+      newSnap[k]={ d:m.ldDate, p:m.ldMan, cur:m.cur, high:m.isHigh, base:base };
+    });
+    var changedKeys={}; events.forEach(function(e){ changedKeys[e.k]=1; });
+    items.sort(function(a,b){ return (changedKeys[b.k]?1:0)-(changedKeys[a.k]?1:0); }); // 변화 있는 단지 위로
+    var feedHtml="";
+    if(firstTime){ feedHtml='<div class="trk-start">📌 <b>'+keys.length+'개 단지</b> 추적을 시작했어요. 다음에 들어오시면 <b>지난 방문 이후 바뀐 것</b>(새 실거래·신고가)을 여기서 먼저 알려드려요.</div>'; }
+    else if(!events.length){ feedHtml='<div class="trk-quiet">지난 방문 이후 관심 단지에 새 실거래 소식은 없었어요.<br>아래에서 시세 흐름을 확인하세요.</div>'; }
+    else { events.sort(function(a,b){ return (b.date||0)-(a.date||0); });
+      feedHtml='<div class="trk-shead">🔔 지난 방문 이후 '+events.length+'건</div><div class="trk-feed">'+events.map(function(e){
+        return '<div class="trk-fcard" onclick="fromFav(\''+e.k.replace(/'/g,"")+'\')"><div class="trk-fic">'+e.ic+'</div><div class="trk-ftx"><div class="t">'+e.t+'</div><div class="d">'+e.d+'</div></div></div>';
+      }).join("")+'</div>'; }
+    feedEl.innerHTML=feedHtml;
+    var listHtml='<div class="trk-shead">관심 단지 '+keys.length+'곳 · 시세 흐름</div>'+items.map(function(it){
+      if(!it.c){ var f=it.f; return '<div class="trk-row" onclick="fromFav(\''+it.k.replace(/'/g,"")+'\')"><div class="trk-l"><div class="trk-nm">'+esc(f&&f.n||it.k)+(f&&f.src==="imjang"?' <span class="trk-chip new">📸 임장</span>':'')+'</div><div class="trk-loc">'+esc((f&&f.r||"")+" "+(f&&f.u||""))+'</div></div><div class="trk-r"><div class="trk-cur">-</div></div></div>'; }
+      var m=it.m, c=it.c;
+      var tchip = m.isHigh? '<span class="trk-chip hi">🔥 신고가</span>' :
+        (m.trend==="up"?'<span class="trk-chip up">▲ 상승</span>':(m.trend==="down"?'<span class="trk-chip dn">▼ 조정</span>':'<span class="trk-chip flat">→ 횡보</span>'));
+      var newChip = changedKeys[it.k]? ' <span class="trk-chip new">🆕 새 실거래</span>':'';
+      var ldTxt = m.ldDate? ('최근 실거래 '+fmtD(m.ldDate)+' · '+fmtEok(m.ldMan)) : '연도별 중위가 추이';
+      var recovTxt = m.isHigh? '전고점 경신' : (m.recov!=null? ('전고점 대비 '+m.recov+'%') : '');
+      // 추적 시작가 대비(내가 추적을 시작한 뒤의 변화)
+      var baseTxt="", days=it.base?trkDaysSince(it.base.at):0;
+      if(it.base&&it.base.cur&&m.cur!=null){ var bd=(m.cur-it.base.cur)/it.base.cur*100;
+        if(Math.abs(bd)>=0.5) baseTxt='<div class="trk-recov trk-base '+(bd>0?"up":"dn")+'">추적 후 '+(bd>0?"▲":"▼")+Math.abs(bd).toFixed(1)+'%</div>';
+        else if(days>=1) baseTxt='<div class="trk-recov">추적 '+days+'일째</div>'; }
+      var locLine = esc(c.g+" "+c.u)+(m.area?' · 전용 '+m.area+'㎡':'');
+      var tgt=targets[it.k], ek=it.k.replace(/'/g,"");
+      var tgtBtn = (tgt!=null)
+        ? '<button class="trk-tgt'+((m.cur!=null&&m.cur<=tgt)?' hit':'')+'" onclick="trkSetTarget(\''+ek+'\',event)">🎯 목표 '+tgt+'억'+((m.cur!=null&&m.cur<=tgt)?' 도달':'')+'</button>'
+        : '<button class="trk-tgt off" onclick="trkSetTarget(\''+ek+'\',event)">🎯 목표가 알림</button>';
+      return '<div class="trk-row" onclick="fromFav(\''+ek+'\')">'+
+        '<div class="trk-top"><div class="trk-l"><div class="trk-nm">'+esc(c.dn)+tchip+newChip+'</div>'+
+        '<div class="trk-loc">'+locLine+'</div></div>'+
+        '<div class="trk-r"><div class="trk-cur">'+(m.cur!=null?won(m.cur):'-')+'</div>'+(recovTxt?'<div class="trk-recov">'+recovTxt+'</div>':'')+baseTxt+'</div></div>'+
+        '<div class="trk-sparkrow">'+(m.s?trkMiniSpark(m.s):'<span class="trk-ld" style="flex:1">'+ldTxt+'</span>')+(m.s?'<span class="trk-ld">'+ldTxt+'</span>':'')+tgtBtn+'</div>'+
+      '</div>';
+    }).join("");
+    listEl.innerHTML=listHtml;
+    saveTrackSnap(newSnap);
+  }
 
   // ===== 이달의 신고가 ===== (highs 데이터는 탭 열 때 지연 로드, 1회만 구성)
   var _highsBuilt=false;
