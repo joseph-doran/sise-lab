@@ -1697,15 +1697,35 @@
     var up=vals[vals.length-1]>=vals[0], col=up?"#3E5676":"#9c6b4f", lxy=pts[pts.length-1].split(",");
     return '<svg class="trk-spark" viewBox="0 0 '+W+' '+H+'" preserveAspectRatio="none"><polyline fill="none" stroke="'+col+'" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" points="'+pts.join(" ")+'"/><circle cx="'+lxy[0]+'" cy="'+lxy[1]+'" r="2.6" fill="'+col+'"/></svg>';
   }
+  // 대표 평형의 '최신 실거래 1건' + '최근 거래 최고가'를 구별 샤드(deals/<gi>.json)에서
+  function trkRepDeal(c){
+    var s=repSeries(c.t); if(!s) return null; var area=Math.round(s[0]);
+    var shard=DEALCACHE[c.gi]; if(!shard) return null;
+    var sub=shard[c.u+"|"+c.n]; if(!sub) return null;
+    var list=sub[area];
+    if(!list){ var bk=null,bd=1e9; Object.keys(sub).forEach(function(kk){ var dd=Math.abs((+kk)-area); if(dd<bd){ bd=dd; bk=kk; } }); if(bk!=null&&bd<=2) list=sub[bk]; } // 반올림 불일치 보정(±2㎡)
+    if(!list||!list.length) return null;
+    var top=list[0], maxP=0; for(var i=0;i<list.length;i++){ if(list[i][0]>top[0]) top=list[i]; if(list[i][1]>maxP) maxP=list[i][1]; } // top=최신(날짜 최대), maxP=최근 거래 최고가
+    return { date:top[0], man:top[1], area:area, maxMan:maxP };
+  }
+  // 역대 신고가(억): c.hi=실제 신고가 경신 거래 기록 [["YYYY-MM",전용,억,상승폭], …]. 해당 평형의 최고 기록.
+  function trkRecordEok(c, area){ var r=0, hi=c.hi||[]; for(var i=0;i<hi.length;i++){ if(Math.abs((hi[i][1]||0)-area)<=2 && hi[i][2]>r) r=hi[i][2]; } return r; }
   function trkMetric(c){
     var s=repSeries(c.t), cur=s?curEok(s):null, mx=0,mxy=0,vals=[];
     if(s){ for(var j=2;j<s.length;j++){ if(s[j]>0){ var v=s[j]/100; vals.push(v); if(v>mx){ mx=v; mxy=s[1]+(j-2); } } } }
-    var isHigh=(cur!=null&&mx>0&&cur>=mx-0.005);
     var trend="flat",pct=0;
     if(vals.length>=2){ var a=vals[vals.length-1], b=vals[Math.max(0,vals.length-3)]; pct=b?((a-b)/b*100):0; trend=pct>=2?"up":(pct<=-2?"down":"flat"); }
-    var recov=(mx&&cur!=null)?Math.round(cur/mx*100):null;
-    var lk=c.gi+"|"+c.u+"|"+c.n, ld=(LATEST&&LATEST[lk])?LATEST[lk]:null;
-    return { s:s, cur:cur, mx:mx, isHigh:isHigh, trend:trend, recov:recov, area:(s?Math.round(s[0]):0), ldMan:ld?ld[0]:null, ldDate:ld?ld[1]:null };
+    var rd=trkRepDeal(c); // 대표 평형 최신 실거래(평형 일관)
+    // 🔥 신고가 = '가장 최근 실거래'가 역대 최고가를 경신한 거래인지 — c.hi(전체 이력 대비 계산된 실제 신고가 경신 기록)에
+    //   그 평형·거래월 기록이 있으면 신고가. (중위가 기준 아님)
+    var isHigh=false, recov;
+    if(rd){
+      var ymd=String(rd.date).slice(0,4)+"-"+String(rd.date).slice(4,6);
+      isHigh=(c.hi||[]).some(function(h){ return Math.abs((h[1]||0)-rd.area)<=2 && h[0]===ymd; });
+      var recEok=Math.max(rd.maxMan/10000, trkRecordEok(c, rd.area)), ldEok=rd.man/10000; // 전고점 대비 = 최신 실거래 / 역대 최고 실거래
+      recov=recEok>0?Math.round(ldEok/recEok*100):null;
+    } else { recov=(mx&&cur!=null)?Math.round(cur/mx*100):null; } // 실거래 확인 불가 시 신고가 미표기
+    return { s:s, cur:cur, mx:mx, isHigh:isHigh, trend:trend, recov:recov, area:(s?Math.round(s[0]):0), ldMan:rd?rd.man:null, ldDate:rd?rd.date:null };
   }
   function renderTrack(){
     var feedEl=document.getElementById("trkFeed"), listEl=document.getElementById("trkList");
@@ -1713,7 +1733,10 @@
     var keys=Object.keys(CUR.fav);
     if(!keys.length){ feedEl.innerHTML=""; listEl.innerHTML='<div class="empty">추적할 단지가 없어요. 🗺️ 지도나 🔎 단지 리포트에서 <b>⭐ 관심 담기</b>를 하면, 담은 단지의 시세 변화를 여기서 자동으로 추적해 드려요.</div>'; return; }
     if(!CXLIST){ feedEl.innerHTML=""; listEl.innerHTML='<div class="empty">시세 데이터를 불러오는 중…</div>'; loadCX(function(){ renderTrack(); }); return; }
-    if(LATEST==null){ feedEl.innerHTML=""; listEl.innerHTML='<div class="empty">시세 데이터를 불러오는 중…</div>'; loadLatest(function(){ renderTrack(); }); return; }
+    // 대표 평형 실거래를 위해 관심단지가 속한 구별 샤드 선로드(캐시) → 평형 일관
+    var gis={}; keys.forEach(function(k){ var c=CXBYKEY[k]; if(c&&c.gi!=null) gis[c.gi]=1; });
+    var pend=Object.keys(gis).filter(function(g){ return !DEALCACHE[g]; });
+    if(pend.length){ feedEl.innerHTML=""; listEl.innerHTML='<div class="empty">실거래 내역 불러오는 중…</div>'; var left=pend.length; pend.forEach(function(g){ loadDeals(+g, function(){ if(--left===0) renderTrack(); }); }); return; }
     var snap=loadTrackSnap(), targets=loadTrkTargets(), homeKey=loadTrkHome();
     if(homeKey && !CUR.fav[homeKey]) homeKey=""; // 기준이 관심에서 빠졌으면 해제
     var firstTime=!Object.keys(snap).length, newSnap={}, items=[], events=[], spreads=[];
@@ -1733,7 +1756,7 @@
           events.push({ date:m.ldDate, ic:hitTgt?"🎯":"🆕", t:esc(c.dn)+(hitTgt?" 목표가 도달!":" 새 실거래"), d:"계약 "+fmtD(m.ldDate)+" · "+fmtEok(m.ldMan)+dir+(hitTgt?" · 목표 "+tgt+"억 이하 👈":"")+(m.area?" · 전용 "+m.area+"㎡":""), k:k, hit:hitTgt });
         }
         if(m.isHigh && !prev.high){
-          events.push({ date:(m.ldDate||99999999), ic:"🔥", t:esc(c.dn)+" 신고가 경신", d:"현재 중위 "+(m.cur!=null?won(m.cur):"-")+" · 역대 최고 실거래", k:k });
+          events.push({ date:(m.ldDate||99999999), ic:"🔥", t:esc(c.dn)+" 신고가 경신", d:(m.ldDate?"계약 "+fmtD(m.ldDate)+" · "+fmtEok(m.ldMan):"")+" · 역대 최고 실거래가 경신"+(m.area?" (전용 "+m.area+"㎡)":""), k:k });
         }
         if(spread!=null && prev.sp!=null && homeC){ var dd=+(spread-prev.sp).toFixed(1);
           if(Math.abs(dd)>=0.3){ events.push({ date:(m.ldDate||TRK_TODAY), ic:"🔄", t:esc(c.dn)+" 갈아타기 격차 "+(dd<0?"좁혀짐":"벌어짐"), d:"기준 "+esc(homeC.dn)+" 대비 "+prev.sp+"억 → "+spread+"억 ("+(dd<0?"▼":"▲")+Math.abs(dd).toFixed(1)+"억)", k:k }); }
