@@ -2062,7 +2062,7 @@
   var CXOVS={}, CXDIV={}; // key → CustomOverlay / 핀 div
   function drawKakao(){
     var el=document.getElementById("homeMap"); if(!el){ return; }
-    var map=new kakao.maps.Map(el, { center:new kakao.maps.LatLng(37.4817,126.8647), level:6 }); window.KMAP=map; // 광명 중심
+    var map=new kakao.maps.Map(el, { center:new kakao.maps.LatLng(37.5048,127.0049), level:6 }); window.KMAP=map; // 서초 고속터미널 중심
     map.addControl(new kakao.maps.ZoomControl(), kakao.maps.ControlPosition.RIGHT);
     document.getElementById("homeMapMsg").classList.add("hide");
     var pending=false;
