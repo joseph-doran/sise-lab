@@ -129,6 +129,14 @@
   .topdeals .td-ip{display:inline-block; font-size:9px; font-weight:800; color:#2a1608; background:#E7D9BE; border-radius:4px; padding:0 4px; margin-right:4px; letter-spacing:-.02em}
   .topdeals .td-nhbar{padding:5px 11px; font-size:10px; font-weight:700; color:#c0392b; background:rgba(192,57,43,.07); border-bottom:1px solid var(--line)}
   .topdeals .td-nhbar .td-nhclr{color:var(--mut); text-decoration:underline; cursor:pointer}
+  /* 독립 탭(오늘의 실거래)용 도킹: 지도 위 떠있는 박스가 아니라 패널 안에 꽉 차게 */
+  .topdeals.tddock{position:static; width:100%; max-width:640px; margin:0 auto; box-shadow:0 6px 20px rgba(0,0,0,.08)}
+  .topdeals.tddock .td-list{max-height:none}
+  .topdeals.tddock .td-h{cursor:default}
+  .topdeals.tddock .td-row{padding:11px 13px}
+  .topdeals.tddock .td-nm{font-size:13.5px}
+  .topdeals.tddock .td-meta{font-size:11px}
+  .topdeals.tddock .td-p{font-size:14px}
   /* 📜 정책 브리핑 */
   .polfilter{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
   .polchip{border:1px solid var(--line);background:var(--panel);color:var(--sub);font-size:13px;font-weight:700;padding:8px 13px;border-radius:999px;cursor:pointer;font-family:inherit;display:inline-flex;align-items:center;gap:6px}
@@ -761,13 +769,19 @@
         </div>
         <div class="maphint2">📍 점 = 단지(색이 진할수록 고가, <b>전용 84㎡ 기준</b>) · 확대하면 단지명 표시 · 클릭 시 정보 · ⭐관심·🏗️입주예정(필터)</div>
         <div class="pricelegend" id="priceLegend" hidden><span class="pl-cap">저가</span><span class="pl-lo">–</span><i class="plbar"></i><span class="pl-hi">–</span><span class="pl-cap">고가</span></div>
-        <div class="topdeals" id="topDeals" hidden></div>
         <div class="cxpanel" id="cxPanel"></div>
         <div class="cxcompare" id="cxCompare"></div>
       </div>
       <div style="display:none">
         <span id="greet"></span><span id="homeSub"></span><span id="homeStats"></span><span id="homeHighs"></span>
       </div>
+    </section>
+
+    <!-- 오늘의 실거래 -->
+    <section class="panel" data-tab="deals">
+      <h2 class="phead">🧾 오늘의 실거래</h2>
+      <p class="psub">국토부에 오늘 신고된 실거래를 고가순으로 보여줘요. 행을 누르면 지도에서 해당 단지를 열어요. <b>🔺신고가</b>는 역대 최고가를 경신한 거래예요.</p>
+      <div class="topdeals tddock" id="topDeals"></div>
     </section>
 
     <!-- 단지 리포트 -->
@@ -935,7 +949,7 @@
   // ===== 탭 =====
   var TABS=[
     {k:"home",label:"🗺️ 지도"},{k:"track",label:"📈 추적"},{k:"report",label:"🔎 단지 리포트"},{k:"switch",label:"💰 예산·갈아타기"},
-    {k:"highs",label:"🔥 이달의 신고가"},{k:"ladder",label:"🧗 급지 사다리"},
+    {k:"deals",label:"🧾 오늘의 실거래"},{k:"highs",label:"🔥 이달의 신고가"},{k:"ladder",label:"🧗 급지 사다리"},
     {k:"policy",label:"📜 정책"},
     {k:"fav",label:"⭐ 관심 단지"},{k:"admin",label:"🛠️ 데이터 관리",admin:true}
   ];
@@ -945,6 +959,7 @@
     document.querySelectorAll(".panel").forEach(function(p){ p.classList.toggle("on", p.dataset.tab===k); });
     tabsEl.querySelectorAll("button").forEach(function(b){ b.classList.toggle("on", b.dataset.k===k); });
     if(k==="track") renderTrack();
+    if(k==="deals") renderDeals();
     if(k==="switch") swRender();
     if(k==="highs") renderHighs();
     if(k==="policy") renderPolicy();
@@ -2054,7 +2069,6 @@
     function schedule(){ if(pending) return; pending=true; setTimeout(function(){ pending=false; renderPins(map); },120); }
     kakao.maps.event.addListener(map,"idle",schedule);
     loadCX(function(){ renderPins(map); openPendingCx(); });
-    loadTopDeals();
     loadLatest(function(){ for(var k in CXOVS){ CXOVS[k].setMap(null); } CXOVS={}; CXDIV={}; renderPins(map); });
   }
   // ===== 오늘의 실거래(우상단 in-box) =====
@@ -2098,15 +2112,13 @@
   function renderTopDeals(){
     var box=document.getElementById("topDeals"); if(!box||!TOPDEALS) return;
     var rows=TOPDEALS.rows||[];
-    var pref=null; try{ pref=localStorage.getItem("sise-topdeals-col"); }catch(e){}
-    var collapsed = pref!=null ? pref==="1" : (window.innerWidth<=640);
     var isReg=TOPDEALS.mode==="reg";
     var nh=isReg?(TOPDEALS.nh||0):0; // 오늘 신고분 중 역대 최고가 경신(신고가) 건수
     var nhOnly=TD_NHONLY && nh>0; // 신고가만 보기 활성
     var dsub=isReg?('오늘 신고 '+(TOPDEALS.date?fmtD(TOPDEALS.date):"")):('최근 '+(TOPDEALS.days||7)+'일·고가순');
-    var head='<div class="td-h" onclick="toggleTopDeals()"><span style="font-size:13px">🔥</span>'+
+    var head='<div class="td-h"><span style="font-size:13px">🔥</span>'+
       '<span class="td-t">오늘의 실거래<span class="td-sub">'+dsub+'</span></span>'+
-      (nh?'<span class="td-nhc'+(nhOnly?' on':'')+'" onclick="toggleNhOnly(event)">🔺신고가 '+nh+(nhOnly?' ✕':'')+'</span>':'')+'<span class="td-tg">'+(collapsed?'▾':'▴')+'</span></div>';
+      (nh?'<span class="td-nhc'+(nhOnly?' on':'')+'" onclick="toggleNhOnly(event)">🔺신고가 '+nh+(nhOnly?' ✕':'')+'</span>':'')+'</div>';
     var list;
     if(!rows.length){ list='<div class="td-empty">오늘 신고된 실거래가 아직 없어요.<br>국토부 신고가 들어오면 표시됩니다.</div>'; }
     else { var rank=0; list=rows.map(function(r,i){ if(nhOnly && !r.nh) return ""; rank++; var nm=decodeHtml(r.n);
@@ -2117,18 +2129,12 @@
         '<span class="td-meta">'+(r.nh?'<span class="td-nh">신고가</span>':'')+(r.ip?'<span class="td-ip">🏠입주권</span>':'')+esc(r.g)+' · '+r.a+'㎡·'+supplyPy(r.a)+'평 · '+dts+'</span></span>'+
         '<span class="td-p">'+fmtEok(r.man)+'</span></div>'; }).join("");
       if(nhOnly) list='<div class="td-nhbar">🔺 신고가만 보는 중 · <span class="td-nhclr" onclick="toggleNhOnly(event)">전체 보기</span></div>'+list; }
-    box.className='topdeals'+(collapsed?' collapsed':'');
+    box.className='topdeals tddock';
     box.removeAttribute("hidden");
     box.innerHTML=head+'<div class="td-list">'+list+'</div>';
   }
-  function toggleTopDeals(){ var box=document.getElementById("topDeals"); if(!box) return;
-    var c=!box.classList.contains("collapsed"); box.classList.toggle("collapsed",c);
-    try{ localStorage.setItem("sise-topdeals-col",c?"1":"0"); }catch(e){}
-    var tg=box.querySelector(".td-tg"); if(tg) tg.textContent=c?'▾':'▴'; }
-  function toggleNhOnly(e){ if(e&&e.stopPropagation) e.stopPropagation(); // 헤더 접힘 토글과 분리
-    TD_NHONLY=!TD_NHONLY;
-    if(TD_NHONLY){ var box=document.getElementById("topDeals"); if(box&&box.classList.contains("collapsed")){ try{ localStorage.setItem("sise-topdeals-col","0"); }catch(_){} } } // 켜면 펼쳐서 보여줌
-    renderTopDeals(); }
+  function renderDeals(){ loadTopDeals(); }
+  function toggleNhOnly(e){ if(e&&e.stopPropagation) e.stopPropagation(); TD_NHONLY=!TD_NHONLY; renderTopDeals(); }
   // GEO 캐시에 한 건 저장(배치 진행분을 덮지 않도록 최신 캐시에 병합)
   function saveGeo(key,v){ GEO[key]=v; try{ var cache=readGeo(); cache[key]=v; localStorage.setItem(GEO_LS,JSON.stringify(cache)); }catch(e){} }
   // 단지 한 곳만 즉석 보정(장소검색). 이미 보정됐으면 그대로, 서비스 미로드면 null → 동중심 폴백.
