@@ -46,7 +46,7 @@
   .role{font-size:10.5px; font-weight:800; padding:2px 7px; border-radius:999px}
   .role.admin{background:linear-gradient(135deg,#8F7B5B,#61533D); color:#fff}
   .role.member{background:rgba(62,86,118,.12); color:var(--brand)}
-  .logout{border:1px solid var(--line); background:var(--panel); color:var(--sub); font-size:12.5px; font-weight:700; padding:7px 12px; border-radius:10px; cursor:pointer}
+  .logout{border:1px solid var(--line); background:var(--panel); color:var(--sub); font-size:12.5px; font-weight:700; padding:7px 12px; border-radius:10px; cursor:pointer; white-space:nowrap; flex-shrink:0}
   .logout:hover{color:var(--ink)}
 
   .tabwrap{position:sticky; top:55px; z-index:20; background:var(--nav-bg); backdrop-filter:blur(12px); border-bottom:1px solid var(--line)}
@@ -56,6 +56,22 @@
   .tabs button:hover{color:var(--ink); background:var(--bg2)}
   .tabs button.on{color:#fff; background:linear-gradient(135deg,#3E5676,#5A7BA8); box-shadow:0 4px 12px rgba(62,86,118,.28)}
   .tabs button.adm.on{background:linear-gradient(135deg,#8F7B5B,#61533D); box-shadow:0 4px 12px rgba(143,123,91,.3)}
+
+  /* Fold 커버 등 초협폭(≤320px) 전용 다운스케일 — 바형(390)·내부(820)엔 영향 없음 */
+  @media(max-width:320px){
+    .bar-in{padding:7px 10px; gap:5px}
+    .brand{gap:7px}
+    .mark{width:26px; height:26px; font-size:13px; border-radius:8px}
+    .brand .nm{font-size:14px}
+    .bar-in .chip{display:none}                 /* 좁은 화면에선 계정 칩 숨김(로그인은 로그아웃 버튼으로 표시) */
+    .logout{padding:6px 9px; font-size:11.5px}
+    .tabs{padding:5px 8px; gap:2px}
+    .tabs button{font-size:12.5px; padding:6px 9px}
+    .mapfilter{gap:4px; padding:1px}
+    .mapfilter select{font-size:11px; padding:6px 8px}
+    .mapfilter .fchip{font-size:11px; padding:6px 9px}
+    .phead{font-size:19px}
+  }
 
   .panel{display:none; padding:26px 0}
   .panel.on{display:block}
