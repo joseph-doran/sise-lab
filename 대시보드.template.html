@@ -613,6 +613,12 @@
   .trk-st b{font-weight:800}
   svg.trk-spark{flex:1 1 auto; width:100%; max-width:440px; height:48px; display:block}
   .trk-ld{font-size:10.5px; color:var(--mut); font-weight:600; white-space:nowrap; flex:none; margin-left:auto}
+  @media(min-width:640px){
+    .trk-mid{display:flex; flex-direction:row-reverse; align-items:flex-start; gap:16px}
+    .trk-mid .trk-sparkrow{flex:1 1 auto; min-width:0; border-top:none; padding-top:0}
+    .trk-mid .trk-sparkrow svg.trk-spark{max-width:none}
+    .trk-mid .trk-stats{flex:0 1 46%; margin-top:0; align-content:flex-start; justify-content:flex-end}
+  }
   .trk-tgt{flex:none; font-size:10px; font-weight:800; padding:4px 9px; border-radius:999px; border:1px solid var(--line); background:var(--bg2); color:var(--sub); cursor:pointer; white-space:nowrap; letter-spacing:-.01em}
   .trk-tgt.off{color:var(--mut)}
   .trk-tgt:hover{border-color:var(--brand); color:var(--brand)}
@@ -1889,8 +1895,8 @@
         '<div class="trk-top"><div class="trk-l"><div class="trk-nm">'+esc(c.dn)+homeChip+tchip+newChip+'</div>'+
         '<div class="trk-loc">'+locLine+'</div></div>'+
         '<div class="trk-r"><div class="trk-cur">'+(m.cur!=null?won(m.cur):'-')+'</div>'+(recovTxt?'<div class="trk-recov">'+recovTxt+'</div>':'')+baseTxt+spTxt+'</div></div>'+
-        trkInfo(c,m)+
-        (m.s?'<div class="trk-sparkrow">'+trkMiniSpark(m.s)+'<span class="trk-ld">'+ldTxt+'</span></div>':'')+
+        '<div class="trk-mid">'+trkInfo(c,m)+
+        (m.s?'<div class="trk-sparkrow">'+trkMiniSpark(m.s)+'<span class="trk-ld">'+ldTxt+'</span></div>':'')+'</div>'+
         '<div class="trk-actions">'+homeBtn+tgtBtn+'</div>'+
       '</div>';
     }).join("");
