@@ -608,6 +608,9 @@
   .trk-base{margin-top:1px}
   .trk-base.up{color:var(--brand)} .trk-base.dn{color:#9c6b4f}
   .trk-sparkrow{display:flex; align-items:center; gap:10px; padding-top:9px; border-top:1px dashed var(--line)}
+  .trk-stats{display:flex; flex-wrap:wrap; gap:6px; margin-top:8px}
+  .trk-st{font-size:11px; font-weight:700; color:var(--sub); background:var(--bg2); border:1px solid var(--line); border-radius:999px; padding:3px 9px; white-space:nowrap}
+  .trk-st b{font-weight:800}
   svg.trk-spark{flex:1 1 auto; width:100%; max-width:440px; height:48px; display:block}
   .trk-ld{font-size:10.5px; color:var(--mut); font-weight:600; white-space:nowrap; flex:none; margin-left:auto}
   .trk-tgt{flex:none; font-size:10px; font-weight:800; padding:4px 9px; border-radius:999px; border:1px solid var(--line); background:var(--bg2); color:var(--sub); cursor:pointer; white-space:nowrap; letter-spacing:-.01em}
@@ -1758,7 +1761,36 @@
       var recEok=Math.max(rd.maxMan/10000, trkRecordEok(c, rd.area)), ldEok=rd.man/10000; // 전고점 대비 = 최신 실거래 / 역대 최고 실거래
       recov=recEok>0?Math.round(ldEok/recEok*100):null;
     } else { recov=(mx&&cur!=null)?Math.round(cur/mx*100):null; } // 실거래 확인 불가 시 신고가 미표기
-    return { s:s, cur:cur, mx:mx, isHigh:isHigh, trend:trend, recov:recov, area:(s?Math.round(s[0]):0), ldMan:rd?rd.man:null, ldDate:rd?rd.date:null };
+    return { s:s, cur:cur, mx:mx, mxy:mxy, isHigh:isHigh, trend:trend, recov:recov, area:(s?Math.round(s[0]):0), ldMan:rd?rd.man:null, ldDate:rd?rd.date:null };
+  }
+  // 추적 행 부가정보 칩(세대·연식·전세가율·갭·기간변화율·전고점·거래량) — 기존 데이터만 사용
+  function trkInfo(c, m){
+    var chips=[], nowY=(new Date()).getFullYear();
+    if(c.h) chips.push('<span class="trk-st">'+c.h.toLocaleString()+'세대</span>');
+    if(c.b){ var age=nowY-c.b; chips.push('<span class="trk-st">'+c.b+'년식'+(age>0?' · '+age+'년차':'')+'</span>'); }
+    // 전세가율·갭(대표 평형 전세중위 vs 매매 중위)
+    if(m.s && m.cur!=null && Array.isArray(c.rt)){
+      var area=Math.round(m.s[0]), jeon=null;
+      for(var i=0;i<c.rt.length;i++){ if(c.rt[i][0]===area){ jeon=c.rt[i][1]; break; } }
+      if(jeon){ var last=m.cur*100, ratio=Math.round(jeon/last*100), gap=(last-jeon)/100;
+        chips.push('<span class="trk-st">전세가율 <b style="color:'+(ratio>=70?"#9c6b4f":"var(--brand)")+'">'+ratio+'%</b></span>');
+        chips.push('<span class="trk-st">갭 '+gap.toFixed(1)+'억</span>');
+      }
+    }
+    // 기간 변화율(1년·3년, 연도 정확 매칭)
+    if(m.s){ var sarr=m.s, ly=null, lv=null;
+      for(var j=2;j<sarr.length;j++){ if(sarr[j]>0){ ly=sarr[1]+(j-2); lv=sarr[j]/100; } }
+      var at=function(y){ var idx=2+(y-sarr[1]); return (idx>=2&&idx<sarr.length&&sarr[idx]>0)?sarr[idx]/100:null; };
+      if(ly!=null && lv){ var parts=[];
+        [[1,"1년"],[3,"3년"]].forEach(function(p){ var pv=at(ly-p[0]); if(pv){ var ch=(lv-pv)/pv*100; parts.push(p[1]+" "+(ch>=0?"+":"")+ch.toFixed(1)+"%"); } });
+        if(parts.length) chips.push('<span class="trk-st">'+parts.join(" · ")+'</span>');
+      }
+    }
+    // 전고점(연도·금액)
+    if(m.mx>0) chips.push('<span class="trk-st">전고점 '+(m.mxy?m.mxy+" ":"")+m.mx.toFixed(1)+'억</span>');
+    // 최근 1년 거래량(유동성)
+    if(Array.isArray(c.tc) && c.tc.length>1){ var last1=c.tc[c.tc.length-1]; if(last1>0) chips.push('<span class="trk-st">최근 1년 거래 '+last1+'건</span>'); }
+    return chips.length? '<div class="trk-stats">'+chips.join("")+'</div>' : '';
   }
   function renderTrack(){
     var feedEl=document.getElementById("trkFeed"), listEl=document.getElementById("trkList");
@@ -1857,6 +1889,7 @@
         '<div class="trk-top"><div class="trk-l"><div class="trk-nm">'+esc(c.dn)+homeChip+tchip+newChip+'</div>'+
         '<div class="trk-loc">'+locLine+'</div></div>'+
         '<div class="trk-r"><div class="trk-cur">'+(m.cur!=null?won(m.cur):'-')+'</div>'+(recovTxt?'<div class="trk-recov">'+recovTxt+'</div>':'')+baseTxt+spTxt+'</div></div>'+
+        trkInfo(c,m)+
         (m.s?'<div class="trk-sparkrow">'+trkMiniSpark(m.s)+'<span class="trk-ld">'+ldTxt+'</span></div>':'')+
         '<div class="trk-actions">'+homeBtn+tgtBtn+'</div>'+
       '</div>';
