@@ -2372,26 +2372,28 @@
   }
   // 평형별 총 실거래 건수: 시세플러스 ROWS(complex_report)에서 단지명 매칭 (전용 → 건수)
   var DEALIDX=null;
-  function dealsOf(c){
-    if(!DEALIDX){ DEALIDX={}; for(var i=0;i<ROWS.length;i++){ var r=ROWS[i]; if(r.d==null) continue;
-      var k=r.r+"|"+r.u+"|"+decodeHtml(r.n); (DEALIDX[k]||(DEALIDX[k]={}))[Math.round(r.a)]=r.d; } }
+  function dealsOf(c){ // 전용 → {d:누적 건수, m:최고 실거래(백만원)}
+    if(!DEALIDX){ DEALIDX={}; for(var i=0;i<ROWS.length;i++){ var r=ROWS[i];
+      var k=r.r+"|"+r.u+"|"+decodeHtml(r.n); (DEALIDX[k]||(DEALIDX[k]={}))[Math.round(r.a)]={d:r.d, m:r.m}; } }
     return DEALIDX[c.g+"|"+c.u+"|"+c.n]||{};
   }
   function tradeTableHTML(t, deals){
     var rows=tradeRows(t); if(!rows.length) return "";
+    // 최고가(최고 실거래 .m)는 reports에서 옴 → 미로드 시 자리표시(openCx 2650에서 로드 후 재렌더)
+    if(!REPORTS_LOADED) return '<div class="cxtrade"><div class="lab">평형별 실거래 (국토부)</div><div style="padding:10px 2px;color:var(--mut);font-size:12px">불러오는 중…</div></div>';
     if(rows.length>7) rows=rows.slice(0,7);
     var totalD=0;
     var body=rows.map(function(r){
       var py=supplyPy(r.area); // 공급평형
-      var dir=""; if(r.prev){ var d=r.v-r.prev; if(d>0) dir='<span class="up">▲</span>'; else if(d<0) dir='<span class="dn">▼</span>'; }
-      var cnt=deals&&deals[Math.round(r.area)]; if(cnt){ totalD+=cnt; }
+      var o=deals&&deals[Math.round(r.area)];
+      var cnt=o&&o.d; if(cnt){ totalD+=cnt; }
+      var maxMan=(o&&o.m!=null)?o.m:r.v; // 최고 실거래(없으면 최신 중위 폴백)
       return '<tr><td>'+Math.round(r.area)+'㎡<span style="color:var(--mut);font-weight:500"> ·'+py+'평</span></td>'+
-        '<td class="price">'+(r.v/100).toFixed(1)+'억 '+dir+'</td>'+
-        '<td class="cnt">'+(cnt?cnt.toLocaleString()+'건':'-')+'</td>'+
-        '<td class="yr">\''+String(r.y).slice(2)+'</td></tr>';
+        '<td class="price">'+(maxMan/100).toFixed(1)+'억</td>'+
+        '<td class="cnt">'+(cnt?cnt.toLocaleString()+'건':'-')+'</td></tr>';
     }).join("");
-    return '<div class="cxtrade"><div class="lab">평형별 실거래 (국토부'+(totalD?' · 누적 '+totalD.toLocaleString()+'건':'')+')</div>'+
-      '<table><thead><tr><th>전용·평</th><th>최근 중위</th><th>건수</th><th>연도</th></tr></thead><tbody>'+body+'</tbody></table></div>';
+    return '<div class="cxtrade"><div class="lab">평형별 '+tip("최고 실거래")+' (국토부'+(totalD?' · 누적 '+totalD.toLocaleString()+'건':'')+')</div>'+
+      '<table><thead><tr><th>전용·평</th><th>최고가</th><th>건수</th></tr></thead><tbody>'+body+'</tbody></table></div>';
   }
   // 분양권·입주권 전매 월별 추이·거래량 차트(매매 실거래 없는 신축용)
   var prChart=null;
