@@ -796,7 +796,7 @@
     <!-- 단지 리포트 -->
     <section class="panel" data-tab="report">
       <h2 class="phead">🔎 단지 리포트</h2>
-      <p class="psub"><b>세대수에 상관없이 모든 단지</b>를 검색합니다. 단지를 누르면 지도·국토부 실거래 중위가 추이·고점 대비 회복률과 함께 <b>👯 가격이 닮게 움직인 쌍둥이 단지</b>까지 한 화면에서 봅니다.</p>
+      <p class="psub"><b>세대수에 상관없이 모든 단지</b>를 검색합니다. 단지를 누르면 지도·국토부 실거래 최고가 추이·고점 대비 회복률과 함께 <b>👯 가격이 닮게 움직인 쌍둥이 단지</b>까지 한 화면에서 봅니다.</p>
       <div class="search"><input id="q2" placeholder="단지명으로 검색" onkeydown="if(event.key==='Enter')searchReport()" /><button onclick="searchReport()">검색</button></div>
       <div id="reportResults" class="list"></div>
       <div id="reportDetail"></div>
@@ -1043,10 +1043,10 @@
   // ===== 용어 사전 + ⓘ 툴팁 (초보자용) =====
   var TERMS={
     "중위가":{g:"가격",d:"거래가를 작은 값부터 줄 세웠을 때 <b>딱 가운데</b> 값. 평균보다 극단값에 덜 흔들려 '보통 거래가'를 더 잘 나타냅니다."},
-    "현재 중위가":{g:"가격",d:"가장 최근 1년(또는 최신 거래 연도)의 중위 실거래가입니다. 호가가 아니라 <b>실제 계약된 값</b>이에요."},
-    "최고 실거래":{g:"가격",d:"그 단지·평형에서 지금까지 <b>가장 높게 신고된 실거래가</b>. 보통 상승기 고점에서 나옵니다."},
-    "고점 대비":{g:"판단",d:"과거 고점(2021년경) 대비 현재 중위가의 위치(%)입니다. <b>100%면 고점 회복</b>, 낮을수록 고점에서 더 내려와 있다는 뜻이에요. 싸다/비싸다를 단정하는 값은 아닙니다."},
-    "누적 거래":{g:"신뢰",d:"집계 기간 동안 그 단지·평형에서 신고된 실거래 건수. <b>건수가 많을수록</b> 중위가가 더 안정적·신뢰도 높습니다."},
+    "현재 최고가":{g:"가격",d:"가장 최근 1년(또는 최신 거래 연도)에 신고된 <b>가장 높은 실거래가</b>입니다. 호가가 아니라 실제 계약된 값이에요. 그 해 거래가 적으면 크게 흔들릴 수 있어요."},
+    "최고 실거래":{g:"가격",d:"그 단지·평형에서 지금까지 <b>가장 높게 신고된 실거래가</b>(역대 최고). 보통 상승기 고점에서 나옵니다."},
+    "고점 대비":{g:"판단",d:"과거 고점(2021년경) 대비 현재 최고가의 위치(%)입니다. <b>100%면 고점 회복</b>, 낮을수록 고점에서 더 내려와 있다는 뜻이에요. 싸다/비싸다를 단정하는 값은 아닙니다."},
+    "누적 거래":{g:"신뢰",d:"집계 기간 동안 그 단지·평형에서 신고된 실거래 건수. <b>건수가 많을수록</b> 가격이 더 안정적·신뢰도 높습니다."},
     "전용면적":{g:"면적",d:"현관문 안쪽, 우리 집만 쓰는 순수 실내 면적(㎡). <b>84㎡ ≈ 국민평형(34평)</b>, 59㎡ ≈ 25평이에요. 분양 평수는 공급면적 기준이라 더 큽니다."},
     "공급면적":{g:"면적",d:"전용면적 + 계단·복도 등 공용면적. 흔히 말하는 <b>'몇 평'</b>이 이 기준입니다."},
     "급지":{g:"판단",d:"지역의 가격대 등급. 이 앱은 각 지역 84㎡ 거래 <b>상위 25%의 중위가</b>로 '그 동네 좋은 단지 가격대'를 대표해 급지를 나눕니다."},
@@ -1111,7 +1111,7 @@
       return '<div class="row" onclick="openPresale(this,'+idx+')"><div><div class="nm">'+esc(p.n)+' <span class="badge up">🎟️ 분양권</span></div><div class="meta">'+esc(p.prov||"")+' '+esc(p.r||"")+(p.moveIn?' · 입주예정 '+esc(p.moveIn):'')+'</div></div><div class="right"><div class="val">'+(p.supply?eokFromWon(p.supply).toFixed(1)+'억':'미준공')+'</div><div class="sub">'+(p.supply?'공급가':'분양권')+'</div></div></div>';
     }).join("");
     var crHtml = keys.slice(0,40).map(function(key){ var g=groups[key],r=g.r;
-      return '<div class="row" data-key="'+esc(key)+'" onclick="openComplex(this,\''+esc(key).replace(/'/g,"")+'\')"><div><div class="nm">'+esc(r.n)+'</div><div class="meta">'+esc(r.r)+' '+esc(r.u)+' · '+g.rows.length+'개 평형</div></div><div class="right"><div class="val">'+won(eok(r.c))+'</div><div class="sub">현재 중위 '+r.a+'㎡</div></div></div>';
+      return '<div class="row" data-key="'+esc(key)+'" onclick="openComplex(this,\''+esc(key).replace(/'/g,"")+'\')"><div><div class="nm">'+esc(r.n)+'</div><div class="meta">'+esc(r.r)+' '+esc(r.u)+' · '+g.rows.length+'개 평형</div></div><div class="right"><div class="val">'+won(eok(r.c))+'</div><div class="sub">현재 최고 '+r.a+'㎡</div></div></div>';
     }).join("");
     box.innerHTML = psHtml + crHtml;
   }
@@ -1195,7 +1195,7 @@
     var html=''+
       '<div class="pyeongs">'+pyeongBtns+'</div>'+
       '<div class="metrics">'+
-        '<div class="m"><div class="v">'+won(eok(cur))+'</div><div class="k">'+tip("현재 중위가")+'</div></div>'+
+        '<div class="m"><div class="v">'+won(eok(cur))+'</div><div class="k">'+tip("현재 최고가")+'</div></div>'+
         '<div class="m"><div class="v">'+won(eok(r.m||cur))+'</div><div class="k">'+tip("최고 실거래")+'</div></div>'+
         '<div class="m"><div class="v" style="color:'+(recov>=100?"#9c6b4f":"var(--brand)")+'">'+recov.toFixed(0)+'%</div><div class="k">'+SVC.peakYear+' 대비'+tip("고점 대비")+'</div></div>'+
         '<div class="m"><div class="v">'+(r.d||"-")+'</div><div class="k">'+tip("누적 거래")+'</div></div>'+
@@ -1206,7 +1206,7 @@
       '<div id="detLoc"></div>'+
       '<div class="trustbadge"><span class="tb-real">● 국토부 실거래</span><span>호가 아님</span><span>기준 '+(SVC.generated||"-")+'</span><span>누적 '+(r.d||0)+'건</span></div>'+
       '<div class="chartbox"><canvas id="repChart"></canvas></div>'+
-      '<div style="font-size:11.5px;color:var(--mut);margin-top:10px">※ 국토부 실거래 연도별 중위가(억). 계약해제 건 제외.</div>';
+      '<div style="font-size:11.5px;color:var(--mut);margin-top:10px">※ 국토부 실거래 연도별 최고가(그 해 최고 실거래, 억). 계약해제 건 제외.</div>';
     host.innerHTML=html;
     drawChart(years, r.s.map(function(v){return v>0?(v/100):null;})); // 0(거래 없는 해)은 갭 처리
     fillLoc("detLoc", r.r, r.u);
@@ -1413,7 +1413,7 @@
     var recov=peak?Math.round(cur/peak*100):0;
     var nmJs=esc(name).replace(/\\/g,"\\\\").replace(/'/g,"\\'"), keyJs=jsstr(region+"|"+umd+"|"+name);
     return '<div class="icxh">'+esc(name)+'<span class="icxsub">'+esc(region)+' '+esc(umd)+' · 대표 '+Math.round(rs[0])+'㎡</span></div>'+
-      '<div class="icxm"><span><i>'+won(eok(cur))+'</i>'+tip("현재 중위가")+'</span><span><i>'+won(eok(repRow.m||cur))+'</i>'+tip("최고 실거래")+'</span><span><i>'+recov+'%</i>'+SVC.peakYear+' 대비'+tip("고점 대비")+'</span></div>'+
+      '<div class="icxm"><span><i>'+won(eok(cur))+'</i>'+tip("현재 최고가")+'</span><span><i>'+won(eok(repRow.m||cur))+'</i>'+tip("최고 실거래")+'</span><span><i>'+recov+'%</i>'+SVC.peakYear+' 대비'+tip("고점 대비")+'</span></div>'+
       '<div class="gauge"><div class="gaugebar"><div class="gaugemark" style="left:'+Math.max(0,Math.min(100,(recov-50)/60*100))+'%"></div></div>'+
         '<div class="gaugescale"><span>고점 대비 낮음</span><span>고점 회복·돌파</span></div></div>'+
       '<div class="icxloc"></div>'+
@@ -1448,7 +1448,7 @@
   var detTwinChart=null;
   function jsstr(s){ return esc(s).replace(/\\/g,"\\\\").replace(/'/g,"\\'"); }
   function twinSeriesMap(s){ var m={}; if(!s||s.length<3) return m; var y0=s[1]; for(var i=2;i<s.length;i++){ if(s[i]>0) m[y0+(i-2)]=s[i]/100; } return m; }
-  // 특정 단지(지역|동|단지명)의 ROWS 시계열 → baseA 평형 근접 대표 시계열 [a,y0,...중위]
+  // 특정 단지(지역|동|단지명)의 ROWS 시계열 → baseA 평형 근접 대표 시계열 [a,y0,...최고]
   function twinSeriesFromRows(g,u,n,baseA){
     var t=[]; for(var i=0;i<ROWS.length;i++){ var r=ROWS[i]; if(r.r===g&&r.u===u&&r.n===n) t.push([r.a,r.y0].concat(r.s)); }
     if(!t.length) return null; return bandOf(t, baseA) || repSeries(t) || t[0];
@@ -1774,7 +1774,7 @@
     var chips=[], nowY=(new Date()).getFullYear();
     if(c.h) chips.push('<span class="trk-st">'+c.h.toLocaleString()+'세대</span>');
     if(c.b){ var age=nowY-c.b; chips.push('<span class="trk-st">'+c.b+'년식'+(age>0?' · '+age+'년차':'')+'</span>'); }
-    // 전세가율·갭(대표 평형 전세중위 vs 매매 중위)
+    // 전세가율·갭(대표 평형 전세중위 vs 매매 최고)
     if(m.s && m.cur!=null && Array.isArray(c.rt)){
       var area=Math.round(m.s[0]), jeon=null;
       for(var i=0;i<c.rt.length;i++){ if(c.rt[i][0]===area){ jeon=c.rt[i][1]; break; } }
@@ -1865,7 +1865,7 @@
         swHtml='<div class="trk-shead">🔄 갈아타기 격차 · 기준 <b>'+esc(homeC.dn)+'</b>'+(homeCur!=null?' '+won(homeCur):'')+'</div><div class="trk-switch">'+sr.map(function(x){
           var dchip=(x.dSp!=null&&Math.abs(x.dSp)>=0.1)?'<span class="sw-d '+(x.dSp<0?"up":"dn")+'">'+(x.dSp<0?"▼":"▲")+Math.abs(x.dSp).toFixed(1)+' '+(x.dSp<0?"좁혀짐":"벌어짐")+'</span>':'';
           return '<div class="trk-swrow" onclick="fromFav(\''+x.k.replace(/'/g,"")+'\')"><div class="sw-nm">'+esc(x.dn)+'</div><div class="sw-r"><span class="sw-sp">'+(x.spread>=0?'+':'')+x.spread.toFixed(1)+'억</span>'+dchip+'</div></div>';
-        }).join("")+'</div><div class="trk-swnote">갈아탈 집(목표)과 내 집의 중위가 격차예요. 격차가 좁혀질수록 갈아타기 부담이 줄어요. 단지를 누르면 상세로 이동.</div>'; }
+        }).join("")+'</div><div class="trk-swnote">갈아탈 집(목표)과 내 집의 최고가 격차예요. 격차가 좁혀질수록 갈아타기 부담이 줄어요. 단지를 누르면 상세로 이동.</div>'; }
       else { swHtml='<div class="trk-quiet">기준(내 집)만 지정돼 있어요. 다른 관심단지를 담으면 격차를 비교해 드려요.</div>'; }
     } else if(keys.length>=2){ swHtml='<div class="trk-swhint">🔄 <b>갈아타기 격차</b>를 추적하려면, 아래 목록에서 기준이 될 <b>내 집</b>을 🏠로 지정하세요.</div>'; }
     var tools='<div class="trk-tools"><button class="trk-share" onclick="trkShare()">📤 요약 공유</button></div>';
@@ -1876,7 +1876,7 @@
       var tchip = m.isHigh? '<span class="trk-chip hi">🔥 신고가</span>' :
         (m.trend==="up"?'<span class="trk-chip up">▲ 상승</span>':(m.trend==="down"?'<span class="trk-chip dn">▼ 조정</span>':'<span class="trk-chip flat">→ 횡보</span>'));
       var newChip = changedKeys[it.k]? ' <span class="trk-chip new">🆕 새 실거래</span>':'';
-      var ldTxt = m.ldDate? ('최근 실거래 '+fmtD(m.ldDate)+' · '+fmtEok(m.ldMan)) : '연도별 중위가 추이';
+      var ldTxt = m.ldDate? ('최근 실거래 '+fmtD(m.ldDate)+' · '+fmtEok(m.ldMan)) : '연도별 최고가 추이';
       var recovTxt = m.isHigh? '전고점 경신' : (m.recov!=null? ('전고점 대비 '+m.recov+'%') : '');
       // 추적 시작가 대비(내가 추적을 시작한 뒤의 변화)
       var baseTxt="", days=it.base?trkDaysSince(it.base.at):0;
@@ -2124,7 +2124,7 @@
   var LATEST=null;
   function loadLatest(cb){ if(LATEST){ cb&&cb(); return; }
     fetch("deals/_latest.json").then(function(r){ return r.ok?r.json():{}; }).then(function(d){ LATEST=d||{}; cb&&cb(); }).catch(function(){ LATEST={}; cb&&cb(); }); }
-  // 단지 색 인코딩용 가격(억) — '전용 84㎡에 가장 가까운 평형'의 현재 중위가 기준.
+  // 단지 색 인코딩용 가격(억) — '전용 84㎡에 가장 가까운 평형'의 현재 최고가 기준.
   // (과거엔 최신 실거래 1건=면적 무관이라, 대형 평형이 최근 거래되면 단지가 비싸 보이는 왜곡이 있었음.
   //  면적을 84㎡급으로 통일해 단지 간 색 비교가 공정하도록 변경.)
   function pinPriceEok(c){
@@ -2357,12 +2357,12 @@
     var pts=vals.map(function(v,i){ var x=pad+i*(W-2*pad)/(vals.length-1); var y=H-pad-(v-mn)/rng*(H-2*pad); return x.toFixed(1)+","+y.toFixed(1); });
     var last=vals[vals.length-1],first=vals[0],up=last>=first;
     var col=up?"#3E5676":"#9c6b4f";
-    return '<div class="cxspark"><div class="lab">시세 추이 ('+years[0]+'~'+years[years.length-1]+', 전용 '+Math.round(s[0])+'㎡ 중위)</div>'+
+    return '<div class="cxspark"><div class="lab">시세 추이 ('+years[0]+'~'+years[years.length-1]+', 전용 '+Math.round(s[0])+'㎡ 최고)</div>'+
       '<svg viewBox="0 0 '+W+' '+H+'" width="100%" height="64" preserveAspectRatio="none">'+
       '<polyline fill="none" stroke="'+col+'" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" points="'+pts.join(" ")+'"/>'+
       '<circle cx="'+pts[pts.length-1].split(",")[0]+'" cy="'+pts[pts.length-1].split(",")[1]+'" r="3.2" fill="'+col+'"/></svg></div>';
   }
-  function tradeRows(t){ // 전용별 최근 실거래 중위 + 직전 비교
+  function tradeRows(t){ // 전용별 최근 실거래 최고 + 직전 비교
     if(!t||!t.length) return [];
     var rows=[]; for(var i=0;i<t.length;i++){ var s=t[i],y0=s[1],lastV=0,lastY=0,prevV=0;
       for(var j=2;j<s.length;j++){ if(s[j]>0){ prevV=lastV; lastV=s[j]; lastY=y0+(j-2); } }
@@ -2387,7 +2387,7 @@
       var py=supplyPy(r.area); // 공급평형
       var o=deals&&deals[Math.round(r.area)];
       var cnt=o&&o.d; if(cnt){ totalD+=cnt; }
-      var maxMan=(o&&o.m!=null)?o.m:r.v; // 최고 실거래(없으면 최신 중위 폴백)
+      var maxMan=(o&&o.m!=null)?o.m:r.v; // 최고 실거래(없으면 최신 최고가 폴백)
       return '<tr><td>'+Math.round(r.area)+'㎡<span style="color:var(--mut);font-weight:500"> ·'+py+'평</span></td>'+
         '<td class="price">'+(maxMan/100).toFixed(1)+'억</td>'+
         '<td class="cnt">'+(cnt?cnt.toLocaleString()+'건':'-')+'</td></tr>';
@@ -2412,7 +2412,7 @@
     var grid=dark?"rgba(255,255,255,.07)":"rgba(56,48,36,.07)", tick=dark?"#c7cdd6":"#6f6456";
     prChart=new Chart(ctx,{ data:{ labels:labels, datasets:[
       { type:"bar", label:"거래량", data:vol, yAxisID:"y1", backgroundColor:dark?"rgba(173,155,127,.4)":"rgba(143,123,91,.32)", borderWidth:0, order:2 },
-      { type:"line", label:"중위가", data:med, yAxisID:"y", borderColor:"#8a7655", backgroundColor:"#8a7655", borderWidth:2.2, pointRadius:2, tension:.25, spanGaps:true, order:1 }
+      { type:"line", label:"최고가", data:med, yAxisID:"y", borderColor:"#8a7655", backgroundColor:"#8a7655", borderWidth:2.2, pointRadius:2, tension:.25, spanGaps:true, order:1 }
     ]},
       options:{ responsive:true, maintainAspectRatio:false, interaction:{mode:"index",intersect:false},
         plugins:{ legend:{display:false}, tooltip:{ callbacks:{ label:function(x){ return x.dataset.type==="bar"?(x.parsed.y+"건"):(x.parsed.y!=null?x.parsed.y.toFixed(1)+"억":""); } } } },
@@ -2444,7 +2444,7 @@
       '<div class="cxdeals"><div class="lab">분양권 전매 · 전체 '+recent.length+'건 (날짜순)</div>'+
       '<div class="dl-list dl-tall">'+list+'</div></div>';
   }
-  // 지도 패널 차트: 매매 중위가 라인 + 연도별 거래량 막대(이중축)
+  // 지도 패널 차트: 매매 최고가 라인 + 연도별 거래량 막대(이중축)
   var cxChart=null;
   function drawCxChart(c,s){
     if(!window.Chart) return; var ctx=document.getElementById("cxChart"); if(!ctx) return;
@@ -2461,10 +2461,10 @@
     var grid=dark?"rgba(255,255,255,.07)":"rgba(56,48,36,.07)", tick=dark?"#c7cdd6":"#6f6456";
     cxChart=new Chart(ctx,{ data:{ labels:labels, datasets:[
       { type:"bar", label:"거래량", data:vol, yAxisID:"y1", backgroundColor:dark?"rgba(173,155,127,.4)":"rgba(143,123,91,.32)", borderWidth:0, order:2, barPercentage:.9, categoryPercentage:.95 },
-      { type:"line", label:"중위가", data:med, yAxisID:"y", borderColor:"#3E5676", backgroundColor:"#3E5676", borderWidth:2.2, pointRadius:2, tension:.25, spanGaps:true, order:1 }
+      { type:"line", label:"최고가", data:med, yAxisID:"y", borderColor:"#3E5676", backgroundColor:"#3E5676", borderWidth:2.2, pointRadius:2, tension:.25, spanGaps:true, order:1 }
     ]},
       options:{ responsive:true, maintainAspectRatio:false, interaction:{mode:"index",intersect:false},
-        plugins:{ legend:{display:false}, tooltip:{ callbacks:{ label:function(x){ return x.dataset.type==="bar"?("전체 거래 "+x.parsed.y+"건"):(x.parsed.y!=null?("중위 "+x.parsed.y.toFixed(1)+"억"):""); } } } },
+        plugins:{ legend:{display:false}, tooltip:{ callbacks:{ label:function(x){ return x.dataset.type==="bar"?("전체 거래 "+x.parsed.y+"건"):(x.parsed.y!=null?("최고 "+x.parsed.y.toFixed(1)+"억"):""); } }} },
         scales:{ x:{ grid:{display:false}, ticks:{color:tick,font:{size:10},maxRotation:0,autoSkip:true,maxTicksLimit:8} },
           y:{ position:"left", grid:{color:grid}, ticks:{color:tick,font:{size:10},callback:function(v){return v+"억";}} },
           y1:{ position:"right", grid:{display:false}, ticks:{color:tick,font:{size:10},callback:function(v){return v+"건";}}, beginAtZero:true } } } });
@@ -2486,7 +2486,7 @@
         '<div class="rc"><div class="k">갭(매매-전세)</div><div class="v">'+gap.toFixed(1)+'억</div></div></div>'; }
     var btns=bands.map(function(x,i){ return '<button class="cxpy'+(i===bi?" on":"")+'" onclick="selCxBand('+i+')">'+Math.round(x[0])+'㎡<i>'+supplyPy(x[0])+'평</i></button>'; }).join("");
     dyn.innerHTML='<div class="cxpys">'+btns+'</div>'+
-      '<div class="cxcell wide" style="text-align:center;margin:0 0 11px"><div class="k">전용 '+Math.round(s[0])+'㎡ 현재 중위'+(ly?" (\'"+String(ly).slice(2)+")":"")+'</div><div class="v big">'+cur+'</div></div>'+
+      '<div class="cxcell wide" style="text-align:center;margin:0 0 11px"><div class="k">전용 '+Math.round(s[0])+'㎡ 현재 최고'+(ly?" (\'"+String(ly).slice(2)+")":"")+'</div><div class="v big">'+cur+'</div></div>'+
       rentHtml+
       '<div class="cxspark"><div class="lab">매매 실거래 추이 · 거래량 (국토부, 전용 '+Math.round(s[0])+'㎡)</div><div style="height:128px;position:relative"><canvas id="cxChart"></canvas></div></div>'+
       '<div class="cxdeals" id="cxDeals"><div class="lab">전용 '+Math.round(s[0])+'㎡ 실거래 (불러오는 중…)</div></div>';
@@ -2564,8 +2564,8 @@
         '<div class="loc">전용 '+(area||'-')+'㎡ 기준 · 가격 동행 비교</div></div>'+
       '<div class="cxbody">'+
         '<div class="cmp-head"><span class="cmp-b">'+esc(base.n)+'<i>'+esc(base.g)+'</i></span><span class="cmp-k">vs</span><span class="cmp-t">'+esc(tc.n)+'<i>'+esc(tc.g)+'</i></span></div>'+
-        '<div class="cxspark"><div class="lab">매매 중위가 추이 비교 (억)</div><div style="height:140px;position:relative"><canvas id="cmpChart"></canvas></div></div>'+
-        statRow('현재 중위', bc?bc.toFixed(1)+'억':'-', tcv?tcv.toFixed(1)+'억':'-')+
+        '<div class="cxspark"><div class="lab">매매 최고가 추이 비교 (억)</div><div style="height:140px;position:relative"><canvas id="cmpChart"></canvas></div></div>'+
+        statRow('현재 최고', bc?bc.toFixed(1)+'억':'-', tcv?tcv.toFixed(1)+'억':'-')+
         (gap!=null?statRow('가격차', '', (gap>=0?'+':'')+gap.toFixed(0)+'%'):'')+
         statRow('준공', bText(base), bText(tc))+
         statRow('세대수', base.h?base.h.toLocaleString():'-', tc.h?tc.h.toLocaleString():'-')+
